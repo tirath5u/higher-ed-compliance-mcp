@@ -5,27 +5,45 @@
       "id": "fsa_trace:fsa.cod-50e-rollout",
       "planned": "2026-12-05",
       "source_verified": "2026-12-06",
-      "tested": null,
-      "released": null,
-      "receipt": null,
-      "tested_commit": null,
-      "tested_version": null,
+      "tested": "2026-12-08",
+      "released": "v0.2.2 (2026-12-08)",
+      "receipt": "receipts/test-receipt-v0.2.2-win32.json#sha256:90704ca297d006eb267e29747c0c4652738e450961209552e30d4048fdd7d356",
+      "tested_commit": "4212debdcb83be864dfb79f9302d4f01794b888f",
+      "tested_version": "0.2.2",
       "candidate": null,
-      "release_state": null,
-      "platform_receipts": []
+      "release_state": "released",
+      "platform_receipts": [
+        {
+          "platform": "win32",
+          "receipt": "receipts/test-receipt-v0.2.2-win32.json#sha256:90704ca297d006eb267e29747c0c4652738e450961209552e30d4048fdd7d356"
+        },
+        {
+          "platform": "linux",
+          "receipt": "receipts/test-receipt-v0.2.2-linux.json#sha256:beffdd2c61e07fad3ca3a59c2fc4578efa925844ee9fb8b0fa4e8bf5172d7fe4"
+        }
+      ]
     },
     {
       "id": "irs_trace:irs.iris-a2a-correction-vs-replacement",
       "planned": "2026-12-05",
       "source_verified": "2026-12-06",
-      "tested": null,
-      "released": null,
-      "receipt": null,
-      "tested_commit": null,
-      "tested_version": null,
+      "tested": "2026-12-08",
+      "released": "v0.2.2 (2026-12-08)",
+      "receipt": "receipts/test-receipt-v0.2.2-win32.json#sha256:90704ca297d006eb267e29747c0c4652738e450961209552e30d4048fdd7d356",
+      "tested_commit": "4212debdcb83be864dfb79f9302d4f01794b888f",
+      "tested_version": "0.2.2",
       "candidate": null,
-      "release_state": null,
-      "platform_receipts": []
+      "release_state": "released",
+      "platform_receipts": [
+        {
+          "platform": "win32",
+          "receipt": "receipts/test-receipt-v0.2.2-win32.json#sha256:90704ca297d006eb267e29747c0c4652738e450961209552e30d4048fdd7d356"
+        },
+        {
+          "platform": "linux",
+          "receipt": "receipts/test-receipt-v0.2.2-linux.json#sha256:beffdd2c61e07fad3ca3a59c2fc4578efa925844ee9fb8b0fa4e8bf5172d7fe4"
+        }
+      ]
     }
   ]
 }
