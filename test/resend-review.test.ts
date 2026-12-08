@@ -1,7 +1,7 @@
 // Regressions: zero amounts on resent corrections and release paths with spaces.
 import { describe, expect, it } from 'vitest';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -75,9 +75,19 @@ describe('verify-release installs the tarball when the assets path contains spac
         for (const form of [p, p.split('\\').join('/'), JSON.stringify(p).slice(1, -1)]) expect(r.stdout).not.toContain(form);
       }
       writeFileSync(join(assets, 'verify-release.json'), r.stdout);
+      // The gate reads the text assets; the tarball is checked by unpacking it and scanning its contents,
+      // because compressed bytes can match a rule by chance.
       const gate = spawnSync(process.execPath, [join(ROOT, 'scripts/privacy-gate.mjs'), assets], { encoding: 'utf8' });
       expect(gate.stderr).toBe('');
       expect(gate.status).toBe(0);
+      const unpacked = join(base, 'unpacked');
+      mkdirSync(unpacked);
+      const winTar = process.env.SystemRoot ? join(process.env.SystemRoot, 'System32', 'tar.exe') : '';
+      const tarBin = process.platform === 'win32' && existsSync(winTar) ? winTar : 'tar';
+      execFileSync(tarBin, ['-xzf', join(assets, readdirSync(assets).find((f) => f.endsWith('.tgz'))!), '-C', unpacked]);
+      const inner = spawnSync(process.execPath, [join(ROOT, 'scripts/privacy-gate.mjs'), join(unpacked, 'package')], { encoding: 'utf8' });
+      expect(inner.stderr).toBe('');
+      expect(inner.status).toBe(0);
     } finally {
       rmSync(base, { recursive: true, force: true });
     }

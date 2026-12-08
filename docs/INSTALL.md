@@ -1,4 +1,4 @@
-# Install and Client Setup (v0.2.2)
+# Install and Client Setup (v0.2.3)
 
 ## 1. Reproducible install
 
@@ -7,7 +7,7 @@ Requires Node.js 24 or later and Git. No API keys or accounts.
 ```sh
 git clone https://github.com/tirath5u/higher-ed-compliance-mcp.git
 cd higher-ed-compliance-mcp
-git checkout v0.2.2
+git checkout v0.2.3
 npm ci
 npm run build
 npm test
@@ -17,7 +17,7 @@ Or install from the release tarball. The tarball bundles its runtime dependencie
 
 ```sh
 mkdir hecm && cd hecm
-tar -xzf higher-ed-compliance-mcp-0.2.2.tgz
+tar -xzf higher-ed-compliance-mcp-0.2.3.tgz
 cd package
 ```
 
@@ -26,7 +26,7 @@ Expected: in a source checkout, `npm test` reports every test passed (the tarbal
 The tarball also installs as an npm dependency. The bundled dependencies stay inside the package folder, which is the only folder the sandbox can read:
 
 ```sh
-npm install ./higher-ed-compliance-mcp-0.2.2.tgz --ignore-scripts
+npm install ./higher-ed-compliance-mcp-0.2.3.tgz --ignore-scripts
 npx higher-ed-compliance-mcp
 ```
 
@@ -80,7 +80,7 @@ Ask the client these four things and record pass or fail:
 
 Run these from the install directory in PowerShell. Each line states the expected result.
 
-Check a runs in both install types. Checks b, c and d use `test/`, `scripts/` and the dev dependencies, which the release tarball does not ship: run them from a source checkout of the same tag (`git clone`, `git checkout v0.2.2`, `npm ci`, `npm run build`). In a tarball install they fail with "file not found", which is expected and is not an isolation failure.
+Check a runs in both install types. Checks b, c and d use `test/`, `scripts/` and the dev dependencies, which the release tarball does not ship: run them from a source checkout of the same tag (`git clone`, `git checkout v0.2.3`, `npm ci`, `npm run build`). In a tarball install they fail with "file not found", which is expected and is not an isolation failure.
 
 ```powershell
 # a. Fails closed without the sandbox: expect exit code 78 and "refusing to start".

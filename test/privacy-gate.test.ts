@@ -54,6 +54,18 @@ describe('privacy gate', () => {
     }
   });
 
+  it('does not read compressed archives as text (their bytes can match a rule by chance)', () => {
+    const d = mkdtempSync(join(tmpdir(), 'hecm-gate-'));
+    try {
+      writeFileSync(join(d, 'release.tgz'), `bytes ${['p', 'U.eO'].join('@')} bytes`);
+      const r = run(d);
+      expect(r.stderr).toBe('');
+      expect(r.status).toBe(0);
+    } finally {
+      rmSync(d, { recursive: true, force: true });
+    }
+  });
+
   it('allows CI runner paths and the GitHub owner login', () => {
     const d = mkdtempSync(join(tmpdir(), 'hecm-gate-'));
     try {

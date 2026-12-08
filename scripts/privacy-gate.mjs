@@ -20,6 +20,10 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : '.');
 const gitOnly = process.argv.includes('--git');
 const SKIP_DIRS = new Set(['node_modules', '.git', 'receipts']);
+// Compressed archives are not read as text: their bytes can match a rule by chance (a
+// packed tarball once matched the email rule on a CI runner). Scan an archive by
+// unpacking it and running the gate on its contents, as the release tests do.
+const ARCHIVE = /\.(tgz|gz|zip|tar|7z|bz2|xz)$/i;
 const SECRET_NAMES = ['SCORECARD_API_KEY', 'REGULATIONS_GOV_API_KEY', 'CONGRESS_API_KEY', 'GOVINFO_API_KEY'];
 // Service accounts on CI runners and containers are not private.
 const SERVICE_ACCOUNTS = new Set(['runner', 'runneradmin', 'root', 'node', 'user', 'admin', 'administrator', 'vssadmin', 'ubuntu', 'docker']);
@@ -57,7 +61,7 @@ const RULES = [
 
 function listFiles() {
   if (gitOnly) {
-    return execFileSync('git', ['-C', root, 'ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean).map((f) => join(root, f));
+    return execFileSync('git', ['-C', root, 'ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter((f) => f && !ARCHIVE.test(f)).map((f) => join(root, f));
   }
   const out = [];
   const walk = (d) => {
@@ -66,7 +70,7 @@ function listFiles() {
       const st = statSync(p);
       if (st.isDirectory()) {
         if (!SKIP_DIRS.has(n)) walk(p);
-      } else if (n !== '.privacy-markers.local') out.push(p);
+      } else if (n !== '.privacy-markers.local' && !ARCHIVE.test(n)) out.push(p);
     }
   };
   walk(root);

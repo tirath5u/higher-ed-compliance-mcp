@@ -35,7 +35,7 @@ Think of it as a colleague who has read every page, always cites the page, and s
 
 ## What it answers today
 
-Version 0.2.2 covers two topics. More are planned (see [Roadmap](#roadmap)).
+Version 0.2.3 covers two topics. More are planned (see [Roadmap](#roadmap)).
 
 ### 1. IRS Form 1098-T: correction or replacement? (IRIS A2A)
 
@@ -178,7 +178,7 @@ The full contract, including every outcome value, is in [docs/CONNECTION-CONTRAC
 
 `status/capabilities.json` records `planned`, `source_verified`, `tested` and `released` separately. "Tested" is set only from a passing receipt in `receipts/`, written from a clean tree, whose commit must match `tested_commit`. The tag commit adds only the status file and the receipt. Each release attaches the tarball, local and CI receipts (Windows and Linux), a `verify-release` report (both install layouts run from the release tarball itself), a Docker isolation check (no network, read-only root, no capabilities, non-root, no ports, no volumes) and `SHA256SUMS.txt`. Pending ED or IRS rules are never part of a readiness claim.
 
-### Sources in v0.2.2
+### Sources in v0.2.3
 
 | ID | Source | Revision |
 |---|---|---|
