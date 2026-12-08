@@ -1,0 +1,801 @@
+{
+  "receipt_version": 2,
+  "package": "higher-ed-compliance-mcp",
+  "version": "0.2.4",
+  "commit": "931c27b110be79689edfa40ca36388291a78e241",
+  "working_tree_clean": true,
+  "date": "2026-12-08",
+  "node": "v24.14.0",
+  "platform": "win32 10.0.26200 x64",
+  "platform_key": "win32",
+  "totals": {
+    "tests": 164,
+    "passed": 164,
+    "failed": 0,
+    "skipped": 0
+  },
+  "passed": true,
+  "source_manifest_sha256": "398c32306927c9a18b8a80f8bfc041975a9a875f8376a74e020a66601245259c",
+  "crosswalk_sha256": {
+    "fsa": "a762177d89ff24fea7586d4306a7c4ed79ebb2f0a198b7321446a5cb647fb7b7",
+    "irs": "f30f070a98794f710de9412e5e71bcf5960ee28488ddaace6ebc91f9ad4ee83e"
+  },
+  "files": [
+    {
+      "file": "applicability-review.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "a Partially Accepted correction transmission, by record issue incorrect amounts: the 2-step finding is ruled out and appears nowhere",
+          "status": "passed"
+        },
+        {
+          "name": "a Partially Accepted correction transmission, by record issue wrong form type: the 2-step finding applies, is cited, and its statement is in the answer",
+          "status": "passed"
+        },
+        {
+          "name": "a Partially Accepted correction transmission, by record issue record issue unknown: the 2-step finding is conditional background only",
+          "status": "passed"
+        },
+        {
+          "name": "a Partially Accepted correction transmission, by record issue record issue none is a contradiction for a correction transmission, so it asks",
+          "status": "passed"
+        },
+        {
+          "name": "a Partially Accepted correction transmission, by record issue the unresolved U-7 wrong-form packet keeps COR-3 as background, never applying",
+          "status": "passed"
+        },
+        {
+          "name": "citation never makes a finding applicable, across every input combination cited findings apply on their own conditions; background is conditional; COR-3 only for a wrong form type",
+          "status": "passed"
+        },
+        {
+          "name": "citation never makes a finding applicable, across every input combination a finding scoped to some record issues in one alternative is scoped in every alternative",
+          "status": "passed"
+        },
+        {
+          "name": "LEG-3 states only the two cases the regulation states the finding and the summary carry no blanket medium rule",
+          "status": "passed"
+        },
+        {
+          "name": "the intake question does not assume an IRIS UniqueRecordId for U-7 asks only whether an earlier correction was accepted",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "citations-review.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "the short answer states the general threshold and its exceptions names the 10-return threshold as general, the >100-partner rule, and both medium rules",
+          "status": "passed"
+        },
+        {
+          "name": "section attribution is pinned and asserted COR-3 quote /^3\\. Include an IRSubmissionGrp/ is in the right section",
+          "status": "passed"
+        },
+        {
+          "name": "section attribution is pinned and asserted ACK-1 quote /^Accepted with Errors/ is in the right section",
+          "status": "passed"
+        },
+        {
+          "name": "section attribution is pinned and asserted EXT-1 quote /^Cannot be corrected or replaced/ is in the right section",
+          "status": "passed"
+        },
+        {
+          "name": "section attribution is pinned and asserted every IRS Pub 5718 pinpoint names a section that is a real heading",
+          "status": "passed"
+        },
+        {
+          "name": "section attribution is pinned and asserted eCFR spans are paragraph-located extracted text, and the contract scopes raw XML lines to the XSDs",
+          "status": "passed"
+        },
+        {
+          "name": "the Web Activity Y-to-N instruction cites the screen it names attaches the School Options Information quote",
+          "status": "passed"
+        },
+        {
+          "name": "third-party scope and the PrevSubmittedRecRecipientGrp span cites the group requirement on the intake identifier line",
+          "status": "passed"
+        },
+        {
+          "name": "third-party scope and the PrevSubmittedRecRecipientGrp span applies the FIRE matching rule to third-party records only as an inference",
+          "status": "passed"
+        },
+        {
+          "name": "third-party scope and the PrevSubmittedRecRecipientGrp span scopes Third Party to records without an available UniqueRecordId, in the schema, question, claim and U-7",
+          "status": "passed"
+        },
+        {
+          "name": "third-party scope and the PrevSubmittedRecRecipientGrp span U-5 describes Sec. 6.3.2 and Sec. 6.4.1-6.4.2 starting points correctly",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "conditional.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "regression: wrong_form_type true, false and unknown true: the two-step finding applies and the one-step-only finding is out",
+          "status": "passed"
+        },
+        {
+          "name": "regression: wrong_form_type true, false and unknown false: the two-step finding is not applicable and never shown beside a one-step answer",
+          "status": "passed"
+        },
+        {
+          "name": "regression: wrong_form_type true, false and unknown a different record issue also rules the two-step finding out (the original case)",
+          "status": "passed"
+        },
+        {
+          "name": "regression: wrong_form_type true, false and unknown unknown: the two-step finding is shown as conditional on record_issue, never as applying",
+          "status": "passed"
+        },
+        {
+          "name": "regression: no-input trace exposes every source, each conditional rule marked lists every finding; only those with no conditions apply",
+          "status": "passed"
+        },
+        {
+          "name": "regression: no-input trace exposes every source, each conditional rule marked inputs that rule a finding out drop it, and its short-answer statements and ripple edges",
+          "status": "passed"
+        },
+        {
+          "name": "regression: no-input trace exposes every source, each conditional rule marked the short answer qualifies rejected replacement chains",
+          "status": "passed"
+        },
+        {
+          "name": "regression: an unavailable source withholds the prose that depends on it short-answer statements and ripple edges on the failed source are withheld, the rest stays",
+          "status": "passed"
+        },
+        {
+          "name": "regression: applicability is three-state matches, unknown and mismatched inputs",
+          "status": "passed"
+        },
+        {
+          "name": "regression: applicability is three-state any_of takes the best alternative",
+          "status": "passed"
+        },
+        {
+          "name": "regression: no determination rests on a finding its own inputs rule out across every combination of the decision inputs",
+          "status": "passed"
+        },
+        {
+          "name": "prose never gives instructions the determination withholds Rejected C, XML Schema Validation Error: unresolved, and no pre-receipt resend advice in the summary",
+          "status": "passed"
+        },
+        {
+          "name": "prose never gives instructions the determination withholds Accepted, wrong form, FIRE, prior IRIS correction accepted: unresolved, COR-4 conditional, no two-step instruction",
+          "status": "passed"
+        },
+        {
+          "name": "prose never gives instructions the determination withholds an answer carries only statements on findings it cites or that hold unconditionally",
+          "status": "passed"
+        },
+        {
+          "name": "prose never gives instructions the determination withholds with no determination yet, conditional statements carry their condition in the prose",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "docs.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "regression: docs match the release INSTALL.md smoke tests are numbered 1-4 in order",
+          "status": "passed"
+        },
+        {
+          "name": "regression: docs match the release INSTALL.md says checks b-d need a source checkout, because the tarball omits test/ and scripts/",
+          "status": "passed"
+        },
+        {
+          "name": "regression: docs match the release docs name the current version and no stale transport version",
+          "status": "passed"
+        },
+        {
+          "name": "regression: docs match the release the contract documents the v0.2.1 packet fields and input",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "egress-guard.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "egress guard refuses every network entry point, including UDP, HTTP/2 and DNS resolvers",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "evidence.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "evidence integrity every snapshot and extracted text matches its manifest hash",
+          "status": "passed"
+        },
+        {
+          "name": "evidence integrity every quote in every topic is found verbatim in its hashed source",
+          "status": "passed"
+        },
+        {
+          "name": "evidence integrity a tampered or unknown quote is reported as not found",
+          "status": "passed"
+        },
+        {
+          "name": "evidence integrity a declared section is rejected when its body heading does not precede the quote",
+          "status": "passed"
+        },
+        {
+          "name": "evidence integrity an unverified source withholds the finding and the determination",
+          "status": "passed"
+        },
+        {
+          "name": "evidence integrity packet version matches package.json",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "fsa-50e-mapping.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "regression: complete 5.0e claim-to-quote mapping each new element is quoted as its full declaration under the stated parent type",
+          "status": "passed"
+        },
+        {
+          "name": "regression: complete 5.0e claim-to-quote mapping every type parent named in XSD-3 is pinned to its declaration",
+          "status": "passed"
+        },
+        {
+          "name": "regression: complete 5.0e claim-to-quote mapping demonstrates the 5.0d comparison: no new name exists in 5.0d, and the 5.0d neighbours are quoted",
+          "status": "passed"
+        },
+        {
+          "name": "regression: complete 5.0e claim-to-quote mapping importer guidance is a separate, labeled inference",
+          "status": "passed"
+        },
+        {
+          "name": "regression: complete 5.0e claim-to-quote mapping exact loan-type applicability is pending, with no subsidized/unsubsidized boundary",
+          "status": "passed"
+        },
+        {
+          "name": "regression: complete 5.0e claim-to-quote mapping LEG-1 is general attribution only",
+          "status": "passed"
+        },
+        {
+          "name": "regression: complete 5.0e claim-to-quote mapping Web Activity Y-to-N and full schema validation have direct evidence",
+          "status": "passed"
+        },
+        {
+          "name": "regression: complete 5.0e claim-to-quote mapping every FSA determination line carries a verified span",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "fsa-trace.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "fsa_trace: COD schema 5.0e rollout and responses (golden 7 and 8) 2027-28 documents must use 5.0e",
+          "status": "passed"
+        },
+        {
+          "name": "fsa_trace: COD schema 5.0e rollout and responses (golden 7 and 8) 2026-27 and prior documents may use 5.0e or older",
+          "status": "passed"
+        },
+        {
+          "name": "fsa_trace: COD schema 5.0e rollout and responses (golden 7 and 8) Solicited prior-year responses echo the incoming version; 2027-28 responses are 5.0e",
+          "status": "passed"
+        },
+        {
+          "name": "fsa_trace: COD schema 5.0e rollout and responses (golden 7 and 8) Unsolicited and Web Activity responses are 5.0e for all award years",
+          "status": "passed"
+        },
+        {
+          "name": "fsa_trace: COD schema 5.0e rollout and responses (golden 7 and 8) School reports stay non-XML",
+          "status": "passed"
+        },
+        {
+          "name": "fsa_trace: COD schema 5.0e rollout and responses (golden 7 and 8) Asks for the award year when it changes the answer",
+          "status": "passed"
+        },
+        {
+          "name": "fsa_trace: COD schema 5.0e rollout and responses (golden 7 and 8) Schema syntax facts cite exact XSD lines for all eight tags",
+          "status": "passed"
+        },
+        {
+          "name": "fsa_trace: COD schema 5.0e rollout and responses (golden 7 and 8) Business rules stay pending and outside any readiness claim",
+          "status": "passed"
+        },
+        {
+          "name": "fsa_trace: COD schema 5.0e rollout and responses (golden 7 and 8) Records the scope difference between the posting and the schema",
+          "status": "passed"
+        },
+        {
+          "name": "fsa_trace: COD schema 5.0e rollout and responses (golden 7 and 8) Legal authority is a separate layer citing Pub. L. 119-21 only generally",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "iris-evidence.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "regression: every instruction line carries a verified source span across every combination of the decision inputs",
+          "status": "passed"
+        },
+        {
+          "name": "regression: the missing evidence is now quoted IssuerDetail clause backs the same-issuer instruction",
+          "status": "passed"
+        },
+        {
+          "name": "regression: the missing evidence is now quoted the Third Party enumeration backs OtherIntakeSystemNm \"Third Party\"",
+          "status": "passed"
+        },
+        {
+          "name": "regression: the missing evidence is now quoted replacement identifier requirements come from the 6.3.1 and 6.4 lists",
+          "status": "passed"
+        },
+        {
+          "name": "regression: the Partially Accepted correction branch is an inference is labeled Inferred, cites REP-6, and describes the existing correction stage, not a universal one-step rule",
+          "status": "passed"
+        },
+        {
+          "name": "regression: the Partially Accepted correction branch is an inference the Rejected correction branch stays verified",
+          "status": "passed"
+        },
+        {
+          "name": "regression: the first two-step correction keeps the one-step requirements Step 1 carries complete record, CorrectedInd, same IssuerDetail and the identifiers",
+          "status": "passed"
+        },
+        {
+          "name": "regression: repeated corrections FIRE or third-party original: asks whether IRIS already accepted a correction",
+          "status": "passed"
+        },
+        {
+          "name": "regression: repeated corrections an accepted IRIS correction already exists: cannot resolve, U-7, no contact instructions",
+          "status": "passed"
+        },
+        {
+          "name": "regression: repeated corrections IRIS original: the most recently accepted correction, or the original record",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "iris-mandate.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "regression: IRIS mandate scope SCOPE-1 is scoped to the forms IRIS supports and cites the Sec. 1 form list with 1098-T",
+          "status": "passed"
+        },
+        {
+          "name": "regression: IRIS mandate scope the 1098-T legal quote is the full (b)(1) clause, not a bare form name",
+          "status": "passed"
+        },
+        {
+          "name": "regression: IRIS mandate scope the threshold aggregates covered returns and excludes corrections, with the partnership rule",
+          "status": "passed"
+        },
+        {
+          "name": "regression: IRIS mandate scope keeps the paper-original correction rule",
+          "status": "passed"
+        },
+        {
+          "name": "regression: IRIS mandate scope keeps waivers and exemptions, with Pub 5718 Sec. 8",
+          "status": "passed"
+        },
+        {
+          "name": "regression: IRIS mandate scope cites the exact penalty clause and no unsupported \"related sections\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "irs-trace.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "irs_trace: core paths (golden 13 and 18) Partially Accepted original: replace only rejected submissions with OriginalUniqueSubmissionId",
+          "status": "passed"
+        },
+        {
+          "name": "irs_trace: core paths (golden 13 and 18) Rejected original after receipt: replace the whole transmission with OriginalReceiptId",
+          "status": "passed"
+        },
+        {
+          "name": "irs_trace: core paths (golden 13 and 18) Rejected correction is resent as a correction (type stays C)",
+          "status": "passed"
+        },
+        {
+          "name": "irs_trace: core paths (golden 13 and 18) Pre-receipt rejection: resend with the same type, 100 MB limit inclusive",
+          "status": "passed"
+        },
+        {
+          "name": "irs_trace: core paths (golden 13 and 18) Accepted FIRE record with a real error: OtherIntakeSystemInd true, no UniqueRecordId",
+          "status": "passed"
+        },
+        {
+          "name": "irs_trace: core paths (golden 13 and 18) Wrong form type: two-step correction (record_issue and deprecated alias agree)",
+          "status": "passed"
+        },
+        {
+          "name": "irs_trace: core paths (golden 13 and 18) Contradictory alias inputs are questioned, not guessed",
+          "status": "passed"
+        },
+        {
+          "name": "irs_trace: core paths (golden 13 and 18) Missing inputs that change the answer produce questions",
+          "status": "passed"
+        },
+        {
+          "name": "irs_trace: core paths (golden 13 and 18) Layers stay separate and pinpoints name Pub 5718 sections and pages",
+          "status": "passed"
+        },
+        {
+          "name": "regression: Form 8809-only rejection inside a Partially Accepted transmission Partially Accepted original with only 8809 rejected: refile as original, never a replacement",
+          "status": "passed"
+        },
+        {
+          "name": "regression: Form 8809-only rejection inside a Partially Accepted transmission Mixed rejected groups: refile the 8809 group as original and replace the other rejected submissions",
+          "status": "passed"
+        },
+        {
+          "name": "regression: Form 8809-only rejection inside a Partially Accepted transmission Fully Rejected 8809-only: refile as original",
+          "status": "passed"
+        },
+        {
+          "name": "regression: Form 8809-only rejection inside a Partially Accepted transmission Fully Rejected mixed transmission: withheld pending IRS (U-6)",
+          "status": "passed"
+        },
+        {
+          "name": "regression: Form 8809-only rejection inside a Partially Accepted transmission EXT-1 cites the Sec. 6.3 exception and Sec. 7 extension rule verbatim",
+          "status": "passed"
+        },
+        {
+          "name": "regression: XML Schema Validation Error wording conflict Rejected original: resend as original (both Sec. 6.2 readings agree)",
+          "status": "passed"
+        },
+        {
+          "name": "regression: XML Schema Validation Error wording conflict Rejected correction or replacement: withheld, conflict surfaced, IRS question recorded",
+          "status": "passed"
+        },
+        {
+          "name": "regression: XML Schema Validation Error wording conflict Pre-receipt and schema-validation rejections are distinct findings",
+          "status": "passed"
+        },
+        {
+          "name": "regression: rejected replacement chains use the right identifier asks which chain applies when unknown",
+          "status": "passed"
+        },
+        {
+          "name": "regression: rejected replacement chains use the right identifier submission chain from a Partially Accepted original: earliest OriginalUniqueSubmissionId, no OriginalReceiptId",
+          "status": "passed"
+        },
+        {
+          "name": "regression: rejected replacement chains use the right identifier whole-transmission chain: earliest original OriginalReceiptId, no OriginalUniqueSubmissionId",
+          "status": "passed"
+        },
+        {
+          "name": "regression: rejected replacement chains use the right identifier Partially Accepted submission-replacement transmission also follows the Sec. 6.4.2 chain",
+          "status": "passed"
+        },
+        {
+          "name": "regression: rejected replacement chains use the right identifier Partially Accepted whole-transmission replacement: withheld pending IRS (U-5)",
+          "status": "passed"
+        },
+        {
+          "name": "regression: rejected replacement chains use the right identifier REP-5 quotes the Sec. 6.4.2 identifier and prohibition bullets with page pinpoints",
+          "status": "passed"
+        },
+        {
+          "name": "regression: an accepted transmission alone does not trigger a correction asks about the specific record when record_issue is missing",
+          "status": "passed"
+        },
+        {
+          "name": "regression: an accepted transmission alone does not trigger a correction clean accepted record: no action",
+          "status": "passed"
+        },
+        {
+          "name": "regression: an accepted transmission alone does not trigger a correction Accepted with Errors and no record error: no action, but review the ack list; Report Error headers cannot be corrected",
+          "status": "passed"
+        },
+        {
+          "name": "regression: an accepted transmission alone does not trigger a correction accepted record with a real error: one-step correction with UniqueRecordId",
+          "status": "passed"
+        },
+        {
+          "name": "regression: an accepted transmission alone does not trigger a correction return filed for the wrong recipient: one-step correction with zero amounts",
+          "status": "passed"
+        },
+        {
+          "name": "documented smoke test (docs/INSTALL.md Sec. 3 item 2) matches the source Partially Accepted original with rejected information returns: header OriginalUniqueSubmissionId = rejected UniqueSubmissionId, no OriginalReceiptId",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "isolation.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "public-only boundary (plan 4.3, Phase 4) fails closed without the permission model",
+          "status": "passed"
+        },
+        {
+          "name": "public-only boundary (plan 4.3, Phase 4) denies reading a synthetic private file and blocks outbound network in the sandbox",
+          "status": "passed"
+        },
+        {
+          "name": "public-only boundary (plan 4.3, Phase 4) discovers only the public tools, each with a closed input schema",
+          "status": "passed"
+        },
+        {
+          "name": "public-only boundary (plan 4.3, Phase 4) rejects paths, URLs, extra fields and private text without echoing them, with zero outbound traffic",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "launcher.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "with-user-env launch shim (dummy values only) passes only the named variables, never prints values, and drops everything else",
+          "status": "passed"
+        },
+        {
+          "name": "with-user-env launch shim (dummy values only) prefers an already-set process variable over the user store",
+          "status": "passed"
+        },
+        {
+          "name": "with-user-env launch shim (dummy values only) fails closed and names (not reveals) a missing variable",
+          "status": "passed"
+        },
+        {
+          "name": "with-user-env launch shim (dummy values only) rejects malformed variable names",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "locator.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "regression: exact locator identity every quote says it is typography-normalized and carries an exact occurrence",
+          "status": "passed"
+        },
+        {
+          "name": "regression: exact locator identity repeated facet text without an occurrence is ambiguous, not silently the first match",
+          "status": "passed"
+        },
+        {
+          "name": "regression: exact locator identity pins FullTimeCreditHours and CreditHours separately, with their own bounds and parent",
+          "status": "passed"
+        },
+        {
+          "name": "regression: exact locator identity a multi-line declaration maps back to the exact raw lines, tabs and newlines included",
+          "status": "passed"
+        },
+        {
+          "name": "regression: exact locator identity PDF and HTML quotes point into the extracted, already-normalized text",
+          "status": "passed"
+        },
+        {
+          "name": "regression: exact locator identity normalizeWithMap matches normalize and maps every character back",
+          "status": "passed"
+        },
+        {
+          "name": "regression: exact locator identity elementPath names ancestors by @name",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "packaging.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "regression: bundled, hash-pinned runtime dependencies bundles exactly the runtime dependencies, pinned to exact versions",
+          "status": "passed"
+        },
+        {
+          "name": "regression: bundled, hash-pinned runtime dependencies the packed file list includes every runtime dependency and no dev dependency",
+          "status": "passed"
+        },
+        {
+          "name": "regression: bundled, hash-pinned runtime dependencies keeps the bin, because both the unpacked and the npm-dependency layouts are supported",
+          "status": "passed"
+        },
+        {
+          "name": "regression: the packed files are the committed bytes every shipped tracked file is byte-identical to its committed blob (no line-ending drift)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "privacy-gate.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "privacy gate passes on this repository",
+          "status": "passed"
+        },
+        {
+          "name": "privacy gate fails on each planted private marker without printing it",
+          "status": "passed"
+        },
+        {
+          "name": "privacy gate reads extra markers from a local file and never prints them",
+          "status": "passed"
+        },
+        {
+          "name": "privacy gate a user name that is an ordinary word is matched only inside a path",
+          "status": "passed"
+        },
+        {
+          "name": "privacy gate does not read compressed archives as text (their bytes can match a rule by chance)",
+          "status": "passed"
+        },
+        {
+          "name": "privacy gate allows CI runner paths and the GitHub owner login",
+          "status": "passed"
+        },
+        {
+          "name": "privacy gate names nothing private in its own source or tests",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "public-ready.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "the README describes what ships the roadmap no longer lists the released v0.2.1 work as next",
+          "status": "passed"
+        },
+        {
+          "name": "the README describes what ships each tool row in the input table names every typed input",
+          "status": "passed"
+        },
+        {
+          "name": "every finding field is documented in the connection contract withheld_reason",
+          "status": "passed"
+        },
+        {
+          "name": "going public: local-only files stay local the local privacy markers file is git-ignored and never packed",
+          "status": "passed"
+        },
+        {
+          "name": "external review: claims match what the code does the network claim names the in-code guard and does not credit the Node sandbox with it",
+          "status": "passed"
+        },
+        {
+          "name": "external review: claims match what the code does scope and assurance are stated, not oversold",
+          "status": "passed"
+        },
+        {
+          "name": "external review: claims match what the code does SECURITY.md states supported versions, a response time and data handling",
+          "status": "passed"
+        },
+        {
+          "name": "external review: claims match what the code does the install guide covers macOS, Linux, Cursor and an unfound node",
+          "status": "passed"
+        },
+        {
+          "name": "external review: claims match what the code does package metadata is ready for npm and the MCP Registry",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "readiness.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "runtime readiness is consistent with the status file and receipt fsa_trace:fsa.cod-50e-rollout: tested state carries a commit and a verifiable receipt",
+          "status": "passed"
+        },
+        {
+          "name": "runtime readiness is consistent with the status file and receipt irs_trace:irs.iris-a2a-correction-vs-replacement: tested state carries a commit and a verifiable receipt",
+          "status": "passed"
+        },
+        {
+          "name": "regression: readiness exposes a versioned receipt reference and explicit unknowns fsa_trace:fsa.cod-50e-rollout: receipt_ref, platforms and clients",
+          "status": "passed"
+        },
+        {
+          "name": "regression: readiness exposes a versioned receipt reference and explicit unknowns irs_trace:irs.iris-a2a-correction-vs-replacement: receipt_ref, platforms and clients",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "release-docs-review.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "install and README claims match what ships no stale test count, and npm test is scoped to a source checkout",
+          "status": "passed"
+        },
+        {
+          "name": "install and README claims match what ships the claim that verify-release runs both layouts on the release tarball is backed by the script",
+          "status": "passed"
+        },
+        {
+          "name": "every crosswalk scope.inputs lists every non-deprecated input IRS and FSA",
+          "status": "passed"
+        },
+        {
+          "name": "every readiness field is documented in the connection contract each key the packet emits appears in the readiness row",
+          "status": "passed"
+        },
+        {
+          "name": "a Rejected correction is resent under the procedure it was filed under incorrect amounts: 1-step only, no 2-step anywhere",
+          "status": "passed"
+        },
+        {
+          "name": "a Rejected correction is resent under the procedure it was filed under wrong form type: Step 1 of the 2-step, COR-3 applies and is cited",
+          "status": "passed"
+        },
+        {
+          "name": "a Rejected correction is resent under the procedure it was filed under record issue unknown: no blanket 1-step rule; COR-3 is conditional background",
+          "status": "passed"
+        },
+        {
+          "name": "a Rejected correction is resent under the procedure it was filed under record issue none asks",
+          "status": "passed"
+        },
+        {
+          "name": "CI smoke reports are not presented as evidence for the release tarball the docs say which tarball each report covers",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "resend-review.test.ts",
+      "status": "passed",
+      "tests": [
+        {
+          "name": "a resent correction of a return that should not have been filed keeps the zero amounts Rejected C: 1-step with 0 for all amounts, COR-5 applies and is cited, type stays C",
+          "status": "passed"
+        },
+        {
+          "name": "a resent correction of a return that should not have been filed keeps the zero amounts Rejected C, record issue unknown: the zero-amount case is named, COR-5 is conditional background",
+          "status": "passed"
+        },
+        {
+          "name": "a resent correction of a return that should not have been filed keeps the zero amounts Rejected C, other 1-step issues: no zero-amount instruction",
+          "status": "passed"
+        },
+        {
+          "name": "a resent correction of a return that should not have been filed keeps the zero amounts Partially Accepted C: 1-step with 0 for all amounts, COR-5 applies and is cited, type stays C",
+          "status": "passed"
+        },
+        {
+          "name": "a resent correction of a return that should not have been filed keeps the zero amounts Partially Accepted C, record issue unknown: the zero-amount case is named, COR-5 is conditional background",
+          "status": "passed"
+        },
+        {
+          "name": "a resent correction of a return that should not have been filed keeps the zero amounts Partially Accepted C, other 1-step issues: no zero-amount instruction",
+          "status": "passed"
+        },
+        {
+          "name": "verify-release installs the tarball when the assets path contains spaces both layouts pass from a folder named with spaces",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}
