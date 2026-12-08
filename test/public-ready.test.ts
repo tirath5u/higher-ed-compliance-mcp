@@ -37,3 +37,33 @@ describe('going public: local-only files stay local', () => {
     expect(files.some((f) => f.includes('privacy'))).toBe(false);
   });
 });
+
+describe('external review: claims match what the code does', () => {
+  const readme = () => doc('README.md');
+  it('the network claim names the in-code guard and does not credit the Node sandbox with it', () => {
+    expect(readme()).not.toMatch(/enforced, not just promised/);
+    expect(readme()).toMatch(/Network calls are blocked separately, in code, because the Node permission model has no network control/);
+    expect(doc('SECURITY.md')).toMatch(/The Node permission model has no network control/);
+  });
+  it('scope and assurance are stated, not oversold', () => {
+    expect(readme()).not.toMatch(/colleague who has read every page/);
+    expect(readme()).not.toMatch(/Independently reviewed/);
+    expect(readme()).toMatch(/Checked, not certified/);
+    expect(readme()).toMatch(/\*\*Scope:\*\* IRIS A2A \(XML\) only/);
+    expect(readme()).toMatch(/Tax Year 2026 returns filed in Processing Year 2027/);
+  });
+  it('SECURITY.md states supported versions, a response time and data handling', () => {
+    const s = doc('SECURITY.md');
+    for (const h of ['## Supported versions', '## Reporting a vulnerability', '## Data handling', 'FERPA', '5 business days']) expect(s).toContain(h);
+  });
+  it('the install guide covers macOS, Linux, Cursor and an unfound node', () => {
+    const i = doc('docs/INSTALL.md');
+    for (const h of ['~/Library/Application Support/Claude/claude_desktop_config.json', '~/.cursor/mcp.json', '~/.codex/config.toml', 'which node', 'npx -y higher-ed-compliance-mcp']) expect(i).toContain(h);
+  });
+  it('package metadata is ready for npm and the MCP Registry', () => {
+    const p = JSON.parse(doc('package.json'));
+    expect(p.private).toBeUndefined();
+    expect(p.mcpName).toBe('io.github.tirath5u/higher-ed-compliance-mcp');
+    expect(p.repository.url).toContain('github.com/tirath5u/higher-ed-compliance-mcp');
+  });
+});

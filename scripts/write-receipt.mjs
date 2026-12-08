@@ -45,8 +45,8 @@ const receiptSha = createHash('sha256').update(body).digest('hex');
 
 // Capability -> test files that must all pass for "tested".
 const REQUIRED = {
-  'fsa_trace:fsa.cod-50e-rollout': ['fsa-trace.test.ts', 'evidence.test.ts', 'isolation.test.ts', 'privacy-gate.test.ts', 'readiness.test.ts', 'packaging.test.ts', 'locator.test.ts', 'fsa-50e-mapping.test.ts', 'citations-review.test.ts', 'release-docs-review.test.ts', 'resend-review.test.ts', 'public-ready.test.ts', 'docs.test.ts'],
-  'irs_trace:irs.iris-a2a-correction-vs-replacement': ['irs-trace.test.ts', 'evidence.test.ts', 'isolation.test.ts', 'privacy-gate.test.ts', 'readiness.test.ts', 'packaging.test.ts', 'locator.test.ts', 'conditional.test.ts', 'iris-evidence.test.ts', 'iris-mandate.test.ts', 'citations-review.test.ts', 'applicability-review.test.ts', 'release-docs-review.test.ts', 'resend-review.test.ts', 'public-ready.test.ts', 'docs.test.ts'],
+  'fsa_trace:fsa.cod-50e-rollout': ['fsa-trace.test.ts', 'evidence.test.ts', 'isolation.test.ts', 'privacy-gate.test.ts', 'readiness.test.ts', 'packaging.test.ts', 'locator.test.ts', 'fsa-50e-mapping.test.ts', 'citations-review.test.ts', 'release-docs-review.test.ts', 'resend-review.test.ts', 'public-ready.test.ts', 'egress-guard.test.ts', 'docs.test.ts'],
+  'irs_trace:irs.iris-a2a-correction-vs-replacement': ['irs-trace.test.ts', 'evidence.test.ts', 'isolation.test.ts', 'privacy-gate.test.ts', 'readiness.test.ts', 'packaging.test.ts', 'locator.test.ts', 'conditional.test.ts', 'iris-evidence.test.ts', 'iris-mandate.test.ts', 'citations-review.test.ts', 'applicability-review.test.ts', 'release-docs-review.test.ts', 'resend-review.test.ts', 'public-ready.test.ts', 'egress-guard.test.ts', 'docs.test.ts'],
 };
 // Other platforms' receipts for the same commit (for example the Linux CI receipt,
 // downloaded into receipts/ before the tag commit) are listed per platform.

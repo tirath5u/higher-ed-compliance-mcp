@@ -1,16 +1,16 @@
 # higher-ed-compliance-mcp
 
-**An AI helper that answers federal student aid and Form 1098-T filing questions straight from the official government documents, and shows you exactly where each answer came from.**
+**An AI helper that answers two narrow compliance questions, one for federal student aid (COD) and one for IRS 1098-T electronic filing (IRIS A2A), straight from the official government documents, and shows you exactly where each answer came from.**
 
 > Public-source decision support. Not legal or tax advice, and not an official U.S. Department of Education or IRS tool.
 
 **Quick start** (about five minutes, no account or API key, needs [Node.js 24+](https://nodejs.org)):
 
-1. Download `higher-ed-compliance-mcp-<version>.tgz` from the [latest release](https://github.com/tirath5u/higher-ed-compliance-mcp/releases/latest) and extract it: `tar -xzf higher-ed-compliance-mcp-<version>.tgz`.
-2. Add it to your AI app as an MCP server with the command `node <extracted folder>/package/bin/launch.mjs`. Exact steps for Claude Desktop, Claude Code, Codex CLI and other MCP apps are in [docs/INSTALL.md](docs/INSTALL.md).
-3. Restart the app and ask: *"Using higher-ed-compliance, our IRIS 1098-T transmission came back Partially Accepted. Correction or replacement?"*
+1. Add it to your AI app as an MCP server with the command `npx -y higher-ed-compliance-mcp`. Exact steps for Claude Desktop, Claude Code, Codex CLI, Cursor and other MCP apps, on Windows, macOS and Linux, are in [docs/INSTALL.md](docs/INSTALL.md). To install without npm, download the tarball from the [latest release](https://github.com/tirath5u/higher-ed-compliance-mcp/releases/latest) instead.
+2. Restart the app and ask: *"Using higher-ed-compliance, our original IRIS 1098-T transmission came back Partially Accepted, and the rejected submissions were 1098-T returns. Correction or replacement?"*
+3. Expect a follow-up question when a fact is missing (for example, whether the transmission was an original, a replacement or a correction). That is the tool working as designed: it asks rather than guesses.
 
-It runs on your own computer, so it works with desktop and command-line AI apps that support local MCP servers. Browser-only chat apps need the hosted version on the [roadmap](#roadmap).
+It runs on your own computer, so it works with AI apps that can run a local MCP server, for example Claude Desktop, Claude Code, Codex CLI, Cursor and Antigravity. Browser-only chat apps (web ChatGPT, Copilot or Gemini, for example) cannot use it until the hosted version on the [roadmap](#roadmap) exists.
 
 ---
 
@@ -23,31 +23,33 @@ Financial aid and student accounts teams spend hours digging through long federa
 
 The answers are in there, but they are spread across hundreds of pages, and the wording is easy to misread. A general AI chatbot will happily answer from memory, and it is sometimes confidently wrong.
 
-This project gives AI assistants (Claude, Codex, Gemini-based tools and any other assistant that supports the [Model Context Protocol](https://modelcontextprotocol.io)) a **reference desk they must use instead of guessing**. When you ask a supported question, the assistant looks up the answer in a bundled copy of the official documents and gets back:
+This project gives AI assistants that support the [Model Context Protocol](https://modelcontextprotocol.io) a **reference desk they must use instead of guessing**. When you ask a supported question, the assistant looks up the answer in a bundled copy of the official documents and gets back:
 
 - **What to do**, in plain steps.
 - **Why**, with the exact sentence quoted from the official source.
 - **Where it says so**: document name, revision, section and page number, so you can check it yourself in seconds.
 - **What is still unknown**: if the government has not published something yet, or its own documents disagree, the answer says so instead of making something up.
 
-Think of it as a colleague who has read every page, always cites the page, and says "the source does not say" when that is the truth.
+Think of it as a reference desk with a short shelf. Today it holds IRS Pub 5718 (IRIS A2A), the COD 5.0e posting and schema files, 26 CFR 301.6011-2 and the IRS FIRE page. It cites the page for every statement and says "the source does not say" when that is the truth.
 
 ## Who it is for
 
 | You are... | It helps you... |
 |---|---|
 | A financial aid director or COD processor | Check how a new COD schema version affects your records, by award year and document type. |
-| A bursar or student accounts lead filing 1098-Ts | Decide between a correction and a replacement after an IRIS acknowledgement, and know which identifier to use. |
+| A bursar or student accounts lead working with the software vendor or IT team that builds the 1098-T A2A (XML) file | Decide between a correction and a replacement after an IRIS acknowledgement, and know which identifier to use. |
 | A compliance or audit reviewer | See the exact source, page and quote behind every statement, and the known gaps. |
 | A software team that builds aid or tax reporting | Get a precise, cited reading of the rule to build against, with conflicts in the source called out. |
 
 ## What it answers today
 
-Version 0.2.3 covers two topics. More are planned (see [Roadmap](#roadmap)).
+Version 0.2.4 covers two topics. More are planned (see [Roadmap](#roadmap)).
 
 ### 1. IRS Form 1098-T: correction or replacement? (IRIS A2A)
 
-Based on IRS Publication 5718 (Rev. 11-2026, Processing Year 2027), the IRS specifications for filing information returns through IRIS Application to Application (A2A).
+Based on IRS Publication 5718 (Rev. 11-2026), the IRS specifications for filing information returns through IRIS Application to Application (A2A), for Tax Year 2026 returns filed in Processing Year 2027.
+
+**Scope:** IRIS A2A (XML) only. If you file through the IRIS Taxpayer Portal (Pub 5717) or a vendor product, this tool will not tell you which button to press. It is most useful to the software team or vendor contact who builds or supports the A2A file.
 
 You tell the assistant what the IRS acknowledgement said (for example "Partially Accepted"), plus any facts it asks for. It tells you:
 
@@ -58,6 +60,8 @@ You tell the assistant what the IRS acknowledgement said (for example "Partially
 
 **Example.** *"Our original 1098-T transmission came back Partially Accepted. The rejected parts were 1098-T returns. Correction or replacement?"*
 
+> *(The assistant first asks whether the Partially Accepted transmission was an original, a replacement or a correction. Here it was an original.)*
+>
 > **Short answer:** Send a replacement for only the rejected submissions. The accepted ones stay filed.
 >
 > **How:** Mark the transmission as a replacement (type R). In each replacement submission, set `OriginalUniqueSubmissionId` to the ID of the rejected submission. Do not include `OriginalReceiptId`. To keep your original received date, the IRS must receive an acceptable replacement within 60 days after the rejected status of the original transmission became available.
@@ -72,7 +76,7 @@ Based on the Federal Student Aid Knowledge Center posting of December 2, 2026, a
 
 **Example.** *"After spring 2027, what schema version will COD use for unsolicited responses on 2026-27 records?"*
 
-> **Short answer:** 5.0e, for every award year. FSA plans to start 2027-28 COD processing with schema 5.0e in spring 2027. From then on, unsolicited system-generated responses and COD Web Activity responses use 5.0e regardless of award year. Schools may keep sending 2026-27 and prior-year documents in an older version, and COD answers those in the version they arrived in.
+> **Short answer:** 5.0e for unsolicited responses on every award year; your own 2026-27 documents may stay in an older version. FSA plans to start 2027-28 COD processing with schema 5.0e in spring 2027. From then on, unsolicited system-generated responses and COD Web Activity responses use 5.0e regardless of award year. Schools may keep sending 2026-27 and prior-year documents in an older version, and COD answers those in the version they arrived in.
 >
 > **Still pending:** The eight new optional Direct Loan tags in 5.0e have no published valid values or business rules yet. The answer lists them as pending, not as facts.
 
@@ -104,15 +108,15 @@ flowchart LR
 ## Privacy and safety
 
 - **No student or school data goes in.** The assistant can only send choices from fixed menus, such as "Partially Accepted" or "2026-27". Names, SSNs, TINs, file contents, paths, web addresses and free text are all refused.
-- **No internet.** The server makes no network connections. That is enforced, not just promised: it runs inside the Node.js permission sandbox, blocks outgoing connections, and refuses to start if the sandbox is missing.
+- **No internet use by design.** The server never contacts the network. The Node.js permission sandbox blocks file writes, reads outside the install folder, child processes and workers, and the server refuses to start without it. Network calls are blocked separately, in code, because the Node permission model has no network control: every Node network entry point (HTTP, HTTPS, HTTP/2, fetch, TCP, TLS, UDP and DNS) is refused, and a test checks each one. That guard is best-effort; for a hard guarantee, run it in a container or behind an OS firewall with no network (`scripts/docker-check.mjs` shows a container run with no network, a read-only file system and no privileges).
 - **No logs, no history.** It keeps nothing between questions and writes no files.
-- **Independently reviewed.** Each release is checked by separate reviewers for citations, installation and isolation, and every finding is tracked as a GitHub issue with a regression test.
+- **Checked, not certified.** Each release ships automated tests, a hash check on every source, test receipts for Windows and Linux, and a release verification report (see `receipts/` and the release assets). No outside audit has been done. You can repeat the citation review yourself with [docs/REVIEW-GUIDE.md](docs/REVIEW-GUIDE.md).
 
 ## How to use it
 
 **If you are not technical:** ask whoever manages your AI tools to add this server using [docs/INSTALL.md](docs/INSTALL.md). It takes a few minutes, needs no account or API key, and runs on your own computer. Then start your question with "Using higher-ed-compliance, ...".
 
-**Good questions to try:**
+**Good questions to try** (expect one or two follow-up questions first):
 
 - "Using higher-ed-compliance, our IRIS 1098-T transmission was Rejected for business rules. What do we send now?"
 - "Using higher-ed-compliance, we found a wrong TIN on a 1098-T that IRIS accepted last month. How do we correct it?"
@@ -124,7 +128,8 @@ flowchart LR
 |---|---|
 | Released | IRIS A2A correction vs. replacement (1098-T and other IRIS returns) |
 | Released | COD schema 5.0e rollout and response behavior |
-| Released (v0.2.1) | Hash-pinned dependency tree bundled in the tarball; standard npm install |
+| Released (v0.2.1) | Hash-pinned dependency tree bundled in the tarball |
+| Released (v0.2.4) | Published on npm: `npx -y higher-ed-compliance-mcp` |
 | Next | IRIS record identifiers on resent corrections by original intake system; the four IRIS cases in [issue #1](https://github.com/tirath5u/higher-ed-compliance-mcp/issues/1) once the IRS publishes guidance |
 | Planned | More traces across COD, the FSA Handbook and IRS 1098-T rules; deterministic calculators with published receipts |
 | Planned | A hosted (HTTP) connection so web-based assistants can use it |
@@ -140,12 +145,13 @@ Requires Node.js 24 or later. No API keys.
 ```sh
 git clone https://github.com/tirath5u/higher-ed-compliance-mcp.git
 cd higher-ed-compliance-mcp
+git checkout v0.2.4
 npm ci
 npm run build
 npm test            # traces, evidence integrity, isolation, launcher, readiness, packaging, docs, privacy gate
 ```
 
-Or install the release tarball from [Releases](https://github.com/tirath5u/higher-ed-compliance-mcp/releases): check it against `SHA256SUMS.txt` and extract it. The runtime dependencies are bundled inside, so there is no `npm install` step. It also installs as an npm dependency (`npm install ./<tarball>`); see [docs/INSTALL.md](docs/INSTALL.md).
+Or install the release tarball from [Releases](https://github.com/tirath5u/higher-ed-compliance-mcp/releases) and check it against `SHA256SUMS.txt` (macOS/Linux: `sha256sum --ignore-missing -c SHA256SUMS.txt`; Windows PowerShell: `Get-FileHash .\higher-ed-compliance-mcp-0.2.4.tgz -Algorithm SHA256`, then compare with the line in `SHA256SUMS.txt`), then extract it. The runtime dependencies are bundled inside, so there is no `npm install` step. It also installs as an npm dependency (`npm install ./<tarball>`); see [docs/INSTALL.md](docs/INSTALL.md).
 
 Start command for any MCP client (stdio):
 
@@ -186,7 +192,7 @@ The full contract, including every outcome value, is in [docs/CONNECTION-CONTRAC
 
 `status/capabilities.json` records `planned`, `source_verified`, `tested` and `released` separately. "Tested" is set only from a passing receipt in `receipts/`, written from a clean tree, whose commit must match `tested_commit`. The tag commit adds only the status file and the receipt. Each release attaches the tarball, local and CI receipts (Windows and Linux), a `verify-release` report (both install layouts run from the release tarball itself), a Docker isolation check (no network, read-only root, no capabilities, non-root, no ports, no volumes) and `SHA256SUMS.txt`. Pending ED or IRS rules are never part of a readiness claim.
 
-### Sources in v0.2.3
+### Sources in v0.2.4
 
 | ID | Source | Revision |
 |---|---|---|
@@ -195,6 +201,8 @@ The full contract, including every outcome value, is in [docs/CONNECTION-CONTRAC
 | `irs.p5718` | IRS Publication 5718, IRIS A2A Specifications | Rev. 11-2026, Processing Year 2027 |
 | `irs.fire-transition` | IRS FIRE retirement page | Reviewed 2026-11-20 |
 | `ecfr.26cfr301.6011-2` | 26 CFR 301.6011-2 (eCFR point-in-time) | 2026-12-03 |
+
+**Freshness:** the sources were last retrieved on the dates in `sources/manifest.json` (2026-12-06 for this release). The IRS and FSA may revise these documents. Check the source link before you rely on an answer, and watch [Releases](https://github.com/tirath5u/higher-ed-compliance-mcp/releases) for updates. Expected next: the 2027-28 COD Technical Reference (early 2027) and any Pub 5718 revision.
 
 ### Contributing and review
 

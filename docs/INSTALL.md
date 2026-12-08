@@ -1,13 +1,17 @@
-# Install and Client Setup (v0.2.3)
+# Install and Client Setup (v0.2.4)
 
-## 1. Reproducible install
+## 1. Install
 
-Requires Node.js 24 or later and Git. No API keys or accounts.
+Requires [Node.js 24 or later](https://nodejs.org). No API keys or accounts. Docker is optional and used only for the release isolation check; it is not needed to run the server.
+
+**Simplest: from npm.** Nothing to download by hand. Your AI app starts the server with `npx -y higher-ed-compliance-mcp`, and npm fetches the published package (runtime dependencies bundled inside) the first time. Use `npx` as the command in section 2. To pin a version, use `higher-ed-compliance-mcp@0.2.4`.
+
+**Reproducible: from source** (requires Git):
 
 ```sh
 git clone https://github.com/tirath5u/higher-ed-compliance-mcp.git
 cd higher-ed-compliance-mcp
-git checkout v0.2.3
+git checkout v0.2.4
 npm ci
 npm run build
 npm test
@@ -17,7 +21,7 @@ Or install from the release tarball. The tarball bundles its runtime dependencie
 
 ```sh
 mkdir hecm && cd hecm
-tar -xzf higher-ed-compliance-mcp-0.2.3.tgz
+tar -xzf higher-ed-compliance-mcp-0.2.4.tgz
 cd package
 ```
 
@@ -26,7 +30,7 @@ Expected: in a source checkout, `npm test` reports every test passed (the tarbal
 The tarball also installs as an npm dependency. The bundled dependencies stay inside the package folder, which is the only folder the sandbox can read:
 
 ```sh
-npm install ./higher-ed-compliance-mcp-0.2.3.tgz --ignore-scripts
+npm install ./higher-ed-compliance-mcp-0.2.4.tgz --ignore-scripts
 npx higher-ed-compliance-mcp
 ```
 
@@ -36,15 +40,35 @@ In the examples below, `<install dir>` is the absolute path of the cloned or unp
 
 ## 2. Client configuration
 
-Back up each config file before editing it. The server needs no `env` block.
+Back up each config file before editing it. The server needs no `env` block. Each example shows the npm form first and the downloaded-folder form second; use one.
 
 **Claude Code**
 
 ```sh
+claude mcp add --scope user higher-ed-compliance -- npx -y higher-ed-compliance-mcp
 claude mcp add --scope user higher-ed-compliance -- node <install dir>/bin/launch.mjs
 ```
 
-**Claude Desktop** (`%APPDATA%\Claude\claude_desktop_config.json`), **Antigravity** (`%USERPROFILE%\.gemini\config\mcp_config.json`) and other clients that use the `mcpServers` format:
+**Claude Desktop, Cursor, Antigravity** and other clients that use the `mcpServers` format:
+
+| App | Config file on Windows | Config file on macOS | Config file on Linux |
+|---|---|---|---|
+| Claude Desktop | `%APPDATA%\Claude\claude_desktop_config.json` | `~/Library/Application Support/Claude/claude_desktop_config.json` | not available |
+| Cursor | `%USERPROFILE%\.cursor\mcp.json` | `~/.cursor/mcp.json` | `~/.cursor/mcp.json` |
+| Antigravity | `%USERPROFILE%\.gemini\config\mcp_config.json` | `~/.gemini/config/mcp_config.json` | `~/.gemini/config/mcp_config.json` |
+
+```json
+{
+  "mcpServers": {
+    "higher-ed-compliance": {
+      "command": "npx",
+      "args": ["-y", "higher-ed-compliance-mcp"]
+    }
+  }
+}
+```
+
+or, for a downloaded folder:
 
 ```json
 {
@@ -57,15 +81,19 @@ claude mcp add --scope user higher-ed-compliance -- node <install dir>/bin/launc
 }
 ```
 
-**Codex CLI** (`%USERPROFILE%\.codex\config.toml`):
+**Codex CLI** (`%USERPROFILE%\.codex\config.toml` on Windows, `~/.codex/config.toml` on macOS and Linux):
 
 ```toml
 [mcp_servers.higher-ed-compliance]
-command = "node"
-args = ["<install dir>/bin/launch.mjs"]
+command = "npx"
+args = ["-y", "higher-ed-compliance-mcp"]
 ```
 
+or `command = "node"` with `args = ["<install dir>/bin/launch.mjs"]` for a downloaded folder.
+
 Fully restart the client after editing.
+
+**If the app says it cannot start `node` or `npx`:** desktop apps sometimes do not see your terminal's PATH. Replace `node` or `npx` with its full path, from `where node` / `where npx` (Windows) or `which node` / `which npx` (macOS and Linux). On Windows, if `npx` still fails, use `"command": "cmd"` with `"args": ["/c", "npx", "-y", "higher-ed-compliance-mcp"]`.
 
 ## 3. Client smoke test
 
@@ -80,7 +108,7 @@ Ask the client these four things and record pass or fail:
 
 Run these from the install directory in PowerShell. Each line states the expected result.
 
-Check a runs in both install types. Checks b, c and d use `test/`, `scripts/` and the dev dependencies, which the release tarball does not ship: run them from a source checkout of the same tag (`git clone`, `git checkout v0.2.3`, `npm ci`, `npm run build`). In a tarball install they fail with "file not found", which is expected and is not an isolation failure.
+Check a runs in both install types. Checks b, c and d use `test/`, `scripts/` and the dev dependencies, which the release tarball does not ship: run them from a source checkout of the same tag (`git clone`, `git checkout v0.2.4`, `npm ci`, `npm run build`). In a tarball install they fail with "file not found", which is expected and is not an isolation failure.
 
 ```powershell
 # a. Fails closed without the sandbox: expect exit code 78 and "refusing to start".

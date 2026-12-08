@@ -2,7 +2,7 @@
 // Public-data gate. Fails if any scanned file contains private markers:
 //   - a user profile path on Windows, macOS or Linux (any user name);
 //   - the folder this checkout sits in, read at run time;
-//   - the current OS user name, read at run time;
+//   - the current OS user name when it appears inside a path, read at run time;
 //   - any marker in the git-ignored file .privacy-markers.local next to package.json
 //     (one regular expression per line, case-insensitive, # starts a comment), or in
 //     the file named by HECM_PRIVACY_MARKERS_FILE;
@@ -37,9 +37,12 @@ function runtimeRules() {
   const rules = [];
   const parent = dirname(repoRoot);
   if (parent.split(sep).filter(Boolean).length >= 2) rules.push({ id: 'checkout-parent-path', re: pathRe(parent) });
-  let user = '';
-  try { user = userInfo().username; } catch { user = process.env.USERNAME || process.env.USER || ''; }
-  if (user.length >= 3 && !SERVICE_ACCOUNTS.has(user.toLowerCase())) rules.push({ id: 'current-user-name', re: new RegExp(`\\b${esc(user)}\\b`, 'i') });
+  // The OS user name is matched only inside a path (the profile-path rules above and below),
+  // never as a bare word: a name can be an ordinary word that appears in public text. Put a
+  // personal name in .privacy-markers.local to match it anywhere.
+  let user = process.env.HECM_PRIVACY_USERNAME || '';
+  if (!user) try { user = userInfo().username; } catch { user = process.env.USERNAME || process.env.USER || ''; }
+  if (user.length >= 2 && !SERVICE_ACCOUNTS.has(user.toLowerCase())) rules.push({ id: 'current-user-path', re: new RegExp(`[\\\\/]${esc(user)}[\\\\/]`, 'i') });
   const local = process.env.HECM_PRIVACY_MARKERS_FILE || join(repoRoot, '.privacy-markers.local');
   if (existsSync(local)) {
     for (const line of readFileSync(local, 'utf8').split(/\r?\n/)) {

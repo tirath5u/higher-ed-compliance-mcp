@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { ROOT, canary } from './helpers.js';
@@ -49,6 +49,25 @@ describe('privacy gate', () => {
       expect(r.status).toBe(1);
       expect(r.stderr).toContain('leak.txt: local-marker');
       expect(r.stderr).not.toContain(`${marker} text`);
+    } finally {
+      rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  it('a user name that is an ordinary word is matched only inside a path', () => {
+    const d = mkdtempSync(join(tmpdir(), 'hecm-gate-'));
+    try {
+      const env = { HECM_PRIVACY_USERNAME: 'grant' };
+      mkdirSync(join(d, 'sources', 'text'), { recursive: true });
+      writeFileSync(join(d, 'sources', 'text', 'posting.txt'), 'Pell Grant awards and the grant amount');
+      writeFileSync(join(d, 'README.md'), 'A grant is aid that does not have to be repaid.');
+      expect(run(d, env).status).toBe(0);
+      writeFileSync(join(d, 'notes.md'), ['', 'srv', 'grant', 'notes.md'].join('/'));
+      const r = run(d, env);
+      expect(r.status).toBe(1);
+      expect(r.stderr).toContain('notes.md: current-user-path');
+      expect(r.stderr).not.toContain('posting.txt');
+      expect(r.stderr).not.toContain('README.md');
     } finally {
       rmSync(d, { recursive: true, force: true });
     }

@@ -1,10 +1,34 @@
 {
   "name": "higher-ed-compliance-mcp",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Public-source MCP server that traces federal student aid (COD, FSA) and IRS Form 1098-T / IRIS questions down the authority chain with exact, hash-verified citations.",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "financial-aid",
+    "student-aid",
+    "higher-education",
+    "fsa",
+    "cod",
+    "irs",
+    "iris",
+    "form-1098-t",
+    "1098-t",
+    "compliance",
+    "citations"
+  ],
+  "homepage": "https://github.com/tirath5u/higher-ed-compliance-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tirath5u/higher-ed-compliance-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tirath5u/higher-ed-compliance-mcp/issues"
+  },
+  "mcpName": "io.github.tirath5u/higher-ed-compliance-mcp",
   "license": "Apache-2.0",
   "type": "module",
-  "private": true,
   "engines": {
     "node": ">=24"
   },

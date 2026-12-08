@@ -1,4 +1,4 @@
-# Connection Contract (v0.2.3)
+# Connection Contract (v0.2.4)
 
 This is the public contract any client or agent integration (Claude, Codex, Antigravity, Gemini and others) uses to call this server. Integrate with this server. Do not build a second server for the same sources.
 
@@ -6,11 +6,12 @@ This is the public contract any client or agent integration (Claude, Codex, Anti
 
 - **stdio only** in v0.x. Command: `node <install dir>/bin/launch.mjs`. No arguments, no environment variables, no API keys.
 - The launcher starts `dist/main.js` under the Node permission model (`--permission --allow-fs-read=<install dir>`). The server exits with code 78 if that sandbox is not active.
+- The Node permission model has no network scope, so network access is refused by an in-process guard on every Node network entry point. It is best-effort; see [SECURITY.md](../SECURITY.md) for the isolation details and how to get a hard guarantee.
 - Streamable HTTP is planned for a later release and will keep the same tools and packet schema.
 
 ## Discovery
 
-`initialize` returns server `higher-ed-compliance-mcp`, version `0.2.3`, capability `tools` only (no resources, no prompts), and `instructions` containing the answer contract below.
+`initialize` returns server `higher-ed-compliance-mcp`, version `0.2.4`, capability `tools` only (no resources, no prompts), and `instructions` containing the answer contract below.
 
 `tools/list` returns exactly two tools. Each `inputSchema` has `additionalProperties: false`, and every string field is an enum.
 
