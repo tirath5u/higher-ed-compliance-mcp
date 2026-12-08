@@ -1,0 +1,197 @@
+# higher-ed-compliance-mcp
+
+**An AI helper that answers federal student aid and Form 1098-T filing questions straight from the official government documents, and shows you exactly where each answer came from.**
+
+> Public-source decision support. Not legal or tax advice, and not an official U.S. Department of Education or IRS tool.
+
+---
+
+## In plain words
+
+Financial aid and student accounts teams spend hours digging through long federal documents to answer questions like:
+
+- "The IRS rejected part of our 1098-T filing. Do we send a correction or a replacement, and which ID goes where?"
+- "COD is moving to a new schema version. What changes for our 2026-27 records?"
+
+The answers are in there, but they are spread across hundreds of pages, and the wording is easy to misread. A general AI chatbot will happily answer from memory, and it is sometimes confidently wrong.
+
+This project gives AI assistants (Claude, Codex, Gemini-based tools and any other assistant that supports the [Model Context Protocol](https://modelcontextprotocol.io)) a **reference desk they must use instead of guessing**. When you ask a supported question, the assistant looks up the answer in a bundled copy of the official documents and gets back:
+
+- **What to do**, in plain steps.
+- **Why**, with the exact sentence quoted from the official source.
+- **Where it says so**: document name, revision, section and page number, so you can check it yourself in seconds.
+- **What is still unknown**: if the government has not published something yet, or its own documents disagree, the answer says so instead of making something up.
+
+Think of it as a colleague who has read every page, always cites the page, and says "the source does not say" when that is the truth.
+
+## Who it is for
+
+| You are... | It helps you... |
+|---|---|
+| A financial aid director or COD processor | Check how a new COD schema version affects your records, by award year and document type. |
+| A bursar or student accounts lead filing 1098-Ts | Decide between a correction and a replacement after an IRIS acknowledgement, and know which identifier to use. |
+| A compliance or audit reviewer | See the exact source, page and quote behind every statement, and the known gaps. |
+| A software team that builds aid or tax reporting | Get a precise, cited reading of the rule to build against, with conflicts in the source called out. |
+
+## What it answers today
+
+Version 0.2.2 covers two topics. More are planned (see [Roadmap](#roadmap)).
+
+### 1. IRS Form 1098-T: correction or replacement? (IRIS A2A)
+
+Based on IRS Publication 5718 (Rev. 11-2026, Processing Year 2027), the IRS specifications for filing information returns through IRIS Application to Application (A2A).
+
+You tell the assistant what the IRS acknowledgement said (for example "Partially Accepted"), plus any facts it asks for. It tells you:
+
+- whether to send a **correction** (fixing records the IRS already accepted) or a **replacement** (resending data the IRS rejected);
+- which **identifier** goes in which part of the file;
+- the **60-day rule** for keeping your original filing date;
+- special cases, such as an extension request (Form 8809) rejected in the same filing.
+
+**Example.** *"Our original 1098-T transmission came back Partially Accepted. The rejected parts were 1098-T returns. Correction or replacement?"*
+
+> **Short answer:** Send a replacement for only the rejected submissions. The accepted ones stay filed.
+>
+> **How:** Mark the transmission as a replacement (type R). In each replacement submission, set `OriginalUniqueSubmissionId` to the ID of the rejected submission. Do not include `OriginalReceiptId`. To keep your original received date, the IRS must receive an acceptable replacement within 60 days after the rejected status of the original transmission became available.
+>
+> **Source:** IRS Pub 5718 Rev. 11-2026, Sec. 6.3 (PDF page 58), Sec. 6.4 and Sec. 6.4.1 (PDF page 60), each with the quoted sentence.
+>
+> **Note:** One bullet in Sec. 6.4.1 says "Form Data File" where the rest of the section says Submission Header. The answer follows the Submission Header and flags the wording difference.
+
+### 2. COD Common Record schema 5.0e rollout (federal student aid)
+
+Based on the Federal Student Aid Knowledge Center posting of December 2, 2026, and the 5.0e and 5.0d schema files.
+
+**Example.** *"After spring 2027, what schema version will COD use for unsolicited responses on 2026-27 records?"*
+
+> **Short answer:** 5.0e, for every award year. FSA plans to start 2027-28 COD processing with schema 5.0e in spring 2027. From then on, unsolicited system-generated responses and COD Web Activity responses use 5.0e regardless of award year. Schools may keep sending 2026-27 and prior-year documents in an older version, and COD answers those in the version they arrived in.
+>
+> **Still pending:** The eight new optional Direct Loan tags in 5.0e have no published valid values or business rules yet. The answer lists them as pending, not as facts.
+
+## When it will not answer
+
+It is built to stop rather than guess. Instead of an answer, you will see one of these:
+
+- **A follow-up question**, when one more fact would change the answer (for example "Did this replacement replace a whole rejected transmission, or rejected submissions from a Partially Accepted original?").
+- **"Cannot resolve from the published source"**, when the official document is silent or contradicts itself. The answer names the issue and the exact open question. Four such IRS cases are tracked in [issue #1](https://github.com/tirath5u/higher-ed-compliance-mcp/issues/1).
+- **"Withheld"**, if the built-in integrity check finds that a quoted source no longer matches. This should never happen in a released version. It is the safety net if it does.
+
+## How it works
+
+```mermaid
+flowchart LR
+    U["You ask your AI assistant<br/>a 1098-T or COD question"] --> A["The assistant calls this server<br/>with a few menu choices<br/>(no names, no files, no student data)"]
+    A --> S["The server looks up the rule in<br/>bundled official documents"]
+    S --> C{"Do the quoted<br/>sentences still match<br/>the documents?"}
+    C -- yes --> P["Answer packet:<br/>what to do, quotes,<br/>page numbers, gaps"]
+    C -- no --> W["Answer withheld"]
+    P --> R["The assistant writes the answer<br/>and must cite the sources"]
+```
+
+1. **Official sources only.** Every document is a copy of a public U.S. government file (IRS, Federal Student Aid, eCFR), stored with a fingerprint (SHA-256 hash) so any change is detected.
+2. **Every claim is tied to a quote.** Each rule carries the exact sentence from the source. At start-up the server re-checks every quote against the stored document and works out the section and page itself.
+3. **Fixed logic decides, not AI.** The answer comes from written, tested rules, so the same question always gets the same answer. The AI assistant only turns the result into readable prose.
+4. **Gaps and conflicts are part of the answer.** Where official documents disagree with each other, or are silent, the answer says so.
+
+## Privacy and safety
+
+- **No student or school data goes in.** The assistant can only send choices from fixed menus, such as "Partially Accepted" or "2026-27". Names, SSNs, TINs, file contents, paths, web addresses and free text are all refused.
+- **No internet.** The server makes no network connections. That is enforced, not just promised: it runs inside the Node.js permission sandbox, blocks outgoing connections, and refuses to start if the sandbox is missing.
+- **No logs, no history.** It keeps nothing between questions and writes no files.
+- **Independently reviewed.** Each release is checked by separate reviewers for citations, installation and isolation, and every finding is tracked as a GitHub issue with a regression test.
+
+## How to use it
+
+**If you are not technical:** ask whoever manages your AI tools to add this server using [docs/INSTALL.md](docs/INSTALL.md). It takes a few minutes, needs no account or API key, and runs on your own computer. Then start your question with "Using higher-ed-compliance, ...".
+
+**Good questions to try:**
+
+- "Using higher-ed-compliance, our IRIS 1098-T transmission was Rejected for business rules. What do we send now?"
+- "Using higher-ed-compliance, we found a wrong TIN on a 1098-T that IRIS accepted last month. How do we correct it?"
+- "Using higher-ed-compliance, which COD schema version will 2027-28 Direct Loan records use?"
+
+## Roadmap
+
+| Status | Item |
+|---|---|
+| Released | IRIS A2A correction vs. replacement (1098-T and other IRIS returns) |
+| Released | COD schema 5.0e rollout and response behavior |
+| Released (v0.2.1) | Hash-pinned dependency tree bundled in the tarball; standard npm install |
+| Next | IRIS record identifiers on resent corrections by original intake system; the four IRIS cases in [issue #1](https://github.com/tirath5u/higher-ed-compliance-mcp/issues/1) once the IRS publishes guidance |
+| Planned | More traces across COD, the FSA Handbook and IRS 1098-T rules; deterministic calculators with published receipts |
+| Planned | A hosted (HTTP) connection so web-based assistants can use it |
+
+---
+
+## For technical readers
+
+### Install (keyless)
+
+Requires Node.js 24 or later. No API keys.
+
+```sh
+git clone https://github.com/tirath5u/higher-ed-compliance-mcp.git
+cd higher-ed-compliance-mcp
+npm ci
+npm run build
+npm test            # traces, evidence integrity, isolation, launcher, readiness, packaging, docs, privacy gate
+```
+
+Or install the release tarball from [Releases](https://github.com/tirath5u/higher-ed-compliance-mcp/releases): check it against `SHA256SUMS.txt` and extract it. The runtime dependencies are bundled inside, so there is no `npm install` step. It also installs as an npm dependency (`npm install ./<tarball>`); see [docs/INSTALL.md](docs/INSTALL.md).
+
+Start command for any MCP client (stdio):
+
+```sh
+node <absolute path>/bin/launch.mjs
+```
+
+`bin/launch.mjs` re-runs Node with `--permission --allow-fs-read=<package dir>`: no writes, no child processes, no workers, and a minimal environment. Per-client setup (Claude Code, Claude Desktop, Codex CLI, Antigravity) and Windows isolation checks are in [docs/INSTALL.md](docs/INSTALL.md).
+
+### Tools
+
+Both tools take enum-only inputs with `additionalProperties: false`. Anything else is rejected with `isError: true`, and the error never echoes the submitted value.
+
+| Tool | Topic ID | Typed inputs |
+|---|---|---|
+| `fsa_trace` | `fsa.cod-50e-rollout` | `award_year` (`2027-28`, `2026-27`, `prior`), `document_kind` (`outbound_document`, `solicited_response`, `unsolicited_response`, `web_activity_response`, `school_report`) |
+| `irs_trace` | `irs.iris-a2a-correction-vs-replacement` | `ack_status`, `transmission_type` (`O`, `R`, `C`), `rejection_stage`, `original_intake` (`IRIS`, `FIRE`, `Third Party`), `record_issue`, `replacement_scope`, `rejected_content`, `replacement_already_rejected`, `prior_correction_accepted` |
+
+Each call returns an answer packet (`structuredContent`, also serialized in `content[0].text`):
+
+- `determination`: action, outcome and supporting finding IDs.
+- `questions_to_ask`: what to ask the user when an input is missing.
+- `findings`: split into `schema_syntax`, `operational_rule` and `legal_authority` layers, each with evidence (source, revision, pinpoint, quote, SHA-256, retrieved date).
+- `authority_chain`, `ripple`, `conflicts`, `unknowns`, `calculations`.
+- `readiness`: tested commit and receipt, verified at runtime.
+- `integrity`: whether all evidence verified.
+- `answer_contract`: how the client must write the prose answer.
+
+The full contract, including every outcome value, is in [docs/CONNECTION-CONTRACT.md](docs/CONNECTION-CONTRACT.md).
+
+### How evidence is checked
+
+1. `sources/registry.json` lists every allowlisted public source. `scripts/extract.mjs` hashes each snapshot and writes normalized text to `sources/text/`.
+2. Each claim in `crosswalk/<profile>/<topic>.yaml` carries verbatim quotes. At load time the resolver checks both hashes, finds every quote in the hashed text, and computes the pinpoint (section anchor and PDF page, or XSD line) from the source itself.
+3. If a hash or quote check fails, the finding becomes `source_unavailable` and any determination that depends on it is `withheld`.
+
+### Readiness and release evidence
+
+`status/capabilities.json` records `planned`, `source_verified`, `tested` and `released` separately. "Tested" is set only from a passing receipt in `receipts/`, written from a clean tree, whose commit must match `tested_commit`. The tag commit adds only the status file and the receipt. Each release attaches the tarball, local and CI receipts (Windows and Linux), a `verify-release` report (both install layouts run from the release tarball itself), a Docker isolation check (no network, read-only root, no capabilities, non-root, no ports, no volumes) and `SHA256SUMS.txt`. Pending ED or IRS rules are never part of a readiness claim.
+
+### Sources in v0.2.2
+
+| ID | Source | Revision |
+|---|---|---|
+| `fsa.cod-50e-posting` | FSA Knowledge Center, COD Common Record XML Schema Version 5.0e | Posted 2026-12-02 |
+| `fsa.cod-xsd-50e` / `fsa.cod-xsd-50d` | CommonRecord5.0e.xsd / CommonRecord5.0d.xsd | 5.0e / 5.0d |
+| `irs.p5718` | IRS Publication 5718, IRIS A2A Specifications | Rev. 11-2026, Processing Year 2027 |
+| `irs.fire-transition` | IRS FIRE retirement page | Reviewed 2026-11-20 |
+| `ecfr.26cfr301.6011-2` | 26 CFR 301.6011-2 (eCFR point-in-time) | 2026-12-03 |
+
+### Contributing and review
+
+Findings from any reviewer are fixed in this one codebase, with a regression test for each. See [docs/REVIEW-GUIDE.md](docs/REVIEW-GUIDE.md) for the citation, calculation and release review procedure. Integrations (Claude, Codex, Antigravity, Gemini and others) use this server through the connection contract. Do not build a second server for the same sources.
+
+## License
+
+Apache-2.0. Government source snapshots are public works; see [NOTICE](NOTICE).

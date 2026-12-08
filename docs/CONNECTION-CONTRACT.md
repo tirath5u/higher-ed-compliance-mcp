@@ -1,0 +1,99 @@
+# Connection Contract (v0.2.2)
+
+This is the public contract any client or agent integration (Claude, Codex, Antigravity, Gemini and others) uses to call this server. Integrate with this server. Do not build a second server for the same sources.
+
+## Transport
+
+- **stdio only** in v0.x. Command: `node <install dir>/bin/launch.mjs`. No arguments, no environment variables, no API keys.
+- The launcher starts `dist/main.js` under the Node permission model (`--permission --allow-fs-read=<install dir>`). The server exits with code 78 if that sandbox is not active.
+- Streamable HTTP is planned for a later release and will keep the same tools and packet schema.
+
+## Discovery
+
+`initialize` returns server `higher-ed-compliance-mcp`, version `0.2.2`, capability `tools` only (no resources, no prompts), and `instructions` containing the answer contract below.
+
+`tools/list` returns exactly two tools. Each `inputSchema` has `additionalProperties: false`, and every string field is an enum.
+
+### `fsa_trace`
+
+| Field | Required | Values |
+|---|---|---|
+| `topic` | yes | `fsa.cod-50e-rollout` |
+| `award_year` | no | `2027-28`, `2026-27`, `prior` |
+| `document_kind` | no | `outbound_document`, `solicited_response`, `unsolicited_response`, `web_activity_response`, `school_report` |
+
+### `irs_trace`
+
+| Field | Required | Values |
+|---|---|---|
+| `topic` | yes | `irs.iris-a2a-correction-vs-replacement` |
+| `ack_status` | no | `Accepted`, `Accepted with Errors`, `Partially Accepted`, `Rejected` |
+| `transmission_type` | no | `O`, `R`, `C` |
+| `rejection_stage` | no | `pre_receipt`, `xml_schema_validation`, `business_rule` |
+| `original_intake` | no | `IRIS`, `FIRE`, `Third Party` |
+| `record_issue` | no | `none`, `incorrect_name_or_tin`, `incorrect_amounts`, `incorrect_code_or_indicator`, `should_not_have_been_filed`, `wrong_form_type` |
+| `replacement_scope` | no | `whole_transmission`, `submissions` (for an R transmission) |
+| `rejected_content` | no | `form_8809_only`, `information_returns_only`, `mixed` |
+| `replacement_already_rejected` | no | boolean |
+| `prior_correction_accepted` | no | boolean: for a correction, whether IRIS already accepted an earlier correction of this record. Asked for records originally filed through FIRE or a third party. |
+| `wrong_form_type` | no | boolean, deprecated alias of `record_issue: wrong_form_type` |
+| `form_8809_only` | no | boolean, deprecated alias of `rejected_content: form_8809_only` |
+
+`irs_trace` outcomes: `no_action`, `one_step_correction`, `one_step_correction_zero_amounts`, `two_step_correction`, `resend_as_correction`, `resend_same_type`, `resend_as_original`, `replace_transmission`, `replace_rejected_submissions`, `replace_submission_chain`, `refile_original_8809`, `refile_8809_and_replace_rejected_submissions`, `refile_8809_and_replace_submission_chain`, `needs_irs_clarification` (the server cannot resolve the point from the published source; `details` gives the issue and the open question), and `withheld` (evidence failed verification). Do not present a `needs_irs_clarification` or `withheld` outcome as an answer. `determination.basis` is `verified`, `inferred` (at least one line extends a published rule; today only `resend_as_correction` for a Partially Accepted correction transmission, and FSA importer guidance) or `unresolved`.
+
+Any other field, any value outside the enums, file paths, URLs and free text are rejected with `isError: true`. The error names the failing field and never echoes the submitted value.
+
+## Answer packet (`structuredContent`, also serialized in `content[0].text`)
+
+| Key | Meaning |
+|---|---|
+| `packet_version` | `"1"` |
+| `server` | `{ name, version }` |
+| `tool`, `topic`, `profile`, `title`, `as_of`, `scope`, `inputs` | What was answered |
+| `determination` | `{ action, outcome, details[], findings[], basis, detail_evidence[] }`, or `null` when an input is missing. `outcome: "withheld"` when supporting evidence failed verification. |
+| `determination.detail_evidence[]` | One entry per `details` line: `{ detail, label, spans[] }`. `label` is `Verified`, `Inferred` or `Unresolved`. Each span is `{ finding, source_id, pinpoint, quote, verified }`, the exact source text behind that instruction. |
+| `determination.background[]` | Optional. Findings a line cites only as conditional context, for example the 2-step procedure when the record issue is unknown. They are not support for the determination and their `applicability_status` is `conditional`. Citing a finding never makes it applicable: every finding in `determination.findings` applies on the given inputs. |
+| `questions_to_ask` | Questions to put to the user before concluding |
+| `short_answer` | Gated by the branch. With a determination that answers: its `action`, then only statements on findings it cites or that hold unconditionally. With `needs_irs_clarification` or `withheld`: the `action`, then only unconditional statements, never filing instructions. With no determination yet: applicable and conditional statements, each conditional one written as "If <condition>, ...". A statement on a finding whose evidence failed verification is withheld and noted. |
+| `short_answer_parts[]` | `{ text, findings[], status, in_answer }`. `status` is `applies`, `conditional` or `withheld`; `in_answer` says whether the statement is in `short_answer` for this branch. |
+| `findings[]` | `{ id, layer, label, status, claim, applicability, effective, evidence[], applicability_status, conditional_on?, withheld_reason? }`. `withheld_reason` is present only when the finding's evidence failed verification; it names what failed, the finding's statements are withheld, and `integrity.problems` lists it. `layer` is `schema_syntax`, `operational_rule` or `legal_authority`. `label` is `Verified`, `Inferred`, `Pending ED`, `Pending IRS` or `Secondary` (general attribution, not direct evidence). `status` is `supported`, `conflicting`, `inapplicable`, `source_unavailable` or `pending_publication`. `applicability_status` is `applies` or `conditional` (an input it depends on is unknown; `conditional_on` names it; `unresolved_determination` means the server could not resolve the case, so only unconditional findings apply). Findings the inputs rule out are not returned. |
+| `findings[].evidence[]` | `{ source_id, title, publisher, revision, url, pinpoint, quote, sha256, retrieved, verified, quote_form, locator }`. `quote_form` is `typography_normalized`: quotes are matched after folding typographic quotes, dashes, bullets and whitespace, so they are not character-for-character verbatim. `locator` is `{ occurrence, occurrences, source_text, excerpt, line_start?, line_end?, element_path? }`: the one exact occurrence in the hashed text. For the XSD schema files `excerpt` is the raw lines and `element_path` names the parent elements. eCFR regulation text is served as extracted text, so its spans carry a paragraph-level pinpoint (for example `26 CFR 301.6011-2(c)(4)(i)`) and the exact excerpt, not raw XML line ranges or element paths. |
+| `layers` | Finding IDs grouped by layer |
+| `authority_chain[]` | `{ level, status, note }` from schema to statute |
+| `ripple[]` | `{ from, to, relation, status, finding, applicability_status }`. Edges inherit their finding's evidence status and applicability and carry `in_answer`; ruled-out edges, and edges outside an answered or unresolved branch, are not returned. |
+| `conflicts[]`, `unknowns[]` | Recorded disagreements between sources, and gaps |
+| `calculations` | `{ results[], note }`. Numbers appear only with a pinned calculator receipt. |
+| `readiness` | `{ id, planned, source_verified, tested, released, receipt, tested_commit, tested_version, candidate, release_state, platform_receipts, receipt_verified, receipt_ref, platforms, clients, artifact_binding }` for this tool and topic. `id` is `<tool>:<topic>`. `tested_commit` and `tested_version` are the commit and version the receipt ran on. `candidate` (the release candidate tag) and `release_state` are present while a candidate is under review. `receipt_ref` is `{ path, sha256, receipt_version, version, commit, platform, verified }`. `platforms` and `clients` are `tested` only with a bundled, verified receipt, otherwise `unknown`. The release asset `verify-release.json` binds the tarball SHA-256. |
+| `integrity` | `{ all_evidence_verified, problems[] }` |
+| `answer_contract[]` | How to write the prose answer |
+| `disclaimer` | Public-source decision support statement |
+
+Treat `outcome`, `status`, `layer` and field names as stable within major version 1. New topics and fields may be added.
+
+## Answer contract (render in this order, in prose)
+
+1. Short answer (2-3 sentences).
+2. What it is and why it exists, citing `legal_authority` findings only for what they support.
+3. How it works operationally, keeping schema syntax and operational rules distinct.
+4. Where else it shows up: only the `ripple` edges in the packet.
+5. Academic calendar dimension when it affects applicability, timing or calculation. Say so when the packet lists it as unknown.
+6. What it means for a school or filer: the next step.
+7. Implementation implications supported by public sources.
+8. Open questions and not-yet-published items: every `unknown` and `pending_publication` finding.
+9. Sources: publisher, title, revision, pinpoint and retrieved date for each cited finding.
+
+Never state a fact that is not in a `supported` finding, and never compute numbers in the model. Present `Inferred` lines and findings as inferences, `conditional` findings only with their condition, and `Secondary` findings as attribution, not evidence. Never use withheld statements.
+
+## Privacy rules for integrators
+
+- Send only the enum inputs above. Never send names, SSNs, TINs, student or school identifiers, file contents, paths or URLs.
+- Keep private questions and files in a separate session from the one connected to this server.
+- The server writes no logs and keeps no history. Client-side logging is the integrator's responsibility.
+
+## Smoke test
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"irs_trace","arguments":{"topic":"irs.iris-a2a-correction-vs-replacement","ack_status":"Partially Accepted","transmission_type":"O","rejected_content":"information_returns_only"}}}
+```
+
+Expected: `determination.outcome` is `replace_rejected_submissions`, and `integrity.all_evidence_verified` is `true`.

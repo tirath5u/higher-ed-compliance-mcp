@@ -1,0 +1,211 @@
+{
+  "$comment": "Allowlisted public sources. Ingest fetches only these URLs. Hashes and text are written by scripts/extract.mjs into sources/manifest.json.",
+  "sources": [
+    {
+      "id": "fsa.cod-50e-posting",
+      "title": "COD Common Record XML Schema Version 5.0e (Knowledge Center posting)",
+      "publisher": "U.S. Department of Education, Federal Student Aid",
+      "url": "https://fsapartners.ed.gov/knowledge-center/library/technical-specifications-schemas/2026-12-02/cod-common-record-xml-schema-version-50e",
+      "revision": "Posted December 2, 2026",
+      "published": "2026-12-02",
+      "authority_type": "operational_guidance",
+      "format": "html",
+      "file": "fsa.cod-50e-posting.html",
+      "anchors": [
+        {
+          "label": "introduction",
+          "text": "Posted Date December 02, 2026"
+        },
+        {
+          "label": "section \"COD Common Record XML Schema Version 5.0e\"",
+          "text": "COD Common Record XML Schema Version 5.0e We updated"
+        },
+        {
+          "label": "section \"Common Record Documents\"",
+          "text": "Common Record Documents Schools must"
+        },
+        {
+          "label": "section \"Unsolicited System-Generated Responses\"",
+          "text": "Unsolicited System-Generated Responses The COD"
+        },
+        {
+          "label": "section \"COD Web Activity Responses\"",
+          "text": "COD Web Activity Responses The COD"
+        },
+        {
+          "label": "section \"School Reports and Data Requests\"",
+          "text": "School Reports and Data Requests We"
+        },
+        {
+          "label": "section \"Full COD Schema Validation\"",
+          "text": "Full COD Schema Validation We"
+        },
+        {
+          "label": "section \"Schema Files and 2027-28 COD Technical Reference Information\"",
+          "text": "Schema Files and 2027-28 COD Technical Reference Information"
+        }
+      ]
+    },
+    {
+      "id": "fsa.cod-xsd-50e",
+      "title": "CommonRecord5.0e.xsd",
+      "publisher": "U.S. Department of Education, Federal Student Aid",
+      "url": "https://fsapartners.ed.gov/sites/default/files/attachments/2026-12/CommonRecord5.0e.xsd",
+      "revision": "5.0e (namespace http://www.ed.gov/FSA/COD/2026/v5.0e)",
+      "published": "2026-12-02",
+      "authority_type": "schema",
+      "format": "xml",
+      "file": "fsa.cod-xsd-50e.xsd"
+    },
+    {
+      "id": "fsa.cod-xsd-50d",
+      "title": "CommonRecord5.0d.xsd",
+      "publisher": "U.S. Department of Education, Federal Student Aid",
+      "url": "https://fsapartners.ed.gov/sites/default/files/attachments/2025-11/CommonRecord5.0d.xsd",
+      "revision": "5.0d",
+      "published": "2025-11",
+      "authority_type": "schema",
+      "format": "xml",
+      "file": "fsa.cod-xsd-50d.xsd"
+    },
+    {
+      "id": "irs.p5718",
+      "title": "Publication 5718, IRIS Electronic Filing Application to Application (A2A) Specifications",
+      "publisher": "Internal Revenue Service",
+      "url": "https://www.irs.gov/pub/irs-pdf/p5718.pdf",
+      "revision": "Rev. 11-2026, Processing Year 2027",
+      "published": "2026-11",
+      "authority_type": "operational_guidance",
+      "format": "pdf",
+      "file": "irs.p5718.pdf",
+      "anchors": [
+        {
+          "label": "What's New for Tax Year 2026",
+          "text": "What's New for Tax Year 2026 / Processing Year 2027 The following"
+        },
+        {
+          "label": "Sec. 2.2",
+          "text": "2.2 Uniquely Identifying"
+        },
+        {
+          "label": "Sec. 6",
+          "text": "6. Corrections and Replacements"
+        },
+        {
+          "label": "Sec. 6.1",
+          "text": "6.1 Corrections Process"
+        },
+        {
+          "label": "Sec. 6.1.1",
+          "text": "6.1.1 Transmitting Corrections"
+        },
+        {
+          "label": "Sec. 6.2",
+          "text": "6.2 Rejected Transmissions"
+        },
+        {
+          "label": "Sec. 6.2.1",
+          "text": "6.2.1 Transmissions/Submissions Rejected by IRIS"
+        },
+        {
+          "label": "Sec. 6.3",
+          "text": "6.3 Replacing an Original or Replacement Transmission that Rejected"
+        },
+        {
+          "label": "Sec. 6.3.1",
+          "text": "6.3.1 Replacing an Original Transmission that Rejected"
+        },
+        {
+          "label": "Sec. 6.3.2",
+          "text": "6.3.2 Replacing a Replacement Transmission that Rejected"
+        },
+        {
+          "label": "Sec. 6.4",
+          "text": "6.4 Replacement Submissions"
+        },
+        {
+          "label": "Sec. 6.4.1",
+          "text": "6.4.1 Replacing Submission Within a Partially Accepted Transmission"
+        },
+        {
+          "label": "Sec. 6.4.2",
+          "text": "6.4.2 Replacing Submission From a Partially Accepted"
+        },
+        {
+          "label": "Sec. 6.5",
+          "text": "6.5 Corrected Returns Filed Through a Different Intake System"
+        },
+        {
+          "label": "Sec. 6.5.1",
+          "text": "6.5.1 General Rule"
+        },
+        {
+          "label": "Sec. 6.5.2",
+          "text": "6.5.2 Identification of Prior Submission"
+        },
+        {
+          "label": "Sec. 6.5.3",
+          "text": "6.5.3 Use in Lieu of Unique Record ID"
+        }
+      ]
+    },
+    {
+      "id": "irs.fire-transition",
+      "title": "Filing Information Returns Electronically (FIRE)",
+      "publisher": "Internal Revenue Service",
+      "url": "https://www.irs.gov/e-file-providers/filing-information-returns-electronically-fire",
+      "revision": "Page last reviewed or updated 20-Nov-2026",
+      "published": "2026-11-20",
+      "authority_type": "operational_guidance",
+      "format": "html",
+      "file": "irs.fire-transition.html",
+      "anchors": [
+        {
+          "label": "section \"FIRE system retirement\"",
+          "text": "FIRE system retirement"
+        },
+        {
+          "label": "section \"Correct a previously filed return\"",
+          "text": "Correct a previously filed return"
+        }
+      ]
+    },
+    {
+      "id": "ecfr.26cfr301.6011-2",
+      "title": "26 CFR 301.6011-2, Required use of electronic form",
+      "publisher": "Office of the Federal Register (eCFR)",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-03/title-26.xml?part=301&section=301.6011-2",
+      "revision": "eCFR point-in-time 2026-12-03",
+      "published": "2026-12-03",
+      "authority_type": "regulation",
+      "format": "xml",
+      "file": "ecfr.26cfr301.6011-2.xml",
+      "anchors": [
+        {
+          "label": "26 CFR 301.6011-2(b)(1)",
+          "text": "(b) Returns required electronically. (1)"
+        },
+        {
+          "label": "26 CFR 301.6011-2(c)(1)",
+          "text": "(c) Electronic-filing threshold -(1) In general."
+        },
+        {
+          "label": "26 CFR 301.6011-2(c)(4)",
+          "text": "(4) Calculating the number of returns"
+        },
+        {
+          "label": "26 CFR 301.6011-2(c)(4)(ii)(A)",
+          "text": "(ii) Corrected returns. (A)"
+        },
+        {
+          "label": "26 CFR 301.6011-2(f)",
+          "text": "(f) Failure to file."
+        },
+        {
+          "label": "26 CFR 301.6011-2(g)",
+          "text": "(g) Applicability date."
+        }
+      ]
+    }
+  ]
+}

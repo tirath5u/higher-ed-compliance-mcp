@@ -1,0 +1,52 @@
+{
+  "name": "higher-ed-compliance-mcp",
+  "version": "0.2.2",
+  "description": "Public-source MCP server that traces federal student aid (COD, FSA) and IRS Form 1098-T / IRIS questions down the authority chain with exact, hash-verified citations.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "higher-ed-compliance-mcp": "bin/launch.mjs"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "crosswalk",
+    "sources/manifest.json",
+    "sources/registry.json",
+    "sources/snapshots",
+    "sources/text",
+    "status",
+    "receipts/test-receipt-*.json",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "docs"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "extract": "node scripts/extract.mjs",
+    "test": "npm run build && vitest run",
+    "privacy-gate": "node scripts/privacy-gate.mjs",
+    "receipts": "npm run build && vitest run --reporter=default --reporter=json --outputFile=receipts/vitest.json && node scripts/write-receipt.mjs",
+    "start": "node bin/launch.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "bundleDependencies": [
+    "@modelcontextprotocol/sdk",
+    "yaml",
+    "zod"
+  ],
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

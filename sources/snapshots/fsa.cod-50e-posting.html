@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html  lang="en" dir="ltr" prefix="content: http://purl.org/rss/1.0/modules/content/  dc: http://purl.org/dc/terms/  foaf: http://xmlns.com/foaf/0.1/  og: http://ogp.me/ns#  rdfs: http://www.w3.org/2000/01/rdf-schema#  schema: http://schema.org/  sioc: http://rdfs.org/sioc/ns#  sioct: http://rdfs.org/sioc/types#  skos: http://www.w3.org/2004/02/skos/core#  xsd: http://www.w3.org/2001/XMLSchema# ">
+	<head>
+		<meta charset="utf-8" />
+<link rel="canonical" href="https://fsapartners.ed.gov/knowledge-center/library/technical-specifications-schemas/2026-12-02/cod-common-record-xml-schema-version-50e" />
+<meta name="post_date" content="2026-12-02T00:00:00-05:00" />
+<meta name="resource_type" content="technical-specifications-schemas" />
+<meta name="Generator" content="Drupal 10 (https://www.drupal.org)" />
+<meta name="MobileOptimized" content="width" />
+<meta name="HandheldFriendly" content="true" />
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+<meta http-equiv="x-ua-compatible" content="ie=edge" />
+<link rel="icon" href="/themes/custom/bootstrap_fsa/images/Favicon.svg" type="image/svg+xml" />
+
+		<title>COD Common Record XML Schema Version 5.0e | Knowledge Center</title>
+		<link rel="stylesheet" media="all" href="/sites/default/files/css/css_Bmml_lddP2hYc6X2mbrzo5ePJ_2GMqJa6I__i5uMa9I.css?delta=0&amp;language=en&amp;theme=bootstrap_fsa&amp;include=eJx1zFEOwjAMA9ALlfWL81TJlnUVbVMlqcZuz0Ag0CY-7WcZmU1NoAUEkcQehWAapRd0eLSZpZzbmBkhX9S2nGo8eyFViKRhXZLRj88K-2U1WEm5ULiGJnzwv-dPbB1zGoNCVUd32xc3P0lvkId3dA0E4r5f9CPfZuj19aALTU43NSoeQekBxxBt9w" />
+<link rel="stylesheet" media="all" href="/sites/default/files/css/css_3iaxKhUA5k1wo7_13ZCjfSClWB_dzzS9qFsWxlcPiKg.css?delta=1&amp;language=en&amp;theme=bootstrap_fsa&amp;include=eJx1zFEOwjAMA9ALlfWL81TJlnUVbVMlqcZuz0Ag0CY-7WcZmU1NoAUEkcQehWAapRd0eLSZpZzbmBkhX9S2nGo8eyFViKRhXZLRj88K-2U1WEm5ULiGJnzwv-dPbB1zGoNCVUd32xc3P0lvkId3dA0E4r5f9CPfZuj19aALTU43NSoeQekBxxBt9w" />
+<link rel="stylesheet" media="all" href="//fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&amp;display=swap" />
+<link rel="stylesheet" media="print" href="/sites/default/files/css/css_f8MuADEoAxCGjwuNQTK9ZDgZne8fJLyvPBGDrs3IWTA.css?delta=3&amp;language=en&amp;theme=bootstrap_fsa&amp;include=eJx1zFEOwjAMA9ALlfWL81TJlnUVbVMlqcZuz0Ag0CY-7WcZmU1NoAUEkcQehWAapRd0eLSZpZzbmBkhX9S2nGo8eyFViKRhXZLRj88K-2U1WEm5ULiGJnzwv-dPbB1zGoNCVUd32xc3P0lvkId3dA0E4r5f9CPfZuj19aALTU43NSoeQekBxxBt9w" />
+
+		
+	
+                                <script>!function(a){var e="https://s.go-mpulse.net/boomerang/",t="addEventListener";if("False"=="True")a.BOOMR_config=a.BOOMR_config||{},a.BOOMR_config.PageParams=a.BOOMR_config.PageParams||{},a.BOOMR_config.PageParams.pci=!0,e="https://s2.go-mpulse.net/boomerang/";if(window.BOOMR_API_key="D67BC-5WN3M-DB4DU-83WBM-8YAXH",function(){function n(e){a.BOOMR_onload=e&&e.timeStamp||(new Date).getTime()}if(!a.BOOMR||!a.BOOMR.version&&!a.BOOMR.snippetExecuted){a.BOOMR=a.BOOMR||{},a.BOOMR.snippetExecuted=!0;var i,_,o,r=document.createElement("iframe");if(a[t])a[t]("load",n,!1);else if(a.attachEvent)a.attachEvent("onload",n);r.src="javascript:void(0)",r.title="",r.role="presentation",(r.frameElement||r).style.cssText="width:0;height:0;border:0;display:none;",o=document.getElementsByTagName("script")[0],o.parentNode.insertBefore(r,o);try{_=r.contentWindow.document}catch(O){i=document.domain,r.src="javascript:var d=document.open();d.domain='"+i+"';void(0);",_=r.contentWindow.document}_.open()._l=function(){var a=this.createElement("script");if(i)this.domain=i;a.id="boomr-if-as",a.src=e+"D67BC-5WN3M-DB4DU-83WBM-8YAXH",BOOMR_lstart=(new Date).getTime(),this.body.appendChild(a)},_.write("<bo"+'dy onload="document._l();">'),_.close()}}(),"".length>0)if(a&&"performance"in a&&a.performance&&"function"==typeof a.performance.setResourceTimingBufferSize)a.performance.setResourceTimingBufferSize();!function(){if(BOOMR=a.BOOMR||{},BOOMR.plugins=BOOMR.plugins||{},!BOOMR.plugins.AK){var e=""=="true"?1:0,t="",n="z6y6cuyx3mbmy2yuysnq-f-fc83e93fb-clientnsv4-s.akamaihd.net",i="false"=="true"?2:1,_={"ak.v":"41","ak.cp":"1101288","ak.ai":parseInt("656692",10),"ak.ol":"0","ak.cr":9,"ak.ipv":4,"ak.proto":"http/1.1","ak.rid":"874d5ddb","ak.r":42172,"ak.a2":e,"ak.m":"dscb","ak.n":"essl","ak.cport":38413,"ak.gh":"23.218.252.18","ak.quicv":"","ak.tlsv":"tls1.3","ak.0rtt":"","ak.0rtt.ed":"","ak.csrc":"-","ak.acc":"bbr","ak.t":"1796523163","ak.ak":"hOBiQwZUYzCg5VSAfCLimQ==plBUfpC+IeO8qBkddtPwwn2rNq6rZEJia5i/RCAZ/DFzrHLzd7MZ5yT3giuXkNCGSkrvFJDceleSURPGlVUnyxJ7gDkMTKit++MzO/JnIHxIyLh99eOhyC98LeGLipVOo2o5w77CHBBBfsDccLu2mMF3YInPpzW34/CAnNPl7dr0Mylwl3fq2V9EOj9bkEi0E2ZDI8oRjyrHBOj1E98zMoDOzmkQpQiGVeF5I3cCAjoLOfj6vA/pPXhQLf3fOi0Zs9DZx1t2HZ9/eKHtFLKfZHNIu2PwvK/ywa/HL6E62MObi3ph3Kl8/HK3uNWg9FfUavLkFMRQdYwnZI0z/4SvPTiMECGmaD6wBegsCDIhRJGAhsCZVk2m3puupV7tD9pm6z1m1GYNS71cPcj9IBV+aHYT/xof3mdhK0PBcEIBk4A=","ak.pv":"102","ak.dpoabenc":"","ak.tf":i};if(""!==t)_["ak.ruds"]=t;var o={i:!1,av:function(e){var t="http.initiator";if(e&&(!e[t]||"spa_hard"===e[t]))_["ak.feo"]=void 0!==a.aFeoApplied?1:0,BOOMR.addVar(_)},rv:function(){var a=["ak.cport","ak.cr","ak.csrc","ak.gh","ak.ipv","ak.m","ak.n","ak.ol","ak.proto","ak.quicv","ak.tlsv","ak.0rtt","ak.0rtt.ed","ak.r","ak.acc","ak.t","ak.tf"];BOOMR.removeVar(a)}};BOOMR.plugins.AK={akVars:_,akDNSPreFetchDomain:n,init:function(){if(!o.i){var a=BOOMR.subscribe;a("before_beacon",o.av,null,null),a("onbeacon",o.rv,null,null),o.i=!0}return this},is_complete:function(){return!0}}}}()}(window);</script></head>
+	<body class="layout-one-sidebar layout-sidebar-second page-node-1007654 path-node page-node-type-publication" data-bs-target="#fsa-tc" data-bs-spy="scroll">
+		
+		  <div class="dialog-off-canvas-main-canvas" data-off-canvas-main-canvas>
+    <header-component></header-component>
+  <!--####################STARTHERE####################-->
+  <!-- RESPONSIVE GRID -->
+<div class="container">
+  
+              <div id="fsa-page-nav-search-row" class="row d-flex align-items-center navbar-sub text-navbar-sub">
+                  <div id="fsa-page-secondary-menu-region" class="col py-1">
+              <section class="region region-secondary-menu">
+    <div id="block-knowledgecenterlinks-2" class="block block-fsa-knowledge-center block-knowledge-center-links-block">
+  
+    
+      <div class="content">
+      <nav class="navbar navbar-nav navbar-expand-md mx-3">
+  <div class="collapse navbar-collapse">
+    <ul class="navbar-nav mr-auto">
+              <li class="kc-center nav-item"><a href="/knowledge-center/whats-new" class="text-white">What&#039;s New</a></li>
+                    <li class="kc-center nav-item"><a href="/knowledge-center/library" class="current text-white">Library</a></li>
+                    <li class="kc-center nav-item"><a href="/knowledge-center/topics" class="text-white">Topics</a></li>
+          </ul>
+  </div>
+</nav>
+
+    </div>
+  </div>
+
+  </section>
+
+          </div>
+                          <div id="fsa-page-search-region" class="col-sm-6 col-md-5 col-lg-5 col-xl-4 d-flex align-items-center py-1">
+              <section class="region region-fsa-search">
+    <div id="block-knowledgecenterbasicsearch" class="block block-fsa-search block-knowledge-center-basic-search">
+  
+    
+      <div class="content">
+      <div class="fsa-basic-search container">
+<form class="fsa-search-knowledge-center-search" autocomplete="off" data-drupal-selector="fsa-search-knowledge-center-search" action="/knowledge-center/library/technical-specifications-schemas/2026-12-02/cod-common-record-xml-schema-version-50e" method="post" id="fsa-search-knowledge-center-search" accept-charset="UTF-8">
+  
+<form  class="fsa-search-knowledge-center-search" autocomplete="off" data-drupal-selector="fsa-search-knowledge-center-search">
+  <div class="row" role="form">
+    <div class="col-9">
+      
+
+
+        
+
+<div class="js-form-item js-form-type-search js-form-item-search form-item-search form-no-label">
+            <label for="edit-search" class="sr-only js-form-required form-required">Search</label>
+                    <div class="input-group">
+  <div class="input-group-prepend">
+    <span class="input-group-text pr-1"><i title="search" aria-hidden="true" class="fal fa-search"></i></span>
+  </div>
+  <input placeholder="Search Knowledge Center" drupal-parent-form="fsa_search_knowledge_center_search" data-drupal-selector="edit-search" type="search" id="edit-search" name="search" value="" size="60" maxlength="128" class="form-search required form-control pl-1 kc-landing-page-search" required="required" aria-required="true" />
+</div>
+
+                    </div>
+
+
+    </div>
+    <div class="col-3 ml-n3">
+      <button onclick="jQuery(this).addClass(&#039;disabled&#039;);" data-drupal-selector="edit-submit" type="submit" id="edit-submit" name="op" value="Search" class="button js-form-submit form-submit btn btn-primary" data-drupal-states="{&quot;disabled&quot;:{&quot;:input[drupal-parent-form=\u0027fsa_search_knowledge_center_search\u0027]&quot;:{&quot;filled&quot;:false}}}">Search</button>
+
+    </div>
+  </div>
+  <input autocomplete="off" data-drupal-selector="form-aej12ljeuu-vry4gejzvaj-arwlyiuzlld7ezzgle6e" type="hidden" name="form_build_id" value="form-AeJ12lJEUU-Vry4geJZvaJ-ARWLyIuZlLd7eZZgLE6E" class="form-control" />
+<input data-drupal-selector="edit-fsa-search-knowledge-center-search" type="hidden" name="form_id" value="fsa_search_knowledge_center_search" class="form-control" />
+
+</form>
+
+</form>
+</div>
+
+    </div>
+  </div>
+
+  </section>
+
+          </div>
+              </div>
+            <div id="fsa-page-highlight-row" class="row">
+      <div id="fsa-page-highlighted-region" class="col-12 px-0">
+        
+      </div>
+    </div>
+  
+  <div id="fsa-page-hero-row" class="row">
+    <div class="col-12"><div class="fsa-region-hero-image">
+            <div id="fsa-page-breadcrumb">
+            <section class="region region-fsa-hero-breadcrumb">
+    <div id="block-breadcrumbs-pages" class="block block-system block-system-breadcrumb-block">
+  
+    
+      <div class="content">
+      
+
+  <nav role="navigation" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+                  <li class="breadcrumb-item">
+          <a href="/knowledge-center">Knowledge Center Home</a>
+        </li>
+                        <li class="breadcrumb-item">
+          <a href="/knowledge-center/library">Library</a>
+        </li>
+                        <li class="breadcrumb-item">
+          <a href="/knowledge-center/library/resource-type/Technical%20Specifications%20%26%20Schemas">Technical Specifications &amp; Schemas</a>
+        </li>
+                        <li class="breadcrumb-item active">
+          COD Common Record XML Schema Version 5.0e
+        </li>
+              </ol>
+  </nav>
+
+    </div>
+  </div>
+
+  </section>
+
+        </div>
+                    <div class="with-breadcrumb without-full-hero with-narrow-hero">
+        <div id="fsa-page-hero-narrow" class="col-8 px-0">
+            <section class="region fsa-hero-region region-fsa-hero">
+    <div class="fsa-hero-block">
+    <div id="block-publicationstitleblock" class="block block-fsa-knowledge-center block-publication-title-block">
+  
+    
+      <div class="content">
+      
+<div>
+  <h1 class="title">
+    <span class="field field--name-title field--type-string field--label-hidden">
+                        COD Common Record XML Schema Version 5.0e
+    </span>
+  </h1>
+</div>
+
+    </div>
+  </div>
+
+    </div>
+  </section>
+
+        </div>
+        </div>
+        </div></div>
+  </div>
+
+  <!-- Content body row -->
+  <div id="fsa-page-body-row" class="row">
+    
+          <div id="fsa-page-content-region" class="col-sm-8">
+        <main class="main-content" id="content" role="main">
+          <section class="section">
+              <section class="region region-content">
+    <div data-drupal-messages-fallback class="hidden"></div><div id="block-printblock" class="block block-fsa-knowledge-center block-print-block">
+  
+    
+      <div class="content">
+      <a class="btn fsa-btn-print mt-3" href="#" onclick="window.open('/fsa-print/publication/1007654','POPUP WINDOW TITLE HERE','width=650,height=800').print()"><i class="fal fa-print"></i>Print</a>
+
+    </div>
+  </div>
+<div id="block-bootstrap-fsa-content" class="block block-system block-system-main-block">
+  
+    
+      <div class="content">
+      <article about="/knowledge-center/library/technical-specifications-schemas/2026-12-02/cod-common-record-xml-schema-version-50e">
+
+  
+    
+
+  
+  <div>
+    <div class="card fsa-card primary-card my-4 p-4">
+      
+  <div class="field field--name-field-post-date field--type-datetime field--label-inline">
+    <div class="field__label">Posted Date</div>
+              <div class="field__item">December 02, 2026</div>
+          </div>
+
+  <div class="field field--name-field-subject field--type-string-long field--label-inline">
+    <div class="field__label">Subject</div>
+              <div class="field__item">COD Common Record XML Schema Version 5.0e</div>
+          </div>
+
+      <div class="field field--name-field-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>In spring 2027, Federal Student Aid (FSA) plans to implement Common Origination and Disbursement (COD) System functionality to support the processing of Federal Pell Grant, Teacher Education Assistance for College and Higher Education Grant, and William D. Ford Federal Direct Loan (Direct Loan) awards for the 2027–28 award year. With this implementation, we will begin using a new version of the COD Common Record Extensible Markup Language (XML) Schema. The new schema version is 5.0e.</p>
+
+<p>After the spring 2027 COD System implementation—</p>
+
+              </p>
+            
+  </div>
+</div>
+              <div class="field__item">
+
+
+          <ul >
+      
+               					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>Schools must send all 2027–28 Common Record documents using COD Common Record XML Schema Version 5.0e. The COD System will send all 2027–28 Common Record responses using COD Common Record XML Schema Version 5.0e.</p>
+
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+             					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>The COD System will send unsolicited system-generated responses for all award years using COD Common Record XML Schema Version 5.0e.</p>
+
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+             					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>The COD System will send COD Web Activity responses for all award years using COD Common Record XML Schema Version 5.0e.</p>
+
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+             					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  Schools can send 2026–27 and prior year  documents using either COD Common Record XML Schema Version 5.0e or older schema  versions. Common Record responses will be sent by the COD System using the same  schema version used by the incoming document.
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+             					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>All available school reports, including data requests, will remain in formats other than XML.</p>
+
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+             					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>We will continue to fully validate all Common Record files against the published COD Common Record XML Schema.</p>
+
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+        
+    </ul>
+  </div>
+              <div class="field__item">
+
+
+
+
+  
+  <div class="paragraph paragraph--type--header paragraph--view-mode--default paragraph-reduce-margin-bottom">
+                                <span  id="pid_1555687" class="text-left fsa-header-if-h3">
+                  COD Common Record XML Schema Version 5.0e
+         
+        </span>
+            </div>
+</div>
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>We updated the COD Common Record XML Schema to support upcoming COD System changes and FSA system-wide changes related to the implementation of the <em>One Big Beautiful Bill Act </em>(Pub. L. 119–21). In summary, we added—</p>
+
+              </p>
+            
+  </div>
+</div>
+              <div class="field__item">
+
+
+          <ul >
+      
+               					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>One new tag, &lt;ReducedAnnualLimit&gt; to the award block for Direct Loans.</p>
+
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+             					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>One new tag, &lt;PreviouslyClassifiedCIP&gt;, to the disbursement block in the &lt;CIP&gt; complex element for Direct Loans.</p>
+
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+             					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>Six new tags, &lt;CreditHours&gt;, &lt;FullTimeCreditHours&gt;, &lt;ArticulationAgreement&gt;, &lt;TimeToCredentialMet&gt;, &lt;DualDegreeProgram&gt; and &lt;DualEnrollmentCIP&gt; to the disbursement block for Direct Loans.</p>
+
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+        
+    </ul>
+  </div>
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>We will provide more detailed information about the valid values and business rules for these tags and other planned 2027–28 COD System changes in forthcoming Electronic Announcements and technical documentation planned for early 2027.</p>
+
+<p>All incorporated changes are outlined in the attachment titled “Common Record Change Log.” Schools or third-party software providers must carefully review the COD Common Record XML Schema changes, including the new tags and valid values, <strong>in conjunction</strong> with the Common Record Layout. When planning the update to COD Common Record XML Schema Version 5.0e, a school or third-party software provider should consider the following impact areas:</p>
+
+              </p>
+            
+  </div>
+</div>
+              <div class="field__item">
+
+
+          <ul >
+      
+               					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>Common Record Documents</p>
+
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+             					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>Unsolicited System-Generated Responses</p>
+
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+             					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>COD Web Activity Responses</p>
+
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+             					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>School Reports and Data Requests</p>
+
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+             					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  Full COD Schema Validation
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+        
+    </ul>
+  </div>
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p><strong>Note to EDExpress Users:</strong> We plan to post EDExpress for Windows 2027–28, Release 2.0 in spring 2027. This release will incorporate schema version 5.0e for 2027–28 records.</p>
+
+<p>Information about each of the impact areas follows below.</p>
+
+<p><strong>Common Record Documents</strong></p>
+
+<p>Schools must send all 2027–28 Common Record documents using COD Common Record XML Schema Version 5.0e.</p>
+
+<p><strong>Unsolicited System-Generated Responses</strong></p>
+
+<p>The COD System will send unsolicited system-generated responses for <strong>all award years</strong> using COD Common Record XML Schema Version 5.0e.</p>
+
+<p>A full list of unsolicited system-generated responses is in Volume 2, Section 2 of the <em>COD Technical Reference</em>.</p>
+
+<p><strong>COD Web Activity Responses </strong></p>
+
+<p>The COD System will send COD Web Activity responses for <strong>all award years</strong> using COD Common Record XML Schema Version 5.0e.</p>
+
+<p>Schools that are unable to import COD Web Activity responses have two options:</p>
+
+              </p>
+            
+  </div>
+</div>
+              <div class="field__item">
+
+            
+          <ol >
+      
+               					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>Submit new records or update existing ones for an impacted award year via batch processing. The COD System will acknowledge the schema version used by the school for Common Record documents.</p>
+
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+             					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>Change its “Web Activity Response Option” for each applicable program/award year to avoid COD Web Activity responses. The school will make these changes on the <a href="https://cod.ed.gov/cod/LoginPage">COD website’s</a> “School Options Information” screen. To change the “Web Activity Response Option” from “Y” to “N”:</p>
+
+              </p>
+            
+  </div>
+</div>
+              <div class="field__item">
+
+                  
+          <ol  type="a">
+      
+               					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  From the School tab on the COD website’s  main menu bar, select the “School Information” link, and then “Options.” The “School  Options Information” screen will open.
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+             					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>After selecting the applicable program and the applicable award year, scroll to the “Program Relations Information” section and change “Web Activity Response Option” from “Y” to “N.”</p>
+
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+             					<li>
+      <div class="field field--name-field-line-content field--type-entity-reference-revisions field--label-hidden field__items">
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  Select “Update.”
+              </p>
+            
+  </div>
+</div>
+          </div>
+  </li>
+		
+        
+    </ol>
+  </div>
+          </div>
+  </li>
+		
+        
+    </ol>
+  </div>
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p><strong>School Reports and Data Requests</strong></p>
+
+<p>We will continue to send all available school reports, including data requests, in formats other than XML.</p>
+
+<p><strong>Full COD Schema Validation</strong></p>
+
+<p>We will continue to fully validate all Common Record batches against the published COD Common Record XML Schema. If a school submits a Common Record that does not conform to the published schema format, the COD system <strong>will not process</strong> student, award, and disbursement information within the batch.</p>
+
+<p>To help schools and software providers identify XML errors, we continue to send COD System edits as follows:</p>
+
+<p><strong>COD Reject Edit 210</strong><strong><em> –</em></strong> This reject edit will be returned for batches that fail XML validation. The reject edit is returned at the document level and indicates that a batch contains invalid XML. The COD System will not process student, award, and disbursement information within the batch.</p>
+
+              </p>
+            
+  </div>
+</div>
+              <div class="field__item">
+
+
+
+
+  
+  <div class="paragraph paragraph--type--header paragraph--view-mode--default paragraph-reduce-margin-bottom">
+                                <span  id="pid_1555777" class="text-left fsa-header-if-h3">
+                  <p>Schema Files and 2027–28 <em>COD  Technical Reference</em> Information</p>
+         
+        </span>
+            </div>
+</div>
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>We provide two additional resources below. The first resource is a file that schools and third-party software providers can use to prepare for using COD Common Record XML Schema Version 5.0e. The second resource is a change log that identifies the changes made to the current version of the COD Common Record XML Schema. In addition, the initial posting of the 2027–28 <em>COD Technical Reference</em> (planned for early 2027) will include information about the COD Common Record XML Schema.</p>
+
+              </p>
+            
+  </div>
+</div>
+              <div class="field__item">
+
+
+
+
+  
+  <div class="paragraph paragraph--type--header paragraph--view-mode--default paragraph-reduce-margin-bottom">
+                                <span  id="pid_1555781" class="text-left fsa-header-if-h3">
+                  Contact Information
+         
+        </span>
+            </div>
+</div>
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p>If you have questions, contact the FSA Partner and School Relations Center at 1-800-848-0978. The contact center is open from 8 a.m. to 6 p.m. Eastern time, Monday through Friday. You may also email <a href="mailto:CODSupport@ed.gov">CODSupport@ed.gov</a>.</p>
+
+              </p>
+            
+  </div>
+</div>
+              <div class="field__item">
+
+
+
+
+  
+  <div class="paragraph paragraph--type--header paragraph--view-mode--default paragraph-reduce-margin-bottom">
+                                <span  id="pid_1555785" class="text-left fsa-header-if-h3">
+                  Attachments
+         
+        </span>
+            </div>
+</div>
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p><em>The U.S. Department of Education strives to make all content accessible to everyone. While this document does not currently meet the standards of Section 508 of the Rehabilitation Act of 1973, as amended, Federal Student Aid is working to create an accessible version. If you need access to this document before the accessible version is available, please contact the Information Technology Accessibility Program Help Desk at </em><a href="mailto:ITAPSupport@ed.gov"><em>ITAPSupport@ed.gov</em></a><em> to help facilitate.</em></p>
+
+              </p>
+            
+  </div>
+</div>
+              <div class="field__item">
+
+
+
+
+
+  <div class="paragraph paragraph--type--paragraph paragraph--view-mode--default">
+          <p class="indent-0 full-indent-0 normal bottom-space-1x"
+         class="indent-0 full-indent-0 normal bottom-space-1x" id="">
+                  <p><a href="/sites/default/files/attachments/2026-12/CommonRecord5.0e.xsd">XML Common Record 5.0e in XML Code</a></p>
+
+<p><a href="/sites/default/files/2026-11/SchemaChangeLog50e.xlsx">Common Record Change Log [Excel]</a></p>
+
+              </p>
+            
+  </div>
+</div>
+          </div>
+  
+    </div>
+  </div>
+
+</article>
+
+    </div>
+  </div>
+<div id="block-timestampblock" class="block block-fsa-handbook-utilities block-time-stamp-block">
+  
+    
+      <div class="content">
+      
+
+    </div>
+  </div>
+
+  </section>
+
+          </section>
+        </main>
+      </div>
+    
+          <div id="fsa-page-sidebar-second-region" class="col">
+        <aside class="section" role="complementary">
+            <section class="region region-sidebar-second">
+    <div id="block-publicationtagblock" class="block block-fsa-knowledge-center block-publication-tag-block">
+  
+      <h2>Tags</h2>
+    
+      <div class="content">
+      
+<div>
+      <a class="btn badge-pill fsa-badge-pill badge-secondary m-2 fsa-badge-secondary" href="/knowledge-center/library/resource-type/Technical%20Specifications%20%26%20Schemas">Technical Specifications &amp; Schem…</a>
+      <a class="btn badge-pill fsa-badge-pill badge-secondary m-2 fsa-badge-secondary" href="/knowledge-center/library/program/Direct%20Loan">Direct Loan</a>
+      <a class="btn badge-pill fsa-badge-pill badge-secondary m-2 fsa-badge-secondary" href="/knowledge-center/library/program/Pell%20Grant">Pell Grant</a>
+      <a class="btn badge-pill fsa-badge-pill badge-secondary m-2 fsa-badge-secondary" href="/knowledge-center/library/program/TEACH%20Grant">TEACH Grant</a>
+      <a class="btn badge-pill fsa-badge-pill badge-secondary m-2 fsa-badge-secondary" href="/knowledge-center/library/functional-area/Origination%20and%20Disbursement">Origination and Disbursement</a>
+      <a class="btn badge-pill fsa-badge-pill badge-secondary m-2 fsa-badge-secondary" href="/knowledge-center/library/system/COD">COD</a>
+  </div>
+
+    </div>
+  </div>
+
+  </section>
+
+        </aside>
+      </div>
+      </div>
+
+  
+  </div>
+<!-- end container -->
+<footer-component></footer-component>
+
+  </div>
+
+		
+		<script type="application/json" data-drupal-selector="drupal-settings-json">{"path":{"baseUrl":"\/","pathPrefix":"","currentPath":"node\/1007654","currentPathIsAdmin":false,"isFront":false,"currentLanguage":"en"},"pluralDelimiter":"\u0003","suppressDeprecationErrors":true,"data":{"extlink":{"extTarget":true,"extTargetAppendNewWindowDisplay":true,"extTargetAppendNewWindowLabel":"(opens in a new window)","extTargetNoOverride":true,"extNofollow":false,"extTitleNoOverride":false,"extNoreferrer":true,"extFollowNoOverride":false,"extClass":"ext","extLabel":"(link is external)","extImgClass":false,"extSubdomains":true,"extExclude":"","extInclude":"","extCssExclude":"","extCssInclude":"","extCssExplicit":"","extAlert":false,"extAlertText":"This link will take you to an external web site. We are not responsible for their content.","extHideIcons":false,"mailtoClass":"mailto","telClass":"0","mailtoLabel":"(link sends email)","telLabel":"(link is a phone number)","extUseFontAwesome":true,"extIconPlacement":"append","extPreventOrphan":true,"extFaLinkClasses":"fas fa-external-link-alt","extFaMailtoClasses":"far fa-envelope-open","extAdditionalLinkClasses":"","extAdditionalMailtoClasses":"","extAdditionalTelClasses":"","extFaTelClasses":"fa fa-phone","allowedDomains":["([a-z0-9-]+\\.)*ed\\.gov"],"extExcludeNoreferrer":""}},"fsa_search":{"search_broker":"\/universal-nav\/ppo-universal-navigation-ui\/build\/assets\/drupal\/env.json"},"ajaxTrustedUrl":{"form_action_p_pvdeGsVG5zNF_XLGPTvYSKCf43t8qZYSwcfZl2uzM":true},"user":{"uid":0,"permissionsHash":"6a69f860d90c3bfe66195bc1eb0b57bef7bc6f002810bfd7f865624b96e87524"}}</script>
+<script src="/sites/default/files/js/js_dWN8Tn75j_Wq4TZmG_qhRxUiJ4nHabxSqcxS6Dx65wc.js?scope=footer&amp;delta=0&amp;language=en&amp;theme=bootstrap_fsa&amp;include=eJx9jEEOgzAMBD8UmidFdjAQ1YojeyvB78uhpRKH3nZnNctmCDiNwuTeLK9qTDoFDm19TXztS1C-2o3_lUCsUqp1SEfcxj0aZIrqbSBVc8mzvwbpI0CQSLLjvHx-6aemUy0h5HXLv1hoE5rflUFTTg"></script>
+
+					<script type="module" src="/universal-nav/ppo-universal-navigation-ui/ppo-universal-navigation-ui.esm.js"></script>
+			<script nomodule src="/universal-nav/ppo-universal-navigation-ui/ppo-universal-navigation-ui.js"></script>
+			<script type="text/javascript"  src="/Ue2AbXE8pXyOQ/iXJfEtTN/gDLx4Y/EtQ9rDt33D9c2k3ai9/XiFNdAE/EAQJW/QE0Nzw"></script></body>
+</html>

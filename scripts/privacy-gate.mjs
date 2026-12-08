@@ -1,0 +1,99 @@
+#!/usr/bin/env node
+// Public-data gate. Fails if any scanned file contains private markers:
+//   - a user profile path on Windows, macOS or Linux (any user name);
+//   - the folder this checkout sits in, read at run time;
+//   - the current OS user name, read at run time;
+//   - any marker in the git-ignored file .privacy-markers.local next to package.json
+//     (one regular expression per line, case-insensitive, # starts a comment), or in
+//     the file named by HECM_PRIVACY_MARKERS_FILE;
+//   - non-government email addresses, test canaries, and the literal value of any
+//     configured credential (read from the environment in-process, never printed).
+// No private value is written in this file. Findings name the rule and the file,
+// never the matched text.
+// Usage: node scripts/privacy-gate.mjs [dir] [--git]   (--git scans tracked files only)
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { dirname, join, relative, resolve, sep } from 'node:path';
+import { userInfo } from 'node:os';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : '.');
+const gitOnly = process.argv.includes('--git');
+const SKIP_DIRS = new Set(['node_modules', '.git', 'receipts']);
+const SECRET_NAMES = ['SCORECARD_API_KEY', 'REGULATIONS_GOV_API_KEY', 'CONGRESS_API_KEY', 'GOVINFO_API_KEY'];
+// Service accounts on CI runners and containers are not private.
+const SERVICE_ACCOUNTS = new Set(['runner', 'runneradmin', 'root', 'node', 'user', 'admin', 'administrator', 'vssadmin', 'ubuntu', 'docker']);
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Matches a path in any slash style, including the doubled backslashes of JSON.
+const pathRe = (p) => new RegExp(p.split(/[\\/]+/).filter(Boolean).map(esc).join('[\\\\/]+'), 'i');
+
+function runtimeRules() {
+  const rules = [];
+  const parent = dirname(repoRoot);
+  if (parent.split(sep).filter(Boolean).length >= 2) rules.push({ id: 'checkout-parent-path', re: pathRe(parent) });
+  let user = '';
+  try { user = userInfo().username; } catch { user = process.env.USERNAME || process.env.USER || ''; }
+  if (user.length >= 3 && !SERVICE_ACCOUNTS.has(user.toLowerCase())) rules.push({ id: 'current-user-name', re: new RegExp(`\\b${esc(user)}\\b`, 'i') });
+  const local = process.env.HECM_PRIVACY_MARKERS_FILE || join(repoRoot, '.privacy-markers.local');
+  if (existsSync(local)) {
+    for (const line of readFileSync(local, 'utf8').split(/\r?\n/)) {
+      const l = line.trim();
+      if (l && !l.startsWith('#')) rules.push({ id: 'local-marker', re: new RegExp(l, 'i') });
+    }
+  }
+  return rules;
+}
+
+const RULES = [
+  // Any user's profile folder, so no user name has to be written here. Runner paths on CI are not profiles.
+  { id: 'user-profile-path', re: /\b[A-Za-z]:(?:\\\\|\\|\/)+(?:Users|Documents and Settings)(?:\\\\|\\|\/)+(?!runneradmin\b|Public\b|Default\b)[^\\/\s"'`<>*%]+(?:\\|\/)/i },
+  { id: 'user-profile-path', re: /(?:^|[\s"'`(=])\/(?:Users|home)\/(?!runner\b|Shared\b)[A-Za-z0-9._-]+\//im },
+  ...runtimeRules(),
+  { id: 'test-canary', re: /HECM-CANARY-[0-9a-f]{16}/ },
+  { id: 'non-government-email', re: /[A-Za-z0-9._%+-]+@(?![A-Za-z0-9.-]*\.(gov|mil)\b)(?!users\.noreply\.github\.com\b)(?!anthropic\.com\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}/ },
+];
+
+function listFiles() {
+  if (gitOnly) {
+    return execFileSync('git', ['-C', root, 'ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean).map((f) => join(root, f));
+  }
+  const out = [];
+  const walk = (d) => {
+    for (const n of readdirSync(d)) {
+      const p = join(d, n);
+      const st = statSync(p);
+      if (st.isDirectory()) {
+        if (!SKIP_DIRS.has(n)) walk(p);
+      } else if (n !== '.privacy-markers.local') out.push(p);
+    }
+  };
+  walk(root);
+  return out;
+}
+
+function userEnv(name) {
+  if (process.env[name]) return process.env[name];
+  if (process.platform !== 'win32') return undefined;
+  try {
+    const out = execFileSync('reg', ['query', 'HKCU\\Environment', '/v', name], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    const m = out.match(new RegExp(`^\\s*${name}\\s+REG_(?:EXPAND_)?SZ\\s+(.*)$`, 'm'));
+    return m ? m[1].trim() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+const secrets = SECRET_NAMES.map(userEnv).filter((v) => v && v.length >= 16);
+const findings = [];
+const files = listFiles();
+for (const f of files) {
+  const text = readFileSync(f).toString('latin1');
+  for (const r of RULES) if (r.re.test(text)) findings.push(`${relative(root, f)}: ${r.id}`);
+  for (const s of secrets) if (text.includes(s)) findings.push(`${relative(root, f)}: credential-value`);
+}
+if (findings.length) {
+  process.stderr.write(`privacy-gate: FAIL (${findings.length})\n${[...new Set(findings)].join('\n')}\n`);
+  process.exit(1);
+}
+process.stdout.write(`privacy-gate: PASS (${files.length} files, ${RULES.length} rules, ${secrets.length} credential values checked)\n`);

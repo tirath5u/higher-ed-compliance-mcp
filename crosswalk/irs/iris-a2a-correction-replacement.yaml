@@ -1,0 +1,549 @@
+topic: irs.iris-a2a-correction-vs-replacement
+profile: irs
+title: IRIS A2A correction versus replacement for information returns, including Form 1098-T
+as_of: "2026-12-06"
+scope:
+  forms: [Form 1098-T and other IRIS-supported information returns]
+  channel: IRIS Application to Application (A2A), XML
+  tax_year: "Tax Year 2026 / Processing Year 2027 (Pub 5718 Rev. 11-2026)"
+  inputs:
+    ack_status: "Accepted, Accepted with Errors, Partially Accepted, Rejected"
+    transmission_type: "O (original), R (replacement), C (correction)"
+    rejection_stage: "pre_receipt, xml_schema_validation, business_rule"
+    original_intake: "IRIS, FIRE, Third Party"
+    record_issue: "none, incorrect_name_or_tin, incorrect_amounts, incorrect_code_or_indicator, should_not_have_been_filed, wrong_form_type"
+    replacement_already_rejected: "true, false (a replacement for rejected submissions of a Partially Accepted original was itself rejected)"
+    prior_correction_accepted: "true, false (IRIS already accepted an earlier correction of this record)"
+    replacement_scope: "whole_transmission, submissions"
+    rejected_content: "form_8809_only, information_returns_only, mixed"
+short_answer:
+  - text: "IRIS is the only electronic filing system for the information returns it supports from Tax Year 2026, including Form 1098-T. As a general threshold, electronic filing is required once a filer must file at least 10 covered returns in the calendar year, counted in aggregate and without corrections; a partnership with more than 100 partners must file electronically regardless of that count; waivers and exemptions can apply. If an original had to be filed electronically, its correction is filed electronically; if an original was permitted on paper and filed on paper, its correction is filed on paper."
+    findings: [SCOPE-1, LEG-1, LEG-2, LEG-3, LEG-4]
+  - when: "a record IRIS accepted (Accepted or Accepted with Errors) needs a change"
+    text: "use a correction (TransmissionTypeCd C), not a new original for the same record."
+    findings: [COR-1]
+  - when: "the accepted record has an incorrect name or TIN, incorrect amounts or an incorrect code or indicator, or should not have been filed"
+    text: "file a 1-step correction."
+    findings: [COR-5]
+  - when: "the accepted record was filed on the wrong form type"
+    text: "file a 2-step correction: a correction with 0 in all payment amounts, then a new original on the correct form once that correction is Accepted."
+    findings: [COR-3]
+  - when: "IRIS rejected an original transmission or submission for business rules after receipt"
+    text: "send a replacement (TransmissionTypeCd R) with all of the rejected data, because IRIS kept none of it."
+    findings: [REJ-2, REP-1]
+  - when: "a whole original transmission was Rejected for business rules"
+    text: "replace the whole transmission with OriginalReceiptId in the Manifest; if that replacement is also rejected, OriginalReceiptId references the earliest rejected transmission, the original."
+    findings: [REP-2]
+  - when: "an original transmission was Partially Accepted"
+    text: "replace only the rejected submissions: each replacement Submission Header carries OriginalUniqueSubmissionId set to the rejected submission's UniqueSubmissionId, and the Manifest has no OriginalReceiptId."
+    findings: [REP-3]
+  - when: "a transmission carrying replacement submissions for a Partially Accepted original is itself Rejected or Partially Accepted"
+    text: "send another replacement that references the earliest rejected submission from the original Partially Accepted transmission, never a submission inside the rejected replacement."
+    findings: [REP-5]
+  - when: "a Form 8809 extension request was rejected"
+    text: "file it again as an original; it is never corrected or replaced."
+    findings: [EXT-1]
+  - when: "a correction transmission was Rejected for business rules"
+    text: "fix it and resend it as a correction; its type stays C."
+    findings: [REP-1]
+  - when: "a transmission was rejected before a ReceiptId was issued"
+    text: "fix it and resend it with the same TransmissionTypeCd."
+    findings: [REJ-1]
+  - when: "a transmission was rejected for an XML Schema Validation Error"
+    text: "an original is resent as an original; for a correction or replacement Pub 5718 conflicts and the server does not resolve it (CONF-1, U-4)."
+    findings: [REJ-3]
+  - when: "a replacement is needed"
+    text: "an acceptable replacement received within 60 days after the rejected status of the original transmission became available is treated as filed on the original received date."
+    findings: [REP-4]
+
+findings:
+  - id: SCOPE-1
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: For Tax Year 2026, Pub 5718 makes IRIS the only system for electronically filing the information returns it supports, and FIRE no longer accepts original, correction or prior-year returns. Pub 5718 Sec. 1 lists the information returns IRIS A2A accepts for Tax Year 2026, including Form 1098-T. Returns outside that list, such as the Form W-2 series that 26 CFR 301.6011-2(b)(2) sends to Social Security Administration procedures, are outside this trace. A TCC issued for FIRE does not work in IRIS.
+    applies_when: {}
+    applicability: Information returns that IRIS A2A accepts for Tax Year 2026 (Pub 5718 Sec. 1), including Form 1098-T. Not the Form W-2 series.
+    effective: Tax Year 2026 / Processing Year 2027. IRIS is required from January 1, 2027.
+    evidence:
+      - source: irs.p5718
+        quote: "Beginning with Tax Year 2026, IRIS is the only system for electronically filing information returns. The Filing Information Returns Electronically (FIRE) system is no longer available to submit original, correction, or prior-year information returns."
+      - source: irs.p5718
+        quote: "For Tax Year (TY) 2026 in Processing Year (PY) 2027, the following information returns can be filed using IRIS A2A:"
+      - source: irs.p5718
+        quote: "- Form 1098-Q, Qualifying Longevity Annuity Contract Information - Form 1098-T, Tuition Statement - Form 1098-VLI, Vehicle Loan Interest Statement"
+      - source: irs.fire-transition
+        quote: "Beginning January 1, 2027, you must use Information Returns Intake System (IRIS) to electronically file information returns, including current-year returns, prior-year returns and corrections."
+      - source: irs.fire-transition
+        quote: "You cannot use a TCC issued for FIRE to file through IRIS or the Affordable Care Act Information Returns (AIR) System."
+      - source: ecfr.26cfr301.6011-2
+        quote: "Returns described in this paragraph (b)(2) must be made in accordance with applicable Social Security Administration procedures or publications"
+
+  - id: COR-1
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: Corrections apply only to submissions or records that IRIS accepted, either Accepted or Accepted with Errors. Do not file an original again for the same record.
+    applies_when: { ack_status: [Accepted, Accepted with Errors, Partially Accepted] }
+    applicability: Accepted records, including the accepted submissions inside a Partially Accepted transmission.
+    effective: Processing Year 2027.
+    evidence:
+      - source: irs.p5718
+        quote: "Corrections can only be made to previous submissions/records that have been \"Accepted\" or \"Accepted with Errors.\""
+      - source: irs.p5718
+        quote: "Do not file an original again, as this may result in duplicate reporting."
+
+  - id: COR-2
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: A 1-step correction uses TransmissionTypeCd C, never mixes original and corrected records, includes an IR Submission Group for each form type and issuer with the same IssuerDetail as the original submission, sends the complete record, sets CorrectedInd to 1 and includes PrevSubmittedRecRecipientGrp, which a business rule requires on every corrected record. For a record originally accepted by IRIS that group carries the UniqueRecordId (ReceiptId|SubmissionId|RecordId). An original can be corrected once. Later corrections reference the most recently accepted correction.
+    applies_when: { any_of: [{ ack_status: [Accepted, Accepted with Errors, Partially Accepted], record_issue: [incorrect_name_or_tin, incorrect_amounts, incorrect_code_or_indicator, should_not_have_been_filed, wrong_form_type] }, { ack_status: [Rejected, Partially Accepted], transmission_type: [C] }] }
+    applicability: Corrections. The UniqueRecordId part applies to records originally accepted by IRIS (COR-4 covers the others).
+    effective: Processing Year 2027.
+    evidence:
+      - source: irs.p5718
+        quote: "the 'UniqueRecordId' is a concatenation of ReceiptId|SubmissionId|RecordId."
+      - source: irs.p5718
+        quote: "1. Prepare a new transmission with 'TransmissionTypeCd' \"C\" in the Manifest. (Do not mix original and corrected records in the same transmission payload.)"
+      - source: irs.p5718
+        quote: "3. Include the complete record for correction. Do not submit only the corrected data. 4. The 'CorrectedInd' in each correction record must be set to \"1\". Include the PrevSubmittedRecRecipientGrp with the 'UniqueRecordId'."
+      - source: irs.p5718
+        quote: "Note: An original can only be corrected once. If an additional correction is needed after the first correction is filed and accepted, use the 'UniqueRecordId' associated with the most recently accepted correction."
+      - source: irs.p5718
+        quote: "2. Include an IR Submission Group for each form type and issuer being reported. (The IssuerDetail in the SubmissionHeader must be the same as the original submission.)"
+      - source: irs.p5718
+        quote: "Include the PrevSubmittedRecRecipientGrp with the 'UniqueRecordId'. This element is optional in the schema but enforced with a business rule. It must be present on all corrected records, or the submission will reject."
+
+  - id: COR-3
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: A wrong form type needs a 2-step correction. First file a correction with 0 in all payment amounts. After it is Accepted, file a new original (TransmissionTypeCd O) with the correct form type.
+    applies_when: { any_of: [{ ack_status: [Accepted, Accepted with Errors, Partially Accepted], record_issue: [wrong_form_type] }, { ack_status: [Rejected], rejection_stage: [business_rule], transmission_type: [C], record_issue: [wrong_form_type] }] }
+    applicability: Records filed on the wrong form type, including resending a rejected Step 1 correction.
+    effective: Processing Year 2027.
+    evidence:
+      - source: irs.p5718
+        section: Sec. 6.1.1
+        quote: "1. Follow steps for a one-step correction, entering \"0\" in all payment amounts. 2. Once the first correction is Accepted, submit a new transmission with 'TransmissionTypeCd' \"O\" in the Manifest."
+      - source: irs.p5718
+        section: Sec. 6.1.1
+        quote: "3. Include an IRSubmissionGrp with the correct form type in the IRSubmissionHeader and IRSubmissionDetail."
+
+  - id: COR-4
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: To correct a return originally accepted by FIRE, complete PrevSubmittedRecRecipientGrp with OtherIntakeSystemInd true and OtherIntakeSystemNm FIRE, and do not send a UniqueRecordId. The identifying data must match the original FIRE submission. For a record originally filed using a third party, OtherIntakeSystemNm is Third Party only when its UniqueRecordId is not available; third-party filing alone does not establish that. The matching rule is stated for FIRE submissions; applying it to third-party records is an inference.
+    applies_when: { ack_status: [Accepted, Accepted with Errors, Partially Accepted], original_intake: [FIRE, Third Party], record_issue: [incorrect_name_or_tin, incorrect_amounts, incorrect_code_or_indicator, should_not_have_been_filed, wrong_form_type], prior_correction_accepted: ["false"] }
+    applicability: First IRIS correction of a return accepted through FIRE, or filed through a third party without an available UniqueRecordId. After an accepted IRIS correction the identifier rule is unresolved (U-7).
+    effective: Processing Year 2027.
+    evidence:
+      - source: irs.p5718
+        quote: "For corrected returns filed through IRIS that relate to records originally accepted by FIRE, transmitters must complete the 'PrevSubmittedRecRecipientGrp' element in the schema as follows:"
+      - source: irs.p5718
+        quote: "The element 'OtherIntakeSystemInd' must be set to \"true\" to indicate that the original return was submitted through a system other than IRIS."
+      - source: irs.p5718
+        quote: "For records originally filed through FIRE, the value \"FIRE\" must be used."
+      - source: irs.p5718
+        quote: "When 'OtherIntakeSystemInd' is set to \"true,\" the 'UniqueRecordId' element is not required and must not be provided."
+      - source: irs.p5718
+        quote: "Transmitters must ensure that all applicable fields necessary to identify the original record are consistent with the data reported on the original FIRE submission."
+      - source: irs.p5718
+        quote: "For records originally filed using a third party (and the 'UniqueRecordId' element is not available), the value \"Third Party\" must be used."
+      - source: irs.p5718
+        quote: "Failure to properly populate the 'OtherIntakeSystemInd' and 'OtherIntakeSystemNm' elements may result in the rejection of the corrected return."
+      - source: irs.p5718
+        quote: "Because a Unique Record ID was not generated within IRIS for records originally filed through FIRE, an alternate identification method is required."
+
+  - id: COR-5
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: A return that should not have been filed for a recipient is fixed with a 1-step correction that enters 0 for all amounts. Incorrect name or TIN, incorrect payment amounts and incorrect code or indicator values are also 1-step corrections.
+    applies_when: { any_of: [{ ack_status: [Accepted, Accepted with Errors, Partially Accepted], record_issue: [incorrect_name_or_tin, incorrect_amounts, incorrect_code_or_indicator, should_not_have_been_filed] }, { ack_status: [Rejected], rejection_stage: [business_rule], transmission_type: [C], record_issue: [should_not_have_been_filed] }] }
+    applicability: Accepted records needing a 1-step correction, including resending a rejected correction of a return that should not have been filed.
+    effective: Processing Year 2027.
+    evidence:
+      - source: irs.p5718
+        quote: "Information mismatch: name and/or TIN is incorrect"
+      - source: irs.p5718
+        quote: "Form should not have been filed for a recipient. (To correct, enter \"0\" for all amounts.)"
+      - source: irs.p5718
+        quote: "Incorrect payment amounts in a record"
+      - source: irs.p5718
+        quote: "Incorrect code or indicator value"
+
+  - id: COR-6
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: The correction process applies when IRS notifies the transmitter of errors on filed returns, the transmitter finds errors, or the recipient reports an error. An accepted transmission by itself does not call for a correction. Manifest and Submission Header errors with "Report Error" severity cannot be corrected; the missing data goes in later transmissions.
+    applies_when: { ack_status: [Accepted, Accepted with Errors, Partially Accepted] }
+    applicability: Accepted transmissions and records.
+    effective: Processing Year 2027.
+    evidence:
+      - source: irs.p5718
+        quote: "The correction process can be utilized when: - The IRS notifies the Transmitter of one or more errors on the information returns ('Form1099ADetail') filed. - The Transmitter identifies one or more errors on the information returns ('Form1099ADetail') filed. - The Recipient reports an error."
+      - source: irs.p5718
+        quote: "Errors on the Manifest and Submission Headers with \"Report Error\" severity may not be corrected. These are for informational purposes only. The missing data should be provided in subsequent transmissions."
+
+  - id: ACK-1
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: Accepted with Errors means IRS processed and accepted the transmission with some errors, and the acknowledgement lists them.
+    applies_when: { ack_status: [Accepted with Errors] }
+    applicability: Accepted with Errors acknowledgements.
+    effective: Processing Year 2027.
+    evidence:
+      - source: irs.p5718
+        quote: "Accepted with Errors -IRS has successfully processed and accepted the transmission with some errors. A list of errors will be provided as part of the Acknowledgement Response"
+
+  - id: REJ-1
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: A transmission rejected before a ReceiptId is issued is fixed and resent with the same TransmissionTypeCd as the rejected transmission. The transmission must not exceed the 100-MB limit. (The same sentence also names XML Schema Validation Errors; that case conflicts with the preceding paragraph and is handled by REJ-3 and CONF-1.)
+    applies_when: { ack_status: [Rejected], rejection_stage: [pre_receipt] }
+    applicability: Pre-receipt rejections returned in the HTTP response only.
+    effective: Processing Year 2027.
+    evidence:
+      - source: irs.p5718
+        quote: "When a transmission is rejected by IRIS before a ReceiptId is issued or an \"XML Schema Validation Error,\" the Transmitter must fix the problem that caused the rejection and resend the transmission using the same 'TransmissionTypeCd' of the rejected transmission."
+      - source: irs.p5718
+        quote: "Verify the transmission does not exceed the 100-MB limit."
+
+  - id: REJ-3
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: A transmission rejected for an XML Schema Validation Error receives a ReceiptId but cannot be replaced. Pub 5718 says such transmissions must be resent as the "Original", and in the next paragraph says to resend using the same TransmissionTypeCd as the rejected transmission. Both readings give O for a rejected original. They differ for a rejected correction (C) or replacement (R).
+    applies_when: { ack_status: [Rejected], rejection_stage: [xml_schema_validation] }
+    applicability: XML Schema Validation Error rejections.
+    effective: Processing Year 2027.
+    evidence:
+      - source: irs.p5718
+        quote: "Transmissions rejected due to an \"XML Schema Validation Error\" will receive a ReceiptId; however, they can't be replaced. These transmissions must be resent as the \"Original.\""
+      - source: irs.p5718
+        quote: "When a transmission is rejected by IRIS before a ReceiptId is issued or an \"XML Schema Validation Error,\" the Transmitter must fix the problem that caused the rejection and resend the transmission using the same 'TransmissionTypeCd' of the rejected transmission."
+      - source: irs.p5718
+        quote: "These errors will reject with business rule error and can be replaced unless its due to an \"XML Schema Validation Error\"."
+      - source: irs.p5718
+        quote: "Verify the transmission does not exceed the 100-MB limit."
+
+  - id: REJ-2
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: IRIS keeps none of the records in a rejected transmission or submission, so a replacement must include all data from the rejected file. A whole transmission is rejected for a manifest-level business rule failure or when every submission is rejected. It is Partially Accepted when some but not all submissions are rejected.
+    applies_when: { any_of: [{ ack_status: [Rejected], rejection_stage: [business_rule] }, { ack_status: [Partially Accepted] }] }
+    applicability: Business-rule rejections after receipt.
+    effective: Processing Year 2027.
+    evidence:
+      - source: irs.p5718
+        quote: "None of the records included in a transmission/submission that are rejected are maintained in IRS data stores. Thus, when a transmission or submission is rejected by IRIS, a replacement transmission or submission must be submitted including all data submitted in the original file."
+      - source: irs.p5718
+        quote: "A complete Transmission can be rejected for the following reasons: - Business rule failures at the transmission level (Manifest error). - All Submissions within the transmission are rejected."
+      - source: irs.p5718
+        quote: "A Transmission can be \"Partially Accepted\" when one or more submissions, but not all, are rejected."
+      - source: irs.p5718
+        quote: "A replacement transmission must contain all the records submitted to IRS for processing in the rejected Transmission or Submission that is being replaced."
+
+  - id: REP-1
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: A rejected original (O) is fixed and resent as a replacement (R). A rejected correction (C) is fixed and resent as a correction, and its type stays C. A rejected original submission inside a Partially Accepted transmission is resent in a replacement transmission.
+    applies_when: { any_of: [{ ack_status: [Rejected], rejection_stage: [business_rule] }, { ack_status: [Partially Accepted] }] }
+    applicability: Business-rule rejections after receipt.
+    effective: Processing Year 2027.
+    evidence:
+      - source: irs.p5718
+        quote: "Only transmissions that contained original records ('TransmissionTypeCd' is \"O\") that were rejected require a replacement transmission. When this occurs, the Transmitter must fix the problem that caused the rejection and resend the transmission as a replacement ('TransmissionTypeCd' is \"R\")."
+      - source: irs.p5718
+        quote: "If a transmission containing corrected records is rejected ('TransmissionTypeCd' is \"C\"), the Transmitter must fix the problem that caused the rejection and resend the transmission following correction procedures ('TransmissionTypeCd' remains \"C\")."
+      - source: irs.p5718
+        quote: "An individual original submission within a transmission can be rejected by IRS in a Partially Accepted transmission. The original submission should be fixed and retransmitted in a replacement transmission ('TransmissionTypeCd' is \"R\")."
+
+  - id: EXT-1
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: A rejected Submission2Grp that contains only Form 8809 is filed again as an original, not a replacement. Extension requests cannot be corrected or replaced, and a rejected request must be resubmitted as an original transmission before the filing due date.
+    applies_when: { ack_status: [Rejected, Partially Accepted], rejected_content: [form_8809_only, mixed] }
+    applicability: Form 8809 extension requests.
+    effective: Processing Year 2027.
+    evidence:
+      - source: irs.p5718
+        quote: "Exception: If a Submission2Grp containing only Form 8809 is rejected, file an original again, not a replacement."
+      - source: irs.p5718
+        quote: "Cannot be corrected or replaced. If an extension request is rejected, a new extension request must be submitted as an original transmission before the filing due date."
+
+  - id: REP-2
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: For a Rejected original transmission, replace the entire transmission. Put the rejected transmission's Receipt ID in the Manifest OriginalReceiptId, use type R and a new UniqueTransmissionId, and add no new submissions. If that whole-transmission replacement is also rejected, OriginalReceiptId points to the earliest rejected transmission in the chain, the one with type O.
+    applies_when: { any_of: [{ ack_status: [Rejected], rejection_stage: [business_rule], transmission_type: [O] }, { ack_status: [Rejected], rejection_stage: [business_rule], transmission_type: [R], replacement_scope: [whole_transmission] }] }
+    applicability: Whole-transmission business-rule rejections.
+    effective: Processing Year 2027.
+    evidence:
+      - source: irs.p5718
+        quote: "If an original Transmission was \"Rejected\", then replace the entire Transmission by using the Receipt ID from the Rejected Transmission to populate the Manifest Data element 'OriginalReceiptId' of the Replacement Transmission."
+      - source: irs.p5718
+        quote: "If an original Transmission was rejected and the Replacement Transmission was also rejected, then replace the first (earliest) rejected Transmission in the chain by populating the Manifest data element 'OriginalReceiptId' with the Receipt ID that references the EARLIEST rejected Transmission in the chain."
+      - source: irs.p5718
+        quote: "An 'OriginalReceiptId' element identifying the Receipt ID that references the first rejected transmission in the chain which contained a 'TransmissionTypeCd' of \"O\""
+      - source: irs.p5718
+        section: Sec. 6.3.1
+        quote: "- A 'UniqueTransmissionId' for the replacement transmission in the Manifest that is unique for each transmission - A 'TransmissionTypeCd' in the Manifest whose value is \"R\" for replacements - An 'OriginalReceiptId' element identifying the original transmission that is being replaced"
+      - source: irs.p5718
+        section: Sec. 6.3.1
+        quote: "Do not: - Include any additional or new submissions - Include the 'OriginalUniqueSubmissionId' in the Submission Header - Try to replace individual submissions within a rejected transmission"
+
+  - id: REP-3
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: For a Partially Accepted original transmission, replace only the rejected submissions. Each replacement submission header carries OriginalUniqueSubmissionId set to the rejected submission's UniqueSubmissionId. Do not include OriginalReceiptId, new submissions or duplicate replacement submissions.
+    applies_when: { ack_status: [Partially Accepted], transmission_type: [O], rejected_content: [information_returns_only, mixed] }
+    applicability: Submission-level business-rule rejections in a Partially Accepted original.
+    effective: Processing Year 2027.
+    evidence:
+      - source: irs.p5718
+        quote: "When replacing a submission, the Submission Header element 'OriginalUniqueSubmissionId' is used to reference the Submission ID of the original submission that is being replaced. When submissions are replaced, the Manifest data element 'OriginalReceiptId' is not included in the schema."
+      - source: irs.p5718
+        quote: "An 'OriginalUniqueSubmissionId' in the Submission Header identifying the submission that is being replaced"
+      - source: irs.p5718
+        quote: "If the Original Transmission was \"Partially Accepted,\" then replace the individual Submission(s) that were rejected by populating the data element 'OriginalUniqueSubmissionId' in each replacement Submission (SubmissionHeader) with the 'UniqueSubmissionId' from the Submission Header of the rejected Submission(s)."
+      - source: irs.p5718
+        quote: "Do not: - Include any new submissions in the replacement transmission - Include the 'OriginalReceiptId' element in the Manifest - Submit a submission-level replacement for a transmission that was rejected"
+      - source: irs.p5718
+        section: Sec. 6.4
+        quote: "Replacement submissions must include the following (see schema and business rules for additional details): - A 'UniqueTransmissionId' for the replacement transmission - A 'TransmissionTypeCd' in the Manifest whose value is \"R\" for replacement - An 'OriginalUniqueSubmissionId' in the Submission Header identifying the submission that is being replaced"
+      - source: irs.p5718
+        section: Sec. 6.4
+        occurrence: 1
+        quote: "Include duplicate replacement submission(s) within the same transmission as they will be rejected"
+
+  - id: REP-5
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: When a transmission carrying replacement submissions for a Partially Accepted original is itself Rejected or Partially Accepted, send another replacement transmission (type R). Each replacement submission header carries OriginalUniqueSubmissionId set to the UniqueSubmissionId of the earliest rejected submission in the chain from the original Partially Accepted transmission. Do not include OriginalReceiptId, and do not reference a submission inside the rejected replacement transmission.
+    applies_when: { any_of: [{ ack_status: [Rejected], rejection_stage: [business_rule], transmission_type: [R], replacement_scope: [submissions] }, { ack_status: [Partially Accepted], transmission_type: [R], replacement_scope: [submissions] }, { ack_status: [Partially Accepted], transmission_type: [O], replacement_already_rejected: ["true"] }] }
+    applicability: Rejected submission-replacement chains that began with a Partially Accepted original.
+    effective: Processing Year 2027.
+    evidence:
+      - source: irs.p5718
+        quote: "If the original Transmission is \"Partially Accepted,\" and the Transmission with the replacement submissions is \"Rejected\" or \"Partially Accepted,\" then transmit another"
+      - source: irs.p5718
+        quote: "replacement transmission using the Submission IDs from the original rejected submissions. In either case, always replace the first rejected submission in the chain of rejected submissions when one or more replacements are rejected."
+      - source: irs.p5718
+        quote: "An 'OriginalUniqueSubmissionId' in each replacement submission's Submission Header with the Unique Submission ID from the Submission Header within the earliest rejected Submission in a sequence within a \"Partially Accepted\" Transmission that is being replaced"
+      - source: irs.p5718
+        quote: "Do not: - Include any new submissions in the replacement transmission - Include the 'OriginalReceiptId' element in the Manifest - Replace a submission within a Submission Replacement Transmission that was rejected"
+      - source: irs.p5718
+        section: Sec. 6.4.2
+        quote: "If filing a replacement Submission from a \"Partially Accepted\" Transmission where the replacement was rejected, the following must be included (see schema and business rules for additional details): - A 'UniqueTransmissionId' for the replacement transmission - A 'TransmissionTypeCd' in the Manifest whose value is \"R\" for replacement"
+      - source: irs.p5718
+        section: Sec. 6.4.2
+        quote: "Replace a submission within a Submission Replacement Transmission that was rejected - Include duplicate replacement submission(s) within the same transmission as they will be rejected"
+
+  - id: REP-6
+    layer: operational_rule
+    label: Inferred
+    status: supported
+    claim: "Inferred: Pub 5718 states what to do when a correction transmission (C) is Rejected, not when it is Partially Accepted. By extension, the rejected corrected records in a Partially Accepted correction transmission are fixed and resent as a correction (type C), following the correction procedure of the stage they belonged to (a 1-step correction, or Step 1 of a 2-step correction), because only rejected originals need a replacement and corrections apply only to accepted records. Sec. 5 and 6.2.1 distinguish accepted from rejected submissions in a Partially Accepted transmission, so the accepted corrections in it stand."
+    applies_when: { ack_status: [Partially Accepted], transmission_type: [C] }
+    applicability: Partially Accepted correction transmissions. An inference, not a published rule.
+    effective: Processing Year 2027.
+    evidence:
+      - source: irs.p5718
+        quote: "If a transmission containing corrected records is rejected ('TransmissionTypeCd' is \"C\"), the Transmitter must fix the problem that caused the rejection and resend the transmission following correction procedures ('TransmissionTypeCd' remains \"C\")."
+      - source: irs.p5718
+        quote: "Only transmissions that contained original records ('TransmissionTypeCd' is \"O\") that were rejected require a replacement transmission."
+      - source: irs.p5718
+        quote: "Corrections can only be made to previous submissions/records that have been \"Accepted\" or \"Accepted with Errors.\""
+      - source: irs.p5718
+        quote: "Partially Accepted - IRS has successfully processed the transmission (accepted and rejected one or more submissions contained in the transmission)."
+      - source: irs.p5718
+        quote: "A Transmission can be \"Partially Accepted\" when one or more submissions, but not all, are rejected."
+      - source: irs.p5718
+        quote: "None of the records included in a transmission/submission that are rejected are maintained in IRS data stores."
+
+  - id: REP-4
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: An acceptable replacement received within 60 days after the rejected status of the original transmission became available is treated as filed on the original received date. After 60 days it is treated as filed when the replacement is received, which sets any late-filing penalty. Wait for a Rejected or Partially Accepted acknowledgement before replacing.
+    applies_when: { any_of: [{ ack_status: [Rejected], rejection_stage: [business_rule], transmission_type: [O, R] }, { ack_status: [Partially Accepted], transmission_type: [O, R] }] }
+    applicability: Replacements.
+    effective: Processing Year 2027.
+    evidence:
+      - source: irs.p5718
+        quote: "Transmitters should submit an acceptable replacement transmission no later than 60 days after the date the rejected status of the original transmission was available."
+      - source: irs.p5718
+        quote: "When an acceptable replacement transmission is received within 60 days, the file will be treated as filed on the original transmission received date. If an acceptable replacement transmission is received after the 60 days, the file will be treated as filed on the date the replacement transmission is received."
+      - source: irs.p5718
+        quote: "Note: Transmitters should wait until a transmission is processed and the Acknowledgement status is either \"Rejected\" or \"Partially Accepted\" by IRS before submitting a replacement transmission or submission."
+
+  - id: LEG-1
+    layer: legal_authority
+    label: Verified
+    status: supported
+    claim: Form 1098-T is one of the forms whose information must be submitted electronically under 26 CFR 301.6011-2(b)(1), except as paragraph (c) provides. Electronic returns follow the applicable revenue procedures, publications, forms and instructions. The Commissioner may exempt certain returns by guidance.
+    applies_when: {}
+    applicability: Forms listed in 26 CFR 301.6011-2(b)(1), including Form 1098-T.
+    effective: "26 CFR 301.6011-2(g): information returns required to be filed during calendar years beginning after December 31, 2023."
+    evidence:
+      - source: ecfr.26cfr301.6011-2
+        quote: "If the use of Form 1042-S, Form 1094 series, Form 1095-B, Form 1095-C, Form 1097-BTC, Form 1098, Form 1098-C, Form 1098-E, Form 1098-Q, Form 1098-T, Form 1098-VLI, Form 1099 series, Form 3921, Form 3922, Form 5498 series, Form 8027, or Form W-2G is required by the applicable regulations or revenue procedures for the purpose of making an information return, the information required by the form must be submitted electronically, except as otherwise provided in paragraph (c) of this section."
+      - source: ecfr.26cfr301.6011-2
+        quote: "The Commissioner may exempt certain returns from the electronic requirements of this section through revenue procedures, publications, forms, instructions, or other guidance, including postings to the IRS.gov website."
+      - source: ecfr.26cfr301.6011-2
+        quote: "The rules of this section apply to information returns required to be filed during calendar years beginning after December 31, 2023."
+
+  - id: LEG-2
+    layer: legal_authority
+    label: Verified
+    status: supported
+    claim: Electronic filing is required only of a person required to file at least 10 returns in the calendar year. The count aggregates all returns covered by 26 CFR 301.6011-2(b)(1) and (b)(2) required that year, and excludes corrected returns, section 6050I returns and other returns. A filer under the threshold may file on paper or electronically. A partnership with more than 100 partners must file electronically regardless.
+    applies_when: {}
+    applicability: Whether a filer must use electronic filing at all. This trace does not count a filer's returns.
+    effective: "26 CFR 301.6011-2(g): calendar years beginning after December 31, 2023."
+    evidence:
+      - source: ecfr.26cfr301.6011-2
+        quote: "No person is required to file information returns electronically in a calendar year unless the person is required to file at least 10 returns during that calendar year. Persons required to file fewer than 10 returns during the calendar year may make the returns on the prescribed paper form or, alternatively, electronically in accordance with paragraph (b) of this section."
+      - source: ecfr.26cfr301.6011-2
+        quote: "all the information returns described in paragraphs (b)(1) and (2) of this section required to be filed during the calendar year are counted in the aggregate. Neither corrected information returns, information returns described in paragraph (b)(3) of this section, nor returns other than those described in paragraphs (b)(1) and (2) of this section are taken into account in calculating whether a person is required to file at least 10 returns."
+      - source: ecfr.26cfr301.6011-2
+        quote: "a partnership with more than 100 partners is required to file its information returns covered under paragraph (b) of this section electronically."
+
+  - id: LEG-3
+    layer: legal_authority
+    label: Verified
+    status: supported
+    claim: The regulation states two cases. If an original information return covered by 26 CFR 301.6011-2(b) had to be filed electronically, the correction must be filed electronically. If the original was permitted on paper and filed on paper, the correction must be filed on paper.
+    applies_when: {}
+    applicability: Corrected information returns covered by 26 CFR 301.6011-2(b).
+    effective: "26 CFR 301.6011-2(g): calendar years beginning after December 31, 2023."
+    evidence:
+      - source: ecfr.26cfr301.6011-2
+        quote: "If an original information return covered by paragraph (b) of this section is required to be filed electronically, any corrected information return corresponding to that original return must also be filed electronically."
+      - source: ecfr.26cfr301.6011-2
+        quote: "If an original information return is permitted to be filed on paper and is filed on paper, any corrected information return corresponding to that original return must be filed on paper."
+
+  - id: LEG-4
+    layer: legal_authority
+    label: Verified
+    status: supported
+    claim: The Commissioner may waive the electronic-filing requirement for undue hardship, and an exemption is allowed for filers whose religious beliefs conflict with the technology. Pub 5718 Sec. 8 says the requirement does not apply to a filer with an approved hardship waiver, requested on Form 8508, one per issuer, which cannot be filed electronically.
+    applies_when: {}
+    applicability: Filers otherwise required to file electronically.
+    effective: "26 CFR 301.6011-2(g): calendar years beginning after December 31, 2023. Pub 5718 Rev. 11-2026."
+    evidence:
+      - source: ecfr.26cfr301.6011-2
+        quote: "The Commissioner may grant waivers of the requirements of this section in cases of undue hardship."
+      - source: ecfr.26cfr301.6011-2
+        quote: "An exemption will be allowed for filers for whom using the technology required to file in electronic form conflicts with their religious beliefs."
+      - source: irs.p5718
+        quote: "The electronic filing requirement does not apply to filers who have applied for and received an approved hardship waiver."
+      - source: irs.p5718
+        quote: "Form 8508, Request for Waiver from Filing Information Returns Electronically, is used to request a waiver. A separate Form 8508 must be submitted for each issuer."
+      - source: irs.p5718
+        quote: "The form cannot be filed electronically."
+
+  - id: LEG-5
+    layer: legal_authority
+    label: Verified
+    status: supported
+    claim: A person who does not file electronically when 26 CFR 301.6011-2 requires it is deemed to have failed to file the return. The regulation points to sections 6652, 6693 and 6721 for the penalties, and to section 6724 and the section 6721 regulations for the rules and limits on the section 6721 penalty. Pub 5718 Sec. 8 says a required electronic filer without an approved hardship waiver may be subject to a penalty.
+    applies_when: {}
+    applicability: Required electronic filers. Penalty amounts are outside this trace (U-3).
+    effective: "26 CFR 301.6011-2(g): calendar years beginning after December 31, 2023."
+    evidence:
+      - source: ecfr.26cfr301.6011-2
+        quote: "If a person fails to file an information return on magnetic media when required to do so by this section, the person is deemed to have failed to file the return."
+      - source: ecfr.26cfr301.6011-2
+        quote: "See sections 6652, 6693, and 6721 for penalties for failure to file certain returns. See also section 6724 and the regulations under section 6721 for the specific rules and limitations regarding the penalty imposed under section 6721 for failure to file on magnetic media."
+      - source: irs.p5718
+        quote: "Filers that are required to submit information returns electronically but fail to do so without an approved hardship waiver on record may be subject to a penalty for failing to file electronically."
+
+authority_chain:
+  - level: schema
+    status: source_unavailable
+    note: IRIS A2A XML schemas are gated by IRS and are not in this public build. Element names come from Pub 5718 text only.
+  - level: operational_guidance
+    status: supported
+    note: Pub 5718 Rev. 11-2026, sections 6 to 6.5, plus the IRS FIRE retirement page.
+  - level: regulation
+    status: supported
+    note: 26 CFR 301.6011-2 (electronic filing and corrected returns).
+  - level: statute
+    status: source_unavailable
+    note: 26 U.S.C. 6050S, 6652, 6693, 6721 and 6724 are not ingested in this build. 26 CFR 301.6011-2(f) cross-references sections 6652, 6693, 6721 and 6724.
+
+ripple:
+  - from: Replacement timing
+    to: Late-filing penalty date
+    relation: determines
+    status: supported
+    finding: REP-4
+  - from: Original filed through FIRE
+    to: IRIS correction identifiers
+    relation: requires
+    status: supported
+    finding: COR-4
+  - from: Electronic original
+    to: Electronic corrected return
+    relation: requires
+    status: supported
+    finding: LEG-3
+  - from: Paper original
+    to: Paper corrected return
+    relation: requires
+    status: supported
+    finding: LEG-3
+  - from: Missing required electronic filing
+    to: Failure-to-file penalty (sections 6721 and 6724)
+    relation: triggers
+    status: supported
+    finding: LEG-5
+
+conflicts:
+  - id: CONF-1
+    kind: source_internal_conflict
+    summary: Pub 5718 Sec. 6.2 says a transmission rejected for an XML Schema Validation Error must be resent as the "Original", and the next paragraph says to resend it with the same TransmissionTypeCd as the rejected transmission. The two agree for a rejected original (O) and disagree for a rejected correction (C) or replacement (R).
+    resolution: Resend a rejected original as O. For a rejected C or R the server withholds a determination until IRS clarifies (U-4).
+    findings: [REJ-3, REJ-1]
+  - id: CONF-2
+    kind: wording_difference
+    summary: Sec. 6.3, Sec. 6.4 and the Sec. 6.4.1 body place OriginalUniqueSubmissionId in the replacement Submission Header. The Sec. 6.4.1 bullet list says "in the Form Data File".
+    resolution: Use the Submission Header, which three statements name explicitly. The exact XML path needs the gated IRIS schema (U-1).
+    findings: [REP-3]
+
+unknowns:
+  - id: U-1
+    text: Exact element paths, cardinality and enumerations for corrections and replacements require the gated IRIS A2A schemas and business rules.
+    status: source_unavailable
+  - id: U-2
+    text: The IRIS Taxpayer Portal (Pub 5717) handles corrections through its own screens and CSV process. This trace covers A2A only.
+    status: inapplicable
+  - id: U-3
+    text: Penalty amounts, and the reasonable-cause and other rules under 26 U.S.C. 6721 and 6724, are not part of this trace. The regulation's waiver and exemption rules are (LEG-4).
+    status: source_unavailable
+  - id: U-4
+    text: "IRS question: When a correction (C) or replacement (R) transmission is rejected for an XML Schema Validation Error, is it resent as an original (O) or with its own type (C or R)? Pub 5718 Sec. 6.2 says both (CONF-1)."
+    status: conflicting
+  - id: U-5
+    text: "IRS question: When a whole-transmission replacement (R) of a fully rejected original comes back Partially Accepted, which replacement procedure applies to its rejected submissions (Sec. 6.4.1 submission replacement or the Sec. 6.4.2 chain), and then which identifier goes in which block (OriginalReceiptId in the Manifest or OriginalUniqueSubmissionId in the Submission Header)? Sec. 6.3.2 starts from a fully rejected original whose replacement was also rejected, and Sec. 6.4.1-6.4.2 start from a Partially Accepted original. None covers a whole-transmission replacement that comes back Partially Accepted."
+    status: source_unavailable
+  - id: U-6
+    text: "IRS question: When a fully Rejected transmission contains both a Form 8809-only Submission2Grp and information-return submissions, is the 8809 group refiled as an original while the rest is replaced as a whole transmission, given that a replacement must contain all records of the rejected transmission and no new submissions?"
+    status: source_unavailable
+  - id: U-7
+    text: "IRS question: For a further correction of a record originally filed through FIRE, or through a third party whose UniqueRecordId was not available (so the first correction used the alternate identifiers), after IRIS accepted an earlier correction of it, is the UniqueRecordId of that accepted correction used (Sec. 6.1.1 note), or OtherIntakeSystemInd and OtherIntakeSystemNm again (Sec. 6.5.2-6.5.3)? Sec. 6.5.1 gives the alternate method because such records have no IRIS UniqueRecordId."
+    status: source_unavailable

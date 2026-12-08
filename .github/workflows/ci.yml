@@ -1,0 +1,64 @@
+name: ci
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - name: Privacy gate (tracked files)
+        run: node scripts/privacy-gate.mjs . --git
+      - run: npx vitest run
+      - name: Verify release linkage (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          git fetch --depth=2 origin ${{ github.sha }}
+          node scripts/verify-release.mjs
+      - name: Platform receipt (informational artifact)
+        shell: bash
+        run: |
+          npx vitest run --reporter=json --outputFile=receipts/vitest.json > /dev/null || true
+          node scripts/write-receipt.mjs || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: receipt-${{ matrix.os }}
+          path: receipts/test-receipt-*.json
+      # pack once, then install and run both tool calls from that exact tarball,
+      # in both supported layouts. The tarball bundles its runtime dependencies,
+      # so neither layout contacts the registry for them.
+      - name: Install and call the packed tarball (unpacked and npm-dependency layouts)
+        shell: bash
+        run: |
+          mkdir -p ../artifact
+          npm pack --pack-destination ../artifact
+          TGZ=$(ls ../artifact/*.tgz)
+          node -e "const c=require('crypto'),f=require('fs');const p=process.argv[1];console.log(c.createHash('sha256').update(f.readFileSync(p)).digest('hex')+'  '+require('path').basename(p))" "$TGZ" | tee ../artifact/SHA256SUMS.txt
+          mkdir -p ../unpacked ../consumer
+          tar -xzf "$TGZ" -C ../unpacked
+          node scripts/smoke-artifact.mjs --unpacked ../unpacked/package | tee ../artifact/smoke-unpacked-${{ matrix.os }}.json
+          cd ../consumer && echo '{"name":"consumer","version":"1.0.0","private":true}' > package.json
+          npm install "../artifact/$(basename "$TGZ")" --ignore-scripts --no-audit --no-fund
+          cd "$GITHUB_WORKSPACE" && node scripts/smoke-artifact.mjs --dependency ../consumer | tee ../artifact/smoke-dependency-${{ matrix.os }}.json
+      - name: Collect artifact smoke results
+        if: always()
+        shell: bash
+        run: mkdir -p artifact-smoke && cp ../artifact/SHA256SUMS.txt ../artifact/smoke-*.json artifact-smoke/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artifact-smoke-${{ matrix.os }}
+          path: artifact-smoke/

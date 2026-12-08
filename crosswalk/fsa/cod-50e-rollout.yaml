@@ -1,0 +1,375 @@
+topic: fsa.cod-50e-rollout
+profile: fsa
+title: COD Common Record Schema 5.0e rollout and response behavior
+as_of: "2026-12-06"
+scope:
+  programs: [Pell Grant, TEACH Grant, Direct Loan]
+  system: COD Common Record (XML)
+  inputs:
+    award_year: "2027-28, 2026-27, or prior"
+    document_kind: "outbound_document, solicited_response, unsolicited_response, web_activity_response, school_report"
+short_answer:
+  - text: "ED plans to implement 2027-28 COD processing in spring 2027 and to begin using Common Record schema 5.0e with it."
+    findings: [ROLL-1]
+  - when: "a school sends a 2027-28 Common Record document after that implementation"
+    text: "it must use schema 5.0e."
+    findings: [ROLL-2]
+  - when: "COD responds to a 2027-28 Common Record document"
+    text: "it sends the response in schema 5.0e."
+    findings: [ROLL-3]
+  - when: "the exchange is an unsolicited system-generated response"
+    text: "COD sends it in schema 5.0e for every award year, including 2026-27 and prior years."
+    findings: [ROLL-4]
+  - when: "the exchange is a COD Web Activity response"
+    text: "COD sends it in schema 5.0e for every award year."
+    findings: [ROLL-5]
+  - when: "a school sends a 2026-27 or prior-year document"
+    text: "it may use 5.0e or an older schema version."
+    findings: [ROLL-7]
+  - when: "COD responds to a 2026-27 or prior-year document"
+    text: "it answers in the schema version the document arrived in."
+    findings: [ROLL-8]
+  - when: "the exchange is a school report or data request"
+    text: "it stays in a format other than XML."
+    findings: [ROLL-9]
+  - text: "The schema adds eight optional tags. ED has not yet published their valid values or business rules."
+    findings: [XSD-2, ROLL-11]
+
+findings:
+  - id: ROLL-1
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: FSA plans to implement 2027-28 COD functionality for Pell, TEACH and Direct Loan in spring 2027 and to begin using schema 5.0e with that implementation.
+    applies_when: {}
+    applicability: All COD Common Record programs.
+    effective: Planned spring 2027 implementation. ED has not published an exact date.
+    evidence:
+      - source: fsa.cod-50e-posting
+        quote: "In spring 2027, Federal Student Aid (FSA) plans to implement Common Origination and Disbursement (COD) System functionality to support the processing of Federal Pell Grant, Teacher Education Assistance for College and Higher Education Grant, and William D. Ford Federal Direct Loan (Direct Loan) awards for the 2027-28 award year."
+      - source: fsa.cod-50e-posting
+        quote: "The new schema version is 5.0e."
+
+  - id: ROLL-2
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: Schools must send all 2027-28 Common Record documents in schema 5.0e.
+    applies_when: { award_year: ["2027-28"], document_kind: [outbound_document] }
+    applicability: 2027-28 award year, school-to-COD documents.
+    effective: After the spring 2027 COD System implementation.
+    evidence:
+      - source: fsa.cod-50e-posting
+        occurrence: 2
+        quote: "Schools must send all 2027-28 Common Record documents using COD Common Record XML Schema Version 5.0e."
+
+  - id: ROLL-3
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: COD will send all 2027-28 Common Record responses in schema 5.0e.
+    applies_when: { award_year: ["2027-28"], document_kind: [solicited_response] }
+    applicability: 2027-28 award year responses.
+    effective: After the spring 2027 COD System implementation.
+    evidence:
+      - source: fsa.cod-50e-posting
+        quote: "The COD System will send all 2027-28 Common Record responses using COD Common Record XML Schema Version 5.0e."
+
+  - id: ROLL-4
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: COD will send unsolicited system-generated responses for all award years in schema 5.0e, including 2026-27 and prior years.
+    applies_when: { document_kind: [unsolicited_response] }
+    applicability: Every award year. Importer impact is an inference (IMP-1).
+    effective: After the spring 2027 COD System implementation.
+    evidence:
+      - source: fsa.cod-50e-posting
+        occurrence: 2
+        quote: "The COD System will send unsolicited system-generated responses for all award years using COD Common Record XML Schema Version 5.0e."
+      - source: fsa.cod-50e-posting
+        quote: "A full list of unsolicited system-generated responses is in Volume 2, Section 2 of the COD Technical Reference ."
+
+  - id: ROLL-5
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: COD will send COD Web Activity responses for all award years in schema 5.0e.
+    applies_when: { document_kind: [web_activity_response] }
+    applicability: Every award year, for schools whose Web Activity Response Option is Y.
+    effective: After the spring 2027 COD System implementation.
+    evidence:
+      - source: fsa.cod-50e-posting
+        occurrence: 2
+        quote: "The COD System will send COD Web Activity responses for all award years using COD Common Record XML Schema Version 5.0e."
+
+  - id: ROLL-6
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: Schools that cannot import 5.0e Web Activity responses can submit through batch instead, or change the Web Activity Response Option from Y to N for each program and award year on the COD website's School Options Information screen.
+    applies_when: { document_kind: [web_activity_response] }
+    applicability: Schools unable to import 5.0e Web Activity responses.
+    effective: After the spring 2027 COD System implementation.
+    evidence:
+      - source: fsa.cod-50e-posting
+        quote: "Schools that are unable to import COD Web Activity responses have two options: Submit new records or update existing ones for an impacted award year via batch processing."
+      - source: fsa.cod-50e-posting
+        quote: "Change its \"Web Activity Response Option\" for each applicable program/award year to avoid COD Web Activity responses."
+      - source: fsa.cod-50e-posting
+        quote: "The COD System will acknowledge the schema version used by the school for Common Record documents."
+      - source: fsa.cod-50e-posting
+        quote: "The school will make these changes on the COD website's \"School Options Information\" screen."
+      - source: fsa.cod-50e-posting
+        quote: "scroll to the \"Program Relations Information\" section and change \"Web Activity Response Option\" from \"Y\" to \"N.\""
+
+  - id: ROLL-7
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: Schools can send 2026-27 and prior-year documents in schema 5.0e or an older version.
+    applies_when: { award_year: ["2026-27", prior], document_kind: [outbound_document] }
+    applicability: 2026-27 and prior award years.
+    effective: After the spring 2027 COD System implementation.
+    evidence:
+      - source: fsa.cod-50e-posting
+        quote: "Schools can send 2026-27 and prior year documents using either COD Common Record XML Schema Version 5.0e or older schema versions."
+
+  - id: ROLL-8
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: COD answers a solicited 2026-27 or prior-year document in the same schema version as the incoming document.
+    applies_when: { award_year: ["2026-27", prior], document_kind: [solicited_response] }
+    applicability: Responses to school-submitted 2026-27 and prior-year documents.
+    effective: After the spring 2027 COD System implementation.
+    evidence:
+      - source: fsa.cod-50e-posting
+        quote: "Common Record responses will be sent by the COD System using the same schema version used by the incoming document."
+
+  - id: ROLL-9
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: School reports and data requests stay in non-XML formats.
+    applies_when: { document_kind: [school_report] }
+    applicability: All available COD school reports, including data requests.
+    effective: Continuing.
+    evidence:
+      - source: fsa.cod-50e-posting
+        quote: "All available school reports, including data requests, will remain in formats other than XML."
+
+  - id: ROLL-10
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: COD fully validates every Common Record batch against the published COD Common Record XML Schema and does not process the student, award or disbursement information in a batch that does not conform. A batch that fails XML validation gets Reject Edit 210 at the document level, and COD processes none of its student, award or disbursement information.
+    applies_when: { document_kind: [outbound_document] }
+    applicability: All award years and programs.
+    effective: Continuing.
+    evidence:
+      - source: fsa.cod-50e-posting
+        quote: "COD Reject Edit 210 - This reject edit will be returned for batches that fail XML validation. The reject edit is returned at the document level and indicates that a batch contains invalid XML. The COD System will not process student, award, and disbursement information within the batch."
+      - source: fsa.cod-50e-posting
+        quote: "We will continue to fully validate all Common Record batches against the published COD Common Record XML Schema. If a school submits a Common Record that does not conform to the published schema format, the COD system will not process student, award, and disbursement information within the batch."
+
+  - id: ROLL-11
+    layer: operational_rule
+    label: Pending ED
+    status: pending_publication
+    claim: Valid values and business rules for the new tags, and other 2027-28 COD changes, will come in Electronic Announcements and technical documentation planned for early 2027, including the initial 2027-28 COD Technical Reference.
+    applies_when: {}
+    applicability: All eight new 5.0e tags.
+    effective: Not published as of the source check date.
+    evidence:
+      - source: fsa.cod-50e-posting
+        quote: "We will provide more detailed information about the valid values and business rules for these tags and other planned 2027-28 COD System changes in forthcoming Electronic Announcements and technical documentation planned for early 2027."
+      - source: fsa.cod-50e-posting
+        quote: "the initial posting of the 2027-28 COD Technical Reference (planned for early 2027) will include information about the COD Common Record XML Schema."
+
+  - id: XSD-1
+    layer: schema_syntax
+    label: Verified
+    status: supported
+    claim: Schema 5.0e uses target namespace http://www.ed.gov/FSA/COD/2026/v5.0e. Schema 5.0d used http://www.ed.gov/FSA/COD/2025/v5.0d.
+    applies_when: {}
+    applicability: Any 5.0e document or response.
+    effective: Schema text as published December 2, 2026.
+    evidence:
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:schema targetNamespace="http://www.ed.gov/FSA/COD/2026/v5.0e"'
+      - source: fsa.cod-xsd-50d
+        quote: '<xsd:schema targetNamespace="http://www.ed.gov/FSA/COD/2025/v5.0d"'
+
+  - id: XSD-2
+    layer: schema_syntax
+    label: Verified
+    status: supported
+    claim: 5.0e declares eight optional elements (minOccurs 0). ReducedAnnualLimit is a nillable integer from 0 to 999. PreviouslyClassifiedCIP and DualEnrollmentCIP are nillable strings of at most 20 characters. CreditHours and FullTimeCreditHours are each a nillable decimal from 0 to 99.99 with 4 total and 2 fraction digits. ArticulationAgreement, TimeToCredentialMet and DualDegreeProgram are booleans and are not nillable. Each quote is the element's full declaration; its locator gives the line range and the parent type.
+    applies_when: {}
+    applicability: Schema syntax only. Meaning and required use are pending ED (ROLL-11).
+    effective: Schema text as published December 2, 2026.
+    evidence:
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:element name="ReducedAnnualLimit" nillable="true" minOccurs="0"> <xsd:simpleType> <xsd:restriction base="xsd:integer"> <xsd:minInclusive value="0"/> <xsd:maxInclusive value="999"/> </xsd:restriction> </xsd:simpleType> </xsd:element>'
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:element name="PreviouslyClassifiedCIP" nillable="true" minOccurs="0"> <xsd:simpleType> <xsd:restriction base="xsd:string"> <xsd:maxLength value="20"/> </xsd:restriction> </xsd:simpleType> </xsd:element>'
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:element name="CreditHours" nillable="true" minOccurs="0"> <xsd:simpleType> <xsd:restriction base="xsd:decimal"> <xsd:minInclusive value="0"/> <xsd:maxInclusive value="99.99"/> <xsd:totalDigits value="4"/> <xsd:fractionDigits value="2"/> </xsd:restriction> </xsd:simpleType> </xsd:element>'
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:element name="FullTimeCreditHours" nillable="true" minOccurs="0"> <xsd:simpleType> <xsd:restriction base="xsd:decimal"> <xsd:minInclusive value="0"/> <xsd:maxInclusive value="99.99"/> <xsd:totalDigits value="4"/> <xsd:fractionDigits value="2"/> </xsd:restriction> </xsd:simpleType> </xsd:element>'
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:element name="ArticulationAgreement" type="xsd:boolean" minOccurs="0"/>'
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:element name="TimeToCredentialMet" type="xsd:boolean" minOccurs="0"/>'
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:element name="DualDegreeProgram" type="xsd:boolean" minOccurs="0"/>'
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:element name="DualEnrollmentCIP" nillable="true" minOccurs="0"> <xsd:simpleType> <xsd:restriction base="xsd:string"> <xsd:maxLength value="20"/> </xsd:restriction> </xsd:simpleType> </xsd:element>'
+
+  - id: XSD-3
+    layer: schema_syntax
+    label: Verified
+    status: supported
+    claim: ReducedAnnualLimit is the last element of LoanAwardType, which PLUSAwardType extends directly and SubsidizedAwardType and UnsubsidizedAwardType extend through StaffordAwardType. The six disbursement elements follow InstitutionalLimitApplied in DLDisbursementType, the disbursement type of PLUS, subsidized and unsubsidized awards. PreviouslyClassifiedCIP is the last element of CIPType, which DisbursementType uses for its CIP element, and both DLDisbursementType and GrantDisbursementType extend DisbursementType. So the schema accepts PreviouslyClassifiedCIP on grant as well as loan disbursements.
+    applies_when: {}
+    applicability: Schema syntax only. The posting describes the changes as Direct Loan changes (SCOPE-1).
+    effective: Schema text as published December 2, 2026.
+    evidence:
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:element name="AbilityToBenefitCompletionDate" type="xsd:date" nillable="true" minOccurs="0"/> <xsd:element name="ReducedAnnualLimit" nillable="true" minOccurs="0">'
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:complexType name="PLUSAwardType"> <xsd:complexContent> <xsd:extension base="cod:LoanAwardType">'
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:complexType name="StaffordAwardType"> <xsd:complexContent> <xsd:extension base="cod:LoanAwardType"/>'
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:complexType name="SubsidizedAwardType"> <xsd:complexContent> <xsd:extension base="cod:StaffordAwardType">'
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:complexType name="UnsubsidizedAwardType"> <xsd:complexContent> <xsd:extension base="cod:StaffordAwardType">'
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:element name="Disbursement" type="cod:DLDisbursementType" minOccurs="0" maxOccurs="400"/>'
+      - source: fsa.cod-xsd-50e
+        occurrence: 1
+        quote: '<xsd:element name="Disbursement" type="cod:DLDisbursementType" minOccurs="0" maxOccurs="2000"/>'
+      - source: fsa.cod-xsd-50e
+        occurrence: 2
+        quote: '<xsd:element name="Disbursement" type="cod:DLDisbursementType" minOccurs="0" maxOccurs="2000"/>'
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:complexType name="DLDisbursementType"> <xsd:complexContent> <xsd:extension base="cod:DisbursementType">'
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:element name="InstitutionalLimitApplied" type="xsd:boolean" nillable="true" minOccurs="0"/> <xsd:element name="CreditHours" nillable="true" minOccurs="0">'
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:element name="CIP" type="cod:CIPType" minOccurs="0" maxOccurs="3"/>'
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:element name="WorkforcePellTuitionAndFees" type="cod:SmallCurrencyType" nillable="true" minOccurs="0"/> <xsd:element name="PreviouslyClassifiedCIP" nillable="true" minOccurs="0">'
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:complexType name="GrantDisbursementType"> <xsd:complexContent> <xsd:extension base="cod:DisbursementType">'
+
+  - id: XSD-4
+    layer: schema_syntax
+    label: Verified
+    status: supported
+    claim: All eight elements are new in 5.0e. None of their names occurs in the 5.0d schema text. In 5.0d, LoanAwardType ends after AbilityToBenefitCompletionDate, DLDisbursementType goes straight from InstitutionalLimitApplied to Response, and CIPType ends after WorkforcePellTuitionAndFees.
+    applies_when: {}
+    applicability: Comparison of the two hashed schema files. The absence of each name is checked against the 5.0d text by test/fsa-50e-mapping.test.ts. The ED change log attachment is not reconciled (U-3).
+    effective: Schema texts 5.0d (November 2025) and 5.0e (December 2, 2026).
+    evidence:
+      - source: fsa.cod-xsd-50d
+        quote: '<xsd:element name="AbilityToBenefitCompletionDate" type="xsd:date" nillable="true" minOccurs="0"/> </xsd:sequence>'
+      - source: fsa.cod-xsd-50d
+        quote: '<xsd:element name="InstitutionalLimitApplied" type="xsd:boolean" nillable="true" minOccurs="0"/> <xsd:element name="Response" type="cod:DisbursementResponseType" minOccurs="0"/>'
+      - source: fsa.cod-xsd-50d
+        quote: '<xsd:element name="WorkforcePellTuitionAndFees" type="cod:SmallCurrencyType" nillable="true" minOccurs="0"/> </xsd:sequence>'
+
+  - id: IMP-1
+    layer: operational_rule
+    label: Inferred
+    status: supported
+    claim: "Inferred: a school system that imports COD responses and checks the schema namespace must accept http://www.ed.gov/FSA/COD/2026/v5.0e on unsolicited system-generated responses and COD Web Activity responses for every award year, including 2026-27 and prior years. ED states the response format, not the importer requirement."
+    applies_when: { document_kind: [unsolicited_response, web_activity_response] }
+    applicability: School import of COD responses. An inference from ROLL-4, ROLL-5 and XSD-1.
+    effective: After the spring 2027 COD System implementation.
+    evidence:
+      - source: fsa.cod-50e-posting
+        occurrence: 2
+        quote: "The COD System will send unsolicited system-generated responses for all award years using COD Common Record XML Schema Version 5.0e."
+      - source: fsa.cod-50e-posting
+        occurrence: 2
+        quote: "The COD System will send COD Web Activity responses for all award years using COD Common Record XML Schema Version 5.0e."
+      - source: fsa.cod-xsd-50e
+        quote: '<xsd:schema targetNamespace="http://www.ed.gov/FSA/COD/2026/v5.0e"'
+
+  - id: LEG-1
+    layer: legal_authority
+    label: Secondary
+    status: supported
+    claim: "General attribution only: ED's posting says the schema was updated to support COD and FSA system changes related to implementing the One Big Beautiful Bill Act, Pub. L. 119-21. This is ED's description, not a citation of the statute. No statutory section is cited for any tag, and the Act is not ingested in this build."
+    applies_when: {}
+    applicability: General statutory nexus as described by ED. Not direct statutory evidence.
+    effective: Pub. L. 119-21 provisions carry their own effective dates. This trace does not resolve them.
+    evidence:
+      - source: fsa.cod-50e-posting
+        quote: "We updated the COD Common Record XML Schema to support upcoming COD System changes and FSA system-wide changes related to the implementation of the One Big Beautiful Bill Act (Pub. L. 119-21)."
+
+authority_chain:
+  - level: schema
+    status: supported
+    note: CommonRecord5.0e.xsd defines syntax, types, facets and order (XSD-1 to XSD-3).
+  - level: operational_guidance
+    status: supported
+    note: The December 2, 2026 Knowledge Center posting defines the rollout and response behavior (ROLL-1 to ROLL-10).
+  - level: technical_reference
+    status: pending_publication
+    note: The 2027-28 COD Technical Reference is planned for early 2027 (ROLL-11).
+  - level: regulation
+    status: inapplicable
+    note: "Inferred: Schema version selection and response format are operational. No CFR provision in this trace governs them."
+  - level: statute
+    status: source_unavailable
+    note: Pub. L. 119-21 is not ingested. ED names it only as the general reason for the changes (LEG-1, general attribution). No statutory section is cited for any tag.
+
+ripple:
+  - from: COD unsolicited system-generated responses
+    to: Schema version of 2026-27 and prior-year responses
+    relation: format-change
+    status: supported
+    finding: ROLL-4
+  - from: COD Web Activity responses
+    to: Schema version of every award year's responses
+    relation: format-change
+    status: supported
+    finding: ROLL-5
+  - from: 5.0e responses for prior award years
+    to: School import of 2026-27 and prior-year responses (inferred)
+    relation: requires
+    status: supported
+    finding: IMP-1
+  - from: COD Technical Reference 2027-28
+    to: Business rules for the eight 5.0e tags
+    relation: defines
+    status: pending_publication
+    finding: ROLL-11
+
+conflicts:
+  - id: SCOPE-1
+    kind: scope_difference
+    summary: The posting presents the new tags as Direct Loan changes. The schema accepts ReducedAnnualLimit on PLUS, subsidized and unsubsidized awards (LoanAwardType), the six disbursement tags on PLUS, subsidized and unsubsidized disbursements (DLDisbursementType), and PreviouslyClassifiedCIP on any program's disbursement (CIPType in DisbursementType).
+    resolution: Use the schema only for syntax and the posting for operational scope. ED has not said which loan types (subsidized, unsubsidized, PLUS) each tag applies to, or whether PreviouslyClassifiedCIP applies outside Direct Loan. Treat exact loan-type and program applicability as Pending ED (U-5). The server draws no subsidized or unsubsidized boundary.
+    findings: [XSD-3, ROLL-11]
+
+unknowns:
+  - id: U-1
+    text: The exact spring 2027 implementation date.
+    status: pending_publication
+  - id: U-2
+    text: Valid values, business rules and edits for the eight new tags, including the unit of ReducedAnnualLimit and whether COD returns any of the tags in responses.
+    status: pending_publication
+  - id: U-3
+    text: The Common Record Change Log attachment has not been reconciled against the schema diff in this build.
+    status: source_unavailable
+  - id: U-4
+    text: Which academic calendar types (term, nonstandard term with or without substantially equal terms of at least 9 weeks, nonterm or clock hour) change the meaning of CreditHours and FullTimeCreditHours. ED has not said.
+    status: pending_publication
+  - id: U-5
+    text: Which Direct Loan award types (subsidized, unsubsidized, PLUS) each new tag applies to, and whether PreviouslyClassifiedCIP applies outside Direct Loan. The schema allows more than the posting describes (SCOPE-1).
+    status: pending_publication

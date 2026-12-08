@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# Source snapshots and extracted text are hashed byte-for-byte: never convert.
+sources/snapshots/** -text
+sources/text/** -text
+*.pdf binary

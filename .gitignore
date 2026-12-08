@@ -1,0 +1,7 @@
+node_modules/
+dist/
+receipts/vitest.json
+*.tgz
+.env
+.env.*
+.privacy-markers.local

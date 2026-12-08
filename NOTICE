@@ -1,0 +1,14 @@
+higher-ed-compliance-mcp
+Copyright 2026 the higher-ed-compliance-mcp authors.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The files under sources/snapshots/ are unmodified copies of public United States
+government works (U.S. Department of Education, Internal Revenue Service and the
+Office of the Federal Register), retrieved on the dates recorded in
+sources/manifest.json. They are included as evidence for citation checking and
+are not covered by this project's copyright.
+
+This project is not affiliated with or endorsed by the U.S. Department of
+Education, Federal Student Aid, or the Internal Revenue Service. Its output is
+public-source decision support, not legal or tax advice.

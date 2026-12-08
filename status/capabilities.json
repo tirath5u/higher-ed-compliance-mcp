@@ -1,0 +1,31 @@
+{
+  "$comment": "Readiness states are recorded separately. tested, tested_commit, receipt and platform_receipts are written only by scripts/write-receipt.mjs from a passing run on a clean tree; the tag commit adds only this file and the receipts on top of tested_commit (see scripts/verify-release.mjs).",
+  "capabilities": [
+    {
+      "id": "fsa_trace:fsa.cod-50e-rollout",
+      "planned": "2026-12-05",
+      "source_verified": "2026-12-06",
+      "tested": null,
+      "released": null,
+      "receipt": null,
+      "tested_commit": null,
+      "tested_version": null,
+      "candidate": null,
+      "release_state": null,
+      "platform_receipts": []
+    },
+    {
+      "id": "irs_trace:irs.iris-a2a-correction-vs-replacement",
+      "planned": "2026-12-05",
+      "source_verified": "2026-12-06",
+      "tested": null,
+      "released": null,
+      "receipt": null,
+      "tested_commit": null,
+      "tested_version": null,
+      "candidate": null,
+      "release_state": null,
+      "platform_receipts": []
+    }
+  ]
+}
