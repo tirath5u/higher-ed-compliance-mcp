@@ -4,6 +4,14 @@
 
 > Public-source decision support. Not legal or tax advice, and not an official U.S. Department of Education or IRS tool.
 
+**Quick start** (about five minutes, no account or API key, needs [Node.js 24+](https://nodejs.org)):
+
+1. Download `higher-ed-compliance-mcp-<version>.tgz` from the [latest release](https://github.com/tirath5u/higher-ed-compliance-mcp/releases/latest) and extract it: `tar -xzf higher-ed-compliance-mcp-<version>.tgz`.
+2. Add it to your AI app as an MCP server with the command `node <extracted folder>/package/bin/launch.mjs`. Exact steps for Claude Desktop, Claude Code, Codex CLI and other MCP apps are in [docs/INSTALL.md](docs/INSTALL.md).
+3. Restart the app and ask: *"Using higher-ed-compliance, our IRIS 1098-T transmission came back Partially Accepted. Correction or replacement?"*
+
+It runs on your own computer, so it works with desktop and command-line AI apps that support local MCP servers. Browser-only chat apps need the hosted version on the [roadmap](#roadmap).
+
 ---
 
 ## In plain words
