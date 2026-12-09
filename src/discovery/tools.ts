@@ -102,6 +102,7 @@ interface OneSearch {
   failed?: string[];
   notes?: string[];
   other_award_year_results?: SearchHit[];
+  live_unavailable?: boolean;
 }
 
 async function searchOne(source: SourceFamily, f: SearchFilters): Promise<OneSearch> {
@@ -125,12 +126,13 @@ export async function searchPublicSources(raw: unknown) {
   const f = filtersOf(i);
   const checkedAt = new Date().toISOString();
   try {
-    const { hits, failed, notes = [], other_award_year_results } = await searchOne(i.source, f);
+    const { hits, failed, notes = [], other_award_year_results, live_unavailable } = await searchOne(i.source, f);
     const cov = COVERAGE[i.source];
     if (!hits.length && cov.missing) notes.push(`No results. Known gap for this source: ${cov.missing}`);
     return {
       source: i.source,
-      check_status: failed?.length ? 'partial' : 'checked',
+      check_status: live_unavailable ? 'could_not_check' : failed?.length ? 'partial' : 'checked',
+      ...(live_unavailable ? { results_from: 'bundled_pdf_index_only', meaning: 'The live source could not be reached. Results come only from the PDF index bundled with this server; this is not evidence that nothing newer exists.' } : {}),
       checked_at: checkedAt,
       coverage: cov,
       could_not_check: failed ?? [],
@@ -215,6 +217,7 @@ export async function whatsNew(raw: unknown) {
       } else {
         const r = await searchOne(source, { terms, award_year: i.award_year, date_from: i.since, date_to: i.until, limit: 1000 });
         items = r.hits;
+        if (r.live_unavailable) throw new UpstreamError('network_error', 'fsapartners.ed.gov');
         failed = r.failed ?? [];
       }
       out.push({

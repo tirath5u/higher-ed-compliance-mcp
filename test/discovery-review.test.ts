@@ -41,8 +41,8 @@ describe('PDF index: page evidence for COD edits and ISIR rejects', () => {
   it('COD reject edit 150 retrieves the edit 150 row of the COD Edits table first, with its PDF page', async () => {
     const s = (await searchPublicSources({ source: 'fsa_technical_references', terms: ['cod reject edit 150'], award_year: '2026-27' })) as any;
     expect(s.results[0]).toMatchObject({ ref: 'index/cod-2627-vol2', award_year: '2026-27', evidence_status: 'search_hit' });
-    expect(s.check_status).toBe('partial');
-    expect(s.could_not_check).toEqual(['fsapartners.ed.gov sitemap']);
+    // Offline: the live sitemap was not checked, so the status says so even though bundled results exist.
+    expect(s).toMatchObject({ check_status: 'could_not_check', results_from: 'bundled_pdf_index_only', could_not_check: ['fsapartners.ed.gov sitemap'] });
     const g = (await getPublicSource({ source: 'fsa_technical_references', ref: 'index/cod-2627-vol2', terms: ['cod reject edit 150'], max_passages: 3 })) as any;
     expect(g.evidence_status).toBe('retrieved');
     expect(g.passages[0].pinpoint).toMatch(/^COD Tech Ref 2026-27 Vol\. 2, PDF page \d+ \(printed page \d+\), Section 4, COD Edits table, entry 150$/);
@@ -229,7 +229,12 @@ describe("what's new: accounting and partial failures", () => {
     }) as never);
     const w = (await whatsNew({ sources: ['fsa_announcements'], since: '2026-12-01' })) as any;
     expect(w.sources[0].check_status).toBe('could_not_check');
-  }, 20_000);
+    fsa.__resetCache();
+    // Bundled PDF-index hits do not turn a total live outage into "partial".
+    const s = (await searchPublicSources({ source: 'fsa_application_processing', terms: ['2026-27 isir reject codes'] })) as any;
+    expect(s).toMatchObject({ check_status: 'could_not_check', results_from: 'bundled_pdf_index_only' });
+    expect(s.results[0].ref).toBe('index/fsg-2627-vol5');
+  }, 30_000);
 });
 
 describe('request boundary: numbers need a word', () => {
@@ -258,56 +263,53 @@ describe('GovInfo key scoping', () => {
     expect(f).not.toHaveBeenCalled();
     delete process.env.HECM_TEST_KEY;
   });
-  it('a redirect to another host drops the key, and errors and results never carry it', async () => {
+  it('a credentialed request refuses every redirect off the key host, before the second request', async () => {
     const key = canary();
     process.env.HECM_TEST_KEY = key;
-    const seen: string[] = [];
-    vi.stubGlobal('fetch', vi.fn(async (u: URL) => {
-      seen.push(String(u));
-      if (u.hostname === 'api.govinfo.gov') return new Response(null, { status: 302, headers: { location: `https://www.govinfo.gov/content/pkg/x.htm?api_key=${key}` } });
-      return new Response('ok', { status: 200 });
-    }));
-    const d = await officialFetch('https://api.govinfo.gov/packages/x', { apiKeyEnv: 'HECM_TEST_KEY' });
-    expect(seen[0]).toContain(key);
-    expect(seen[1]).not.toContain(key);
-    expect(JSON.stringify(d)).not.toContain(key);
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('no', { status: 500 })));
-    const e = await officialFetch('https://api.govinfo.gov/packages/x', { apiKeyEnv: 'HECM_TEST_KEY' }).catch((x) => x);
-    expect(e).toBeInstanceOf(UpstreamError);
-    expect(`${e.message} ${JSON.stringify(e)}`).not.toContain(key);
-    delete process.env.HECM_TEST_KEY;
-  });
-  it('a cross-host redirect carrying the key under any parameter, fragment or encoding never reaches the second host', async () => {
-    const key = canary();
-    process.env.HECM_TEST_KEY = key;
+    const enc2 = encodeURIComponent(encodeURIComponent(key));
     for (const loc of [
+      `https://www.govinfo.gov/content/pkg/x.htm?api_key=${key}`,
       `https://www.govinfo.gov/content/pkg/x.htm?token=${key}`,
       `https://www.govinfo.gov/content/pkg/x.htm?a=1&API_KEY=${encodeURIComponent(key)}#${key}`,
       `https://www.govinfo.gov/content/pkg/x.htm?next=${encodeURIComponent(`https://a.b/?k=${key}`)}`,
+      `https://www.govinfo.gov/${key}/x.htm`,
+      `https://www.govinfo.gov/${enc2}/x.htm`,
+      'https://www.govinfo.gov/content/pkg/clean.htm',
     ]) {
-      const seen: { url: string; headers: string }[] = [];
-      vi.stubGlobal('fetch', vi.fn(async (u: URL, init: RequestInit) => {
-        seen.push({ url: String(u), headers: JSON.stringify(init?.headers ?? {}) + String(init?.body ?? '') });
-        if (u.hostname === 'api.govinfo.gov') return new Response(null, { status: 302, headers: { location: loc } });
-        return new Response('ok', { status: 200 });
+      const seen: string[] = [];
+      vi.stubGlobal('fetch', vi.fn(async (u: URL) => {
+        seen.push(String(u));
+        return new Response(null, { status: 302, headers: { location: loc } });
       }));
-      const d = await officialFetch('https://api.govinfo.gov/packages/x/htm', { apiKeyEnv: 'HECM_TEST_KEY' });
-      expect(seen).toHaveLength(2);
-      expect(seen[1]!.url).toBe('https://www.govinfo.gov/content/pkg/x.htm');
-      expect(JSON.stringify(seen[1])).not.toContain(key);
-      expect(JSON.stringify(seen[1])).not.toContain(encodeURIComponent(key));
-      expect(JSON.stringify(d)).not.toContain(key);
+      const e = await officialFetch('https://api.govinfo.gov/packages/x/htm', { apiKeyEnv: 'HECM_TEST_KEY' }).catch((x) => x);
+      expect(e, loc).toMatchObject({ reason: 'redirect_not_allowed' });
+      expect(seen, loc).toHaveLength(1);
+      expect(new URL(seen[0]!).hostname).toBe('api.govinfo.gov');
+      expect(`${e.message} ${JSON.stringify(e)}`).not.toContain(key);
     }
-    // A key in the redirect path itself is refused before any request to the second host.
+    delete process.env.HECM_TEST_KEY;
+  });
+  it('a same-host redirect chain keeps the key on api.govinfo.gov and a later cross-host hop is refused', async () => {
+    const key = canary();
+    process.env.HECM_TEST_KEY = key;
     const seen: string[] = [];
     vi.stubGlobal('fetch', vi.fn(async (u: URL) => {
       seen.push(String(u));
-      return new Response(null, { status: 302, headers: { location: `https://www.govinfo.gov/${key}/x.htm` } });
+      if (u.pathname === '/packages/x/htm') return new Response(null, { status: 302, headers: { location: `/packages/x/htm2?api_key=${key}&also=${key}` } });
+      if (u.pathname === '/packages/x/htm2') return new Response(null, { status: 302, headers: { location: `https://www.govinfo.gov/content/pkg/x.htm?api_key=${key}` } });
+      return new Response('ok', { status: 200 });
     }));
     const e = await officialFetch('https://api.govinfo.gov/packages/x/htm', { apiKeyEnv: 'HECM_TEST_KEY' }).catch((x) => x);
     expect(e).toMatchObject({ reason: 'redirect_not_allowed' });
-    expect(seen).toHaveLength(1);
-    expect(`${e.message} ${JSON.stringify(e)}`).not.toContain(key);
+    expect(seen.map((s) => new URL(s).hostname)).toEqual(['api.govinfo.gov', 'api.govinfo.gov']);
+    // A same-host chain that ends in a body returns a URL with no trace of the key.
+    vi.stubGlobal('fetch', vi.fn(async (u: URL) => (u.pathname === '/packages/x/htm' ? new Response(null, { status: 302, headers: { location: `/packages/x/htm2?also=${key}#${key}` } }) : new Response('ok', { status: 200 }))));
+    const d = await officialFetch('https://api.govinfo.gov/packages/x/htm', { apiKeyEnv: 'HECM_TEST_KEY' });
+    expect(JSON.stringify(d)).not.toContain(key);
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('no', { status: 500 })));
+    const x = await officialFetch('https://api.govinfo.gov/packages/x', { apiKeyEnv: 'HECM_TEST_KEY' }).catch((y) => y);
+    expect(x).toBeInstanceOf(UpstreamError);
+    expect(`${x.message} ${JSON.stringify(x)}`).not.toContain(key);
     delete process.env.HECM_TEST_KEY;
   });
 });

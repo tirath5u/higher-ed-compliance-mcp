@@ -150,6 +150,8 @@ export interface FsaSearch {
   other_award_year_results: SearchHit[];
   notes: string[];
   failed: string[];
+  /** True when the live sitemap could not be read at all: any hits come only from the bundled PDF index. */
+  live_unavailable?: boolean;
 }
 
 export async function search(family: SourceFamily, f: SearchFilters, fetcher: Fetcher): Promise<FsaSearch> {
@@ -177,7 +179,8 @@ export async function search(family: SourceFamily, f: SearchFilters, fetcher: Fe
     if (!(e instanceof UpstreamError)) throw e;
     if (!indexed.length) throw e;
     failed.push('fsapartners.ed.gov sitemap');
-    notes.push('The FSA sitemap could not be read, so only the indexed PDF volumes were searched.');
+    notes.push('The live FSA sitemap could not be read. The results are only from the PDF index bundled with this server; current postings were not checked.');
+    return { hits: indexed.slice(0, f.limit), other_award_year_results: [], notes, failed, live_unavailable: true };
   }
   return { hits: [...indexed, ...pages].slice(0, f.limit), other_award_year_results: other, notes, failed };
 }

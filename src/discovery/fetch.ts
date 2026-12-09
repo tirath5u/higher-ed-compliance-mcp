@@ -90,16 +90,8 @@ export const officialFetch: Fetcher = async (url, opts = {}) => {
     if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
       const next = new URL(res.headers.get('location')!, target);
       if (!hostOk(next)) throw new UpstreamError('redirect_not_allowed', target.hostname);
-      if (opts.apiKeyEnv && next.origin !== target.origin) {
-        // A credentialed request never follows a redirect off the key host as given. The
-        // next request is rebuilt from the location's origin and path alone (no query, no
-        // fragment, no credentials), and is refused if the path carries the key in any form.
-        const key = process.env[opts.apiKeyEnv] ?? '';
-        if (carriesKey(next.pathname, key)) throw new UpstreamError('redirect_not_allowed', target.hostname);
-        target = new URL(next.origin + next.pathname);
-        opts = { ...opts, apiKeyEnv: undefined, method: 'GET', json: undefined };
-        continue;
-      }
+      // A credentialed request follows no redirect that leaves the key host's origin, at any hop.
+      if (opts.apiKeyEnv && next.origin !== target.origin) throw new UpstreamError('redirect_not_allowed', target.hostname);
       // A same-host redirect on the key host keeps the key under api_key only.
       if (opts.apiKeyEnv && !next.searchParams.has('api_key')) next.searchParams.set('api_key', process.env[opts.apiKeyEnv]!);
       target = next;
