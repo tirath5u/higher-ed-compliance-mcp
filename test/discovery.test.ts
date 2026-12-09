@@ -168,8 +168,8 @@ describe('tools', () => {
   });
   it('every source family states its coverage and gaps', () => {
     for (const f of SOURCE_FAMILIES) expect(COVERAGE[f], f).toBeDefined();
-    expect(COVERAGE.fsa_technical_references.missing).toMatch(/not indexed/);
-    expect(COVERAGE.fsa_application_processing.missing).toMatch(/not indexed/);
+    expect(COVERAGE.fsa_technical_references.missing).toMatch(/Only the volumes listed in pdf_index have page text/);
+    expect(COVERAGE.fsa_application_processing.missing).toMatch(/Only the volumes listed in pdf_index have page text/);
   });
 });
 

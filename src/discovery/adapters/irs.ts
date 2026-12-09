@@ -49,6 +49,12 @@ function blocksOf(html: string, terms: string[] = []): (Block & { form?: string 
   return terms.some((t) => t.includes('1098-e')) ? out : out.filter((b) => b.form !== '1098-E');
 }
 
+/** "1098-T Box 1" means box 1 of Form 1098-T: the form name selects the form's sections (see
+ *  blocksOf) and is dropped from the phrase, so the box heading itself ranks first. */
+export function boxTerms(terms: string[]): string[] {
+  return terms.map((t) => t.replace(/(^|\s)(form )?1098-t(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim() || t);
+}
+
 export async function search(f: SearchFilters, fetcher: Fetcher): Promise<{ hits: SearchHit[]; failed: string[] }> {
   const hits: (SearchHit & { s: number })[] = [];
   const failed: string[] = [];
@@ -58,7 +64,9 @@ export async function search(f: SearchFilters, fetcher: Fetcher): Promise<{ hits
       const { taxYear, reviewed } = meta(html);
       if (f.tax_year && taxYear && taxYear !== f.tax_year) continue;
       const blocks = blocksOf(html, f.terms);
-      const best = blocks.map((b) => ({ b, s: score(`${b.heading} ${b.text}`, f.terms) })).sort((a, b) => b.s - a.s)[0];
+      const terms = boxTerms(f.terms);
+      const own = (b: Block) => b.heading.split(' > ').slice(-1)[0] ?? '';
+      const best = blocks.map((b) => ({ b, s: score(`${b.heading} ${b.text}`, terms) + score(own(b), terms) })).sort((a, b) => b.s - a.s)[0];
       const s = f.terms.length ? (best?.s ?? 0) + score(d.title, f.terms) : 1;
       if (f.terms.length && s < 1) continue;
       hits.push({ s, source: 'irs_1098t', ref: key, title: d.title, publisher: PUBLISHER, official_url: d.url, source_type: d.type, tax_year: taxYear, revision: reviewed ? `page last reviewed or updated ${reviewed}` : undefined, snippet: best?.b ? `${best.b.heading}: ${best.b.text.slice(0, 300)}` : d.covers, evidence_status: 'search_hit' });
@@ -75,7 +83,7 @@ export async function get(ref: string, o: GetOptions, fetcher: Fetcher): Promise
   const page = await load(ref, fetcher);
   const { taxYear, reviewed } = meta(page.html);
   const blocks = blocksOf(page.html, o.terms);
-  const passages = pickPassages(blocks, o.terms, o.max_passages, (b: Block & { form?: string }) => `${d.title}${taxYear ? ` (${taxYear})` : ''}${b.form ? `, Form ${b.form}` : ''}, ${(b.heading || 'introduction').split(' > ').slice(-1)[0]}${b.anchor ? ` [#${b.anchor}]` : ''}`);
+  const passages = pickPassages(blocks, boxTerms(o.terms), o.max_passages, (b: Block & { form?: string }) => `${d.title}${taxYear ? ` (${taxYear})` : ''}${b.form ? `, Form ${b.form}` : ''}, ${(b.heading || 'introduction').split(' > ').slice(-1)[0]}${b.anchor ? ` [#${b.anchor}]` : ''}`);
   const notes: string[] = [];
   if (ref === 'iris' || o.terms.some((t) => /iris|transmission|a2a|replacement/.test(t))) notes.push('IRIS transmission procedure (corrections versus replacements, receipt IDs) is in IRS Pub 5718. Retrieve it from bundled_snapshots (ref irs.p5718); it is a different source from the 1098-T box instructions.');
   return {
@@ -96,3 +104,5 @@ export async function get(ref: string, o: GetOptions, fetcher: Fetcher): Promise
     notes,
   };
 }
+
+export const __resetCache = () => cache.clear();

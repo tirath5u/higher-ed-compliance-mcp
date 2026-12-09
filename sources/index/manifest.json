@@ -1,0 +1,49 @@
+{
+  "$comment": "Written by scripts/build-pdf-index.mjs. pdf_sha256 is the official file; text_sha256 is the shipped page text.",
+  "documents": [
+    {
+      "id": "cod-2627-vol2",
+      "url": "https://fsapartners.ed.gov/sites/default/files/2026-02/2627CODTechRefVol2v2.pdf",
+      "pdf_sha256": "88b1296ffe9103c5ce331e59dfb0c0de947cb581de66beb70a50a0f7f5a8a981",
+      "pdf_bytes": 4495139,
+      "pages": 483,
+      "text_file": "cod-2627-vol2.txt",
+      "text_sha256": "9535e91e6f6afae49b245110b6a6f16e939a4f559eb47070c85b268f71cbadcb",
+      "retrieved": "2026-12-09",
+      "extractor": "pdftotext version 4.00\r -layout"
+    },
+    {
+      "id": "cod-2627-vol6",
+      "url": "https://fsapartners.ed.gov/sites/default/files/2026-02/2627CODTechRefVol6.pdf",
+      "pdf_sha256": "2de7448be9f8f34b9a4b1b03431c61fd0d664c40c49702399c5923e3aecc318d",
+      "pdf_bytes": 5962290,
+      "pages": 514,
+      "text_file": "cod-2627-vol6.txt",
+      "text_sha256": "a9059f727e8fcec257703f041cc2c35eb93d070fb9dd25ca108cae4f84b7ad35",
+      "retrieved": "2026-12-09",
+      "extractor": "pdftotext version 4.00\r -layout"
+    },
+    {
+      "id": "fsg-2627-vol5",
+      "url": "https://fsapartners.ed.gov/sites/default/files/2025-05/202627FAFSASpecificationsGuideVolume5EditsandRejects.pdf",
+      "pdf_sha256": "a3f4f1d8040f0faef2fabd21848cb581d98bd66acc3fd5b472f46a4a4ae3a54e",
+      "pdf_bytes": 1325215,
+      "pages": 70,
+      "text_file": "fsg-2627-vol5.txt",
+      "text_sha256": "54fc5b1b16905dd5a4221cd4ea9e831855a71a2989872d8d09f6c1a22d8fed4c",
+      "retrieved": "2026-12-09",
+      "extractor": "pdftotext version 4.00\r -layout"
+    },
+    {
+      "id": "fsg-2627-vol7",
+      "url": "https://fsapartners.ed.gov/sites/default/files/2025-07/202627FSGVol7CommentCodes.pdf",
+      "pdf_sha256": "34cf594942ca380db6bc51f124154bfd406908483deca64baabda164e9a727f0",
+      "pdf_bytes": 1516178,
+      "pages": 155,
+      "text_file": "fsg-2627-vol7.txt",
+      "text_sha256": "8a6e6c4c5ddc83aecb413a5ad46232f2495ebf566ea217fe97ec3d7796491f7f",
+      "retrieved": "2026-12-09",
+      "extractor": "pdftotext version 4.00\r -layout"
+    }
+  ]
+}

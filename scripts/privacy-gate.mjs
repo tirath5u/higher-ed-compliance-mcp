@@ -94,8 +94,12 @@ function userEnv(name) {
 const secrets = SECRET_NAMES.map(userEnv).filter((v) => v && v.length >= 16);
 const findings = [];
 const files = listFiles();
+// Contact addresses printed in official government PDFs, allowed only in the indexed text of
+// those PDFs (for example the Department's TPD discharge servicer in the FAFSA guide).
+const PUBLISHED_IN_OFFICIAL_PDFS = [['disabilityinformation', 'nelnet.net'].join('@')];
 for (const f of files) {
-  const text = readFileSync(f).toString('latin1');
+  let text = readFileSync(f).toString('latin1');
+  if (relative(root, f).split(sep).join('/').includes('sources/index/text/')) for (const a of PUBLISHED_IN_OFFICIAL_PDFS) text = text.split(a).join('');
   for (const r of RULES) if (r.re.test(text)) findings.push(`${relative(root, f)}: ${r.id}`);
   for (const s of secrets) if (text.includes(s)) findings.push(`${relative(root, f)}: credential-value`);
 }

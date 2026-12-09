@@ -1,0 +1,55 @@
+{
+  "$comment": "Official FSA PDF volumes whose page text is indexed for discovery. scripts/build-pdf-index.mjs downloads each PDF from its official URL, records its SHA-256, and writes page text (pdftotext -layout, pages split by form feed) to sources/index/text. The PDFs themselves are not shipped.",
+  "documents": [
+    {
+      "id": "cod-2627-vol2",
+      "family": "fsa_technical_references",
+      "title": "2026-2027 COD Technical Reference, Volume 2: Common Record Technical Reference",
+      "short": "COD Tech Ref 2026-27 Vol. 2",
+      "url": "https://fsapartners.ed.gov/sites/default/files/2026-02/2627CODTechRefVol2v2.pdf",
+      "posting": "knowledge-center/library/technical-specifications-schemas/2026-02-27/2026-2027-cod-technical-reference-november-2026-update",
+      "award_year": "2026-27",
+      "source_type": "technical_reference",
+      "covers": "Common Record layout, response codes, and the COD Edits table (edit number, type, message, condition, award types, how to fix)",
+      "headings": [
+        {
+          "match": "^COD\\s+Edit\\s+Block\\s+Message",
+          "label": "Section 4, COD Edits table"
+        }
+      ]
+    },
+    {
+      "id": "cod-2627-vol6",
+      "family": "fsa_technical_references",
+      "title": "2026-2027 COD Technical Reference, Volume 6: Appendices",
+      "short": "COD Tech Ref 2026-27 Vol. 6",
+      "url": "https://fsapartners.ed.gov/sites/default/files/2026-02/2627CODTechRefVol6.pdf",
+      "posting": "knowledge-center/library/technical-specifications-schemas/2026-02-27/2026-2027-cod-technical-reference-november-2026-update",
+      "award_year": "2026-27",
+      "source_type": "technical_reference",
+      "covers": "COD appendices: glossary, Direct Loan and Pell calculations, Subsidized Usage Limit, reports and data requests"
+    },
+    {
+      "id": "fsg-2627-vol5",
+      "family": "fsa_application_processing",
+      "title": "2026-27 FAFSA Specifications Guide, Volume 5: Edits and Rejects",
+      "short": "FAFSA Spec Guide 2026-27 Vol. 5",
+      "url": "https://fsapartners.ed.gov/sites/default/files/2025-05/202627FAFSASpecificationsGuideVolume5EditsandRejects.pdf",
+      "posting": "knowledge-center/library/guides-worksheets/2025-02-26/2026-27-fafsa-specifications-guide-november-2026-update",
+      "award_year": "2026-27",
+      "source_type": "technical_reference",
+      "covers": "FAFSA Processing System edits, record-level rejects, and the verifiable and non-verifiable ISIR reject codes with resolutions and comment codes"
+    },
+    {
+      "id": "fsg-2627-vol7",
+      "family": "fsa_application_processing",
+      "title": "2026-27 FAFSA Specifications Guide, Volume 7: Comment Codes",
+      "short": "FAFSA Spec Guide 2026-27 Vol. 7",
+      "url": "https://fsapartners.ed.gov/sites/default/files/2025-07/202627FSGVol7CommentCodes.pdf",
+      "posting": "knowledge-center/library/guides-worksheets/2025-02-26/2026-27-fafsa-specifications-guide-november-2026-update",
+      "award_year": "2026-27",
+      "source_type": "technical_reference",
+      "covers": "ISIR comment codes with the student and school text for each"
+    }
+  ]
+}

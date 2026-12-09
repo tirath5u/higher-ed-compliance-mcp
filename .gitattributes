@@ -3,3 +3,4 @@
 sources/snapshots/** -text
 sources/text/** -text
 *.pdf binary
+sources/index/text/** -text

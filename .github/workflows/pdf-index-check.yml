@@ -1,0 +1,23 @@
+name: PDF index drift check
+
+# Weekly: downloads each indexed official FSA PDF and compares its SHA-256 with
+# sources/index/manifest.json. A failure means FSA replaced a PDF and the index
+# should be rebuilt with `npm run pdf-index` (then reviewed and committed).
+on:
+  schedule:
+    - cron: '17 13 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node scripts/build-pdf-index.mjs --check

@@ -13,12 +13,21 @@ Report a vulnerability or a privacy problem (for example, private data in a sour
 - The server accepts only fixed menu values (enums), such as an acknowledgement status or an award year. It rejects names, SSNs, TINs, student or school identifiers, file paths, URLs and free text, and its error messages never echo what was sent.
 - It is not designed to receive student, school or taxpayer data, and it does not process FERPA-protected education records.
 - It stores nothing, keeps no logs and writes no files. Each question is answered from bundled public government documents and forgotten.
-- It takes no credentials or API keys.
+- It takes no credentials or API keys. The opt-in live discovery tools can use a GovInfo API key from the server environment (see below).
 
 ## Isolation
 
 - `bin/launch.mjs` runs the server under the Node.js permission model with read access limited to the install folder, no file writes, no child processes and no workers. The server exits with code 78 if that sandbox is not in force.
 - The Node permission model has no network control, so network access is blocked in code: the server refuses every Node network entry point (HTTP, HTTPS, HTTP/2, fetch, TCP, TLS, UDP and DNS), and `test/egress-guard.test.ts` checks each one. This guard is best-effort. For a hard guarantee, run the server in a container or behind an OS firewall with no network; `scripts/docker-check.mjs` shows a container run with no network, a read-only file system and no privileges.
+
+## Live discovery (opt-in)
+
+Live discovery is off unless the server starts with `HECM_DISCOVERY=on`. When it is off, nothing above changes. When it is on:
+
+- Discovery sends requests only to six official hosts over HTTPS: www.federalregister.gov, www.ecfr.gov, api.govinfo.gov, www.govinfo.gov, fsapartners.ed.gov and www.irs.gov. Every redirect is checked against the same list. This is enforced inside the discovery fetch layer and tested there. The process-wide network guard above stays best-effort: for a hard guarantee, run behind a firewall or egress proxy that allows only those hosts.
+- Requests are built from validated research terms, years, dates, citations and refs that came from an official listing. Terms must use public vocabulary or public number shapes, a number must come with a word that says what it is ("edit 150", not "150"), and identifier, email, URL and path shapes are refused. Refusals and errors never repeat the input or the ref. These checks limit the shape of what is sent. They cannot tell whether a string of public words describes a private matter, so send research terms, never case facts.
+- `GOVINFO_API_KEY`, when set, is read from the server environment and sent only to api.govinfo.gov. It is removed from any redirect to another host and from every returned URL. It is never logged or returned.
+- COD Technical Reference and FAFSA Specifications Guide passages come from page text that ships with the package (`sources/index`). Each document records the SHA-256 of the official PDF it was built from, and `node scripts/build-pdf-index.mjs --check` reports when FSA replaces a PDF.
 
 ## Hosted server
 

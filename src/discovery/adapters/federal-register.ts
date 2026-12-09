@@ -60,38 +60,94 @@ function toHit(r: any): SearchHit {
   };
 }
 
-/** Splits GPO full text into paragraphs, tracking the printed FR page and the nearest heading. */
-export function frBlocks(raw: string): (Block & { page?: number })[] {
+export interface FrBlock extends Block {
+  page?: number;
+  /** Regulatory text: the amendments after "List of Subjects", which change the CFR. */
+  amendatory?: boolean;
+  /** The CFR section an amendatory block changes, from the instruction or section heading. */
+  cfr_section?: string;
+  table?: boolean;
+}
+
+/** A chunk laid out in columns (runs of spaces inside lines) is a table, not prose or a heading. */
+const isTable = (chunk: string) => chunk.split('\n').filter((l) => /\S {3,}\S/.test(l)).length >= 1;
+
+/** Splits GPO full text into paragraphs, tracking the printed FR page and the nearest heading.
+ *  Table fragments are never used as headings. Blocks after "List of Subjects" are marked
+ *  amendatory, with the CFR section the current amendment instruction changes. */
+export function frBlocks(raw: string): FrBlock[] {
   const text = decode(raw.replace(/<[^>]+>/g, ''));
-  const out: (Block & { page?: number })[] = [];
+  const out: FrBlock[] = [];
   let page: number | undefined;
   let heading = '';
-  for (const chunk of text.split(/\n\s*\n/)) {
+  let amendatory = false;
+  let section: string | undefined;
+  const chunks = text.split(/\n\s*\n/);
+  chunks.forEach((chunk, ci) => {
     const pm = [...chunk.matchAll(/\[\[Page (\d+)\]\]/g)];
-    const body = normalize(chunk.replace(/\[\[Page \d+\]\]/g, ' '));
+    const body = normalize(chunk.replace(/\[\[Page \d+\]\]/g, ' ').replace(/^\s*0\s*$/gm, ' '));
+    const table = isTable(chunk);
+    // A short title-case line right before or after a table is a column or caption fragment.
+    const nearTable = (ci > 0 && isTable(chunks[ci - 1]!)) || (ci + 1 < chunks.length && isTable(chunks[ci + 1]!));
+    if (body && amendatory) {
+      const ins = body.match(/^\d+\.\s+(?:Amend|Revise|Add|Remove|Redesignate)?\s*(?:by revising\s+)?(?:Section|Sec\.)\s+(\d+\.\d+)/);
+      if (ins) section = ins[1];
+    }
     if (body) {
-      if (/^Sec\. \d+\.\d+/.test(body) || (/^[IVX]+\. [A-Z]/.test(body) && body.length < 160) || (/^[A-Z][A-Za-z ,'-]{3,120}$/.test(body) && body.length < 120 && !/\.$/.test(body))) heading = body.slice(0, 160);
-      else if (body.length > 40) out.push({ heading, text: body, page });
+      if (/^List of Subjects in \d+ CFR/.test(body)) {
+        amendatory = true;
+        heading = body.slice(0, 160);
+      } else if (amendatory && /^PART \d+/.test(body) && body.length < 200) {
+        heading = body.slice(0, 160);
+        section = undefined;
+      } else if (/^Sec\. \d+\.\d+/.test(body) && body.length < 200) {
+        heading = body.slice(0, 160);
+        if (amendatory) section = body.match(/^Sec\. (\d+\.\d+)/)![1];
+      } else if (!table && ((/^[IVX]+\. [A-Z]/.test(body) && body.length < 160) || (!nearTable && /^[A-Z][A-Za-z ,'-]{3,120}$/.test(body) && body.length < 120 && !/\.$/.test(body)))) {
+        heading = body.slice(0, 160);
+      } else if (body.length > 40) {
+        out.push({ heading, text: body, page, amendatory: amendatory || undefined, cfr_section: amendatory ? section : undefined, table: table || undefined });
+      }
     }
     if (pm.length) page = Number(pm[pm.length - 1]![1]);
-  }
+  });
   return out;
+}
+
+/** CFR title of a section, from the parts this document references (Education rules are Title 34). */
+function titleOf(section: string, r: any): string {
+  const part = section.split('.')[0];
+  const ref = (r.cfr_references ?? []).find((c: any) => String(c.part) === part);
+  return String(ref?.title ?? (Number(part) >= 600 && Number(part) <= 699 ? 34 : 26));
 }
 
 export async function get(ref: string, o: GetOptions, fetcher: Fetcher): Promise<RetrievedDoc> {
   const meta = await fetcher(`${API}/documents/${encodeURIComponent(ref)}.json?${q(FIELDS.map((f) => ['fields[]', f]))}`, { accept: 'application/json' });
   const r = JSON.parse(meta.body.toString('utf8'));
   const notes: string[] = [];
-  let blocks: (Block & { page?: number })[] = [];
+  let blocks: FrBlock[] = [];
   let hash = sha256(meta.body);
   if (r.raw_text_url) {
     const raw = await fetcher(r.raw_text_url, { accept: 'text/plain' });
     hash = sha256(raw.body);
     blocks = frBlocks(raw.body.toString('utf8'));
   } else notes.push('No full text published by the Federal Register API for this document; only metadata was retrieved.');
-  const passages = pickPassages(blocks, o.terms, o.max_passages, (b: any) => `${r.volume} FR ${b.page ?? r.start_page}${b.heading ? `, ${b.heading}` : ''}`);
+  // In a rule, the amendatory text is what changes the law: it outranks preamble discussion
+  // and impact-analysis tables that use the same words.
+  const rule = ['final_rule', 'proposed_rule'].includes(frType(r.type));
+  const bonus = (b: Block) => ((b as FrBlock).amendatory && rule ? 3 : 0) - ((b as FrBlock).table ? 2 : 0);
+  const pin = (b: Block) => {
+    const f = b as FrBlock;
+    const where = f.amendatory ? `regulatory text${f.cfr_section ? `, amending ${titleOf(f.cfr_section, r)} CFR ${f.cfr_section}` : ''}` : f.table ? 'table' : '';
+    return `${r.volume} FR ${f.page ?? r.start_page}${f.heading ? `, ${f.heading}` : ''}${where ? ` (${where})` : ''}`;
+  };
+  const passages = pickPassages(blocks, o.terms, o.max_passages, pin, bonus);
   const related: RetrievedDoc['related'] = [];
-  for (const c of r.cfr_references ?? []) related.push({ relation: 'amends_or_cites_cfr', source: 'ecfr', ref: `${c.title} CFR ${c.part}` });
+  // Exact sections come from the rule's own amendatory instructions; parts come from FR metadata.
+  const sections = [...new Set(blocks.filter((b) => b.amendatory && b.cfr_section).map((b) => b.cfr_section!))];
+  for (const s of sections.slice(0, 40)) related.push({ relation: 'amends_cfr_section', source: 'ecfr', ref: `${titleOf(s, r)} CFR ${s}` });
+  for (const c of r.cfr_references ?? []) related.push({ relation: 'cfr_part_referenced', source: 'ecfr', ref: `${c.title} CFR ${c.part}` });
+  if (sections.length) notes.push('amends_cfr_section entries are read from the amendatory instructions in this document. cfr_part_referenced entries are part-level references from Federal Register metadata.');
   for (const rin of (r.regulation_id_numbers ?? []).slice(0, 2)) {
     try {
       const p: [string, string][] = [['per_page', '20'], ['order', 'oldest'], ['conditions[regulation_id_number]', rin], ['fields[]', 'document_number'], ['fields[]', 'title'], ['fields[]', 'type'], ['fields[]', 'publication_date']];

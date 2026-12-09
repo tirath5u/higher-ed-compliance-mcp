@@ -44,6 +44,9 @@
     "sources/registry.json",
     "sources/snapshots",
     "sources/text",
+    "sources/index/registry.json",
+    "sources/index/manifest.json",
+    "sources/index/text",
     "status",
     "receipts/test-receipt-*.json",
     "LICENSE",
@@ -57,7 +60,9 @@
     "test": "npm run build && vitest run",
     "privacy-gate": "node scripts/privacy-gate.mjs",
     "receipts": "npm run build && vitest run --reporter=default --reporter=json --outputFile=receipts/vitest.json && node scripts/write-receipt.mjs",
-    "start": "node bin/launch.mjs"
+    "start": "node bin/launch.mjs",
+    "pdf-index": "node scripts/build-pdf-index.mjs",
+    "pdf-index:check": "node scripts/build-pdf-index.mjs --check"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

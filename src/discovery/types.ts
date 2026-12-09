@@ -41,6 +41,8 @@ export interface SearchHit {
   official_url: string;
   source_type: SourceType;
   publication_date?: string;
+  /** FSA: the date in the page address, usually the first posting, not the latest update. */
+  url_date?: string;
   effective_date?: string;
   revision?: string;
   award_year?: string;
@@ -60,6 +62,8 @@ export interface Attachment {
   official_url: string;
   format: string;
   passages_available: boolean;
+  /** Ref of the indexed page text of this attachment, when it is indexed. */
+  index_ref?: string;
 }
 
 export interface RetrievedDoc {
@@ -70,6 +74,7 @@ export interface RetrievedDoc {
   official_url: string;
   source_type: SourceType;
   publication_date?: string;
+  url_date?: string;
   effective_date?: string;
   revision?: string;
   as_of?: string;

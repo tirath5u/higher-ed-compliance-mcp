@@ -72,7 +72,10 @@ const SHAPES: readonly RegExp[] = [
   /^5\.0[a-z]$/, // COD schema 5.0e
 ];
 
-export const LIMITS = { maxTerms: 6, maxWordsPerTerm: 8, maxTermChars: 60 } as const;
+export const LIMITS = { maxTerms: 6, maxWordsPerTerm: 6, maxTermChars: 60, maxNumbersPerTerm: 2, maxNumbersTotal: 6 } as const;
+
+/** A number-shaped word (150, 2026-27, 685.203, 5.0e, (a)(1)). */
+const numeric = (w: string) => /^[\d(]/.test(w) && !VOCAB.has(w);
 
 export class BoundaryError extends Error {
   constructor(message: string) {
@@ -90,10 +93,15 @@ const FORBIDDEN: readonly RegExp[] = [
   /[\\]|[a-z]:\//i, // file path
 ];
 
-/** Validates public research terms and returns them normalized (lower case, single spaces). */
+/** Validates public research terms and returns them normalized (lower case, single spaces).
+ *  These checks limit what can be sent to public vocabulary and public number shapes, and a
+ *  number must travel with a vocabulary word ("edit 150", not "150"), so a bare short ID is
+ *  refused. They cannot tell whether a string of public words describes a private matter:
+ *  callers must send research terms, never case facts. */
 export function checkTerms(terms: readonly string[]): string[] {
   if (terms.length > LIMITS.maxTerms) throw new BoundaryError(`too many terms (max ${LIMITS.maxTerms})`);
-  return terms.map((raw, ti) => {
+  let numbers = 0;
+  const out = terms.map((raw, ti) => {
     const t = String(raw).toLowerCase().replace(/\s+/g, ' ').trim();
     if (!t || t.length > LIMITS.maxTermChars) throw new BoundaryError(`term ${ti + 1} is empty or longer than ${LIMITS.maxTermChars} characters`);
     if (FORBIDDEN.some((r) => r.test(t))) throw new BoundaryError(`term ${ti + 1} has an identifier, email, URL or path shape`);
@@ -103,8 +111,14 @@ export function checkTerms(terms: readonly string[]): string[] {
       if (STOP.has(w) || VOCABULARY.has(w) || SHAPES.some((r) => r.test(w))) return;
       throw new BoundaryError(`term ${ti + 1}, word ${wi + 1} is not in the public research vocabulary`);
     });
+    const nums = words.filter(numeric).length;
+    if (nums && !words.some((w) => !numeric(w) && !STOP.has(w))) throw new BoundaryError(`term ${ti + 1} is only numbers; name what the number is (for example "edit 150" or "box 1")`);
+    if (nums > LIMITS.maxNumbersPerTerm) throw new BoundaryError(`term ${ti + 1} has more than ${LIMITS.maxNumbersPerTerm} numbers`);
+    numbers += nums;
     return t;
   });
+  if (numbers > LIMITS.maxNumbersTotal) throw new BoundaryError(`the terms have more than ${LIMITS.maxNumbersTotal} numbers in all`);
+  return out;
 }
 
 /** Public citation forms accepted as structured filters. */

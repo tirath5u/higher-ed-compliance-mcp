@@ -1,0 +1,260 @@
+// Regression tests for the independent review of the live discovery slice: PDF page evidence for
+// COD edits and ISIR rejects, strict award-year results, exact box retrieval, operative Federal
+// Register text, update accounting and partial failures, the request boundary, and key scoping.
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { canary } from './helpers.js';
+import { checkTerms, BoundaryError } from '../dist/discovery/vocab.js';
+import { officialFetch, UpstreamError } from '../dist/discovery/fetch.js';
+import { frBlocks } from '../dist/discovery/adapters/federal-register.js';
+import * as fsa from '../dist/discovery/adapters/fsa.js';
+import * as irs from '../dist/discovery/adapters/irs.js';
+import * as pdfindex from '../dist/discovery/adapters/pdfindex.js';
+import { searchPublicSources, getPublicSource, whatsNew, describe as describeSources, __setFetcher, ecfrInScope } from '../dist/discovery/tools.js';
+
+const ok = (body: string, url = 'https://x') => ({ url, status: 200, contentType: 'text/html', body: Buffer.from(body), retrievedAt: '2026-12-09T00:00:00.000Z' });
+const refusal = (fn: () => unknown) => {
+  try {
+    fn();
+  } catch (e) {
+    return e as Error;
+  }
+  throw new Error('expected a refusal');
+};
+const offline = (async () => {
+  throw new UpstreamError('network_error', 'test');
+}) as never;
+
+afterEach(() => {
+  __setFetcher(offline);
+  fsa.__resetCache();
+  irs.__resetCache();
+  vi.unstubAllGlobals();
+});
+
+describe('PDF index: page evidence for COD edits and ISIR rejects', () => {
+  it('every indexed document matches its manifest hash', () => {
+    const docs = pdfindex.describeIndex();
+    expect(docs.length).toBeGreaterThanOrEqual(4);
+    for (const d of docs) expect(d, d.ref).toMatchObject({ verified: true, award_year: '2026-27' });
+    for (const d of docs) expect(d.pdf_sha256).toMatch(/^[0-9a-f]{64}$/);
+  });
+  it('COD reject edit 150 retrieves the edit 150 row of the COD Edits table first, with its PDF page', async () => {
+    const s = (await searchPublicSources({ source: 'fsa_technical_references', terms: ['cod reject edit 150'], award_year: '2026-27' })) as any;
+    expect(s.results[0]).toMatchObject({ ref: 'index/cod-2627-vol2', award_year: '2026-27', evidence_status: 'search_hit' });
+    expect(s.check_status).toBe('partial');
+    expect(s.could_not_check).toEqual(['fsapartners.ed.gov sitemap']);
+    const g = (await getPublicSource({ source: 'fsa_technical_references', ref: 'index/cod-2627-vol2', terms: ['cod reject edit 150'], max_passages: 3 })) as any;
+    expect(g.evidence_status).toBe('retrieved');
+    expect(g.passages[0].pinpoint).toMatch(/^COD Tech Ref 2026-27 Vol\. 2, PDF page \d+ \(printed page \d+\), Section 4, COD Edits table, entry 150$/);
+    expect(g.passages[0].excerpt).toMatch(/^150 R Award Incorrect Student/);
+    expect(g.passages[0].excerpt).toContain('Grade Level');
+  });
+  it('2026-27 ISIR reject codes reach the reject code tables of FAFSA Specifications Guide Volume 5', async () => {
+    const s = (await searchPublicSources({ source: 'fsa_application_processing', terms: ['2026-27 isir reject codes'] })) as any;
+    expect(s.results[0]).toMatchObject({ ref: 'index/fsg-2627-vol5', award_year: '2026-27' });
+    expect(s.results.every((h: any) => h.award_year === '2026-27')).toBe(true);
+    const g = (await getPublicSource({ source: 'fsa_application_processing', ref: 'index/fsg-2627-vol5', terms: ['reject 23'], max_passages: 2 })) as any;
+    expect(g.passages[0].pinpoint).toMatch(/Non-Verifiable Reject Codes and Resolutions, entry 23$/);
+    expect(g.passages[0].excerpt).toMatch(/^23 Student spouse/);
+  });
+  it('a comment code retrieves its row of Volume 7', async () => {
+    const g = (await getPublicSource({ source: 'fsa_application_processing', ref: 'index/fsg-2627-vol7', terms: ['comment code 306'], max_passages: 1 })) as any;
+    expect(g.passages[0].pinpoint).toMatch(/entry 306$/);
+  });
+  it('indexed volumes are never offered for a different award year', async () => {
+    const s = (await searchPublicSources({ source: 'fsa_technical_references', terms: ['cod reject edit 150'], award_year: '2025-26' })) as any;
+    expect(s.results.some((h: any) => String(h.ref).startsWith('index/'))).toBe(false);
+  });
+});
+
+describe('FSA sitemap: strict award year, retries, honest dates', () => {
+  const page = (paths: [string, string][]) => paths.map(([p, d]) => `<url><loc>https://fsapartners.ed.gov/${p}</loc><lastmod>${d}T00:00Z</lastmod></url>`).join('');
+  const sitemap = (child: string, failFirst = 0) => {
+    let calls = 0;
+    return (async (url: string) => {
+      calls++;
+      if (calls <= failFirst) throw new UpstreamError('http_error', 'fsapartners.ed.gov', 404);
+      if (url.endsWith('/sitemap.xml')) return ok('<sitemapindex><sitemap><loc>https://fsapartners.ed.gov/sitemap.xml?page=1</loc></sitemap></sitemapindex>');
+      return ok(child);
+    }) as never;
+  };
+  it('other award years go to other_award_year_results, never the main results', async () => {
+    __setFetcher(sitemap(page([['knowledge-center/library/application-processing-information/2004-07-01/2005-06-isir-reject-codes', '2010-01-01']])));
+    const s = (await searchPublicSources({ source: 'fsa_application_processing', terms: ['isir reject codes'], award_year: '2031-32' })) as any;
+    expect(s.results).toEqual([]);
+    expect(s.other_award_year_results.map((h: any) => h.award_year)).toEqual(['2005-06']);
+    expect(s.notes.join(' ')).toMatch(/do not apply them to 2031-32/);
+  });
+  it('retries a transient 404 from the FSA sitemap', async () => {
+    __setFetcher(sitemap(page([['knowledge-center/library/electronic-announcements/2026-12-08/saig-message-class-file-update', '2026-12-08']]), 1));
+    const s = (await searchPublicSources({ source: 'fsa_announcements', terms: ['message class'] })) as any;
+    expect(s.check_status).toBe('checked');
+    expect(s.results).toHaveLength(1);
+  });
+  it('a sitemap hit reports its URL date as url_date, not as a publication date', async () => {
+    __setFetcher(sitemap(page([['knowledge-center/library/guides-worksheets/2025-02-26/2026-27-fafsa-specifications-guide-november-2026-update', '2026-11-05']])));
+    const s = (await searchPublicSources({ source: 'fsa_application_processing', terms: ['fafsa specifications guide'], award_year: '2026-27' })) as any;
+    const hit = s.results.find((h: any) => h.ref.startsWith('knowledge-center/'));
+    expect(hit).toMatchObject({ url_date: '2025-02-26', revision: 'page last modified 2026-11-05' });
+    expect(hit.publication_date).toBeUndefined();
+  });
+  it('reads the Posted Date shown on a page', () => {
+    expect(fsa.postedDate('<div class="field__label">Posted Date</div>\n  <div class="field__item">February 27, 2026</div>')).toBe('2026-02-27');
+  });
+  it('an outage never echoes a document ref', async () => {
+    __setFetcher((async () => {
+      throw new UpstreamError('http_error', 'fsapartners.ed.gov', 404);
+    }) as never);
+    const ref = 'knowledge-center/library/electronic-announcements/synthetic-student-123456';
+    const g = await getPublicSource({ source: 'fsa_announcements', ref });
+    expect(g).toMatchObject({ evidence_status: 'source_unavailable', check_status: 'could_not_check' });
+    expect(JSON.stringify(g)).not.toContain('synthetic');
+    __setFetcher(sitemap(page([['knowledge-center/library/electronic-announcements/2026-12-08/real-page', '2026-12-08']])));
+    const n = await getPublicSource({ source: 'fsa_announcements', ref });
+    expect(n).toMatchObject({ evidence_status: 'not_found' });
+    expect(JSON.stringify(n)).not.toContain('synthetic');
+    const x = await getPublicSource({ source: 'fsa_technical_references', ref: 'index/synthetic-student' });
+    expect(JSON.stringify(x)).not.toContain('synthetic');
+  });
+});
+
+describe('IRS 1098-T: exact box retrieval', () => {
+  const html = [
+    '<main><h1>Instructions for Forms 1098-E and 1098-T (2026)</h1>',
+    '<h4 class="role-hd1">Specific Instructions for Form 1098-E</h4><h4 class="role-hd2"><a name="e1"></a>Box 1. Student Loan Interest Received by Lender</h4><p>Enter the interest received on the student loan.</p>',
+    '<h4 class="role-hd1">Specific Instructions for Form 1098-T</h4><h4 class="role-hd2"><a name="ed"></a>Electronic delivery of Form 1098-T.</h4><p>You may furnish Form 1098-T electronically. The statement shows the amount in box 1 and the other boxes of Form 1098-T for the student.</p>',
+    '<h4 class="role-hd2"><a name="t1"></a>Box 1. Payments Received for Qualified Tuition and Related Expenses</h4><p>Enter the total amount of payments received for qualified tuition and related expenses.</p>',
+    '<h4 class="role-hd2"><a name="t10"></a>Box 10. Insurance Contract Reimbursements or Refunds</h4><p>Enter the total amount of reimbursements or refunds of qualified tuition.</p>',
+    '<p>Page Last Reviewed or Updated: 01-Dec-2026</p></main>',
+  ].join('');
+  it('"1098-T Box 1" ranks the Box 1 heading first and never returns Box 10 or 1098-E', async () => {
+    __setFetcher((async () => ok(html)) as never);
+    const g = (await getPublicSource({ source: 'irs_1098t', ref: 'i1098et', terms: ['1098-T Box 1'], max_passages: 3 })) as any;
+    expect(g.passages[0].pinpoint).toMatch(/Form 1098-T, Box 1\. Payments Received/);
+    expect(g.passages.map((p: any) => p.pinpoint).join(' ')).not.toMatch(/Box 10|Form 1098-E,/);
+    const s = (await searchPublicSources({ source: 'irs_1098t', terms: ['1098-T Box 1'] })) as any;
+    expect(s.results[0].snippet).toMatch(/Box 1\. Payments Received/);
+  });
+});
+
+describe('Federal Register: operative text first', () => {
+  const raw = [
+    'SUMMARY: The Department amends the loan limits.',
+    '',
+    'Graduate Professional',
+    '',
+    '    Credential level      Federal loan     Federal loan',
+    '    Graduate              borrowers        disbursements over the annual loan limits',
+    '',
+    'The loan limits for graduate students reduce the average loan amounts in the analysis of loan limits.',
+    '',
+    '[[Page 23880]]',
+    '',
+    'List of Subjects in 34 CFR Part 685',
+    '',
+    'PART 685--WILLIAM D. FORD FEDERAL DIRECT LOAN PROGRAM',
+    '',
+    '10. Section 685.203 is amended by:',
+    '',
+    'Sec.  685.203  Loan Limits.',
+    '',
+    '    (iv) Loan limits for graduate and professional students for periods of enrollment beginning on or after July 1, 2026.',
+  ].join('\n');
+  it('table fragments are never headings; amendatory text carries its CFR section', () => {
+    const b = frBlocks(raw);
+    expect(b.map((x: any) => x.heading)).not.toContain('Graduate Professional');
+    const amend = b.find((x: any) => x.amendatory);
+    expect(amend).toMatchObject({ cfr_section: '685.203', heading: 'Sec. 685.203 Loan Limits.' });
+  });
+  it('a final rule ranks its regulatory text above impact analysis and lists exact amended sections', async () => {
+    __setFetcher((async (url: string) =>
+      url.includes('/documents/2026-08556.json')
+        ? ok(JSON.stringify({ title: 'Final Regulations', type: 'Rule', volume: 91, start_page: 23800, raw_text_url: 'https://www.federalregister.gov/x.txt', cfr_references: [{ title: 34, part: '685' }], regulation_id_numbers: [] }))
+        : ok(raw)) as never);
+    const g = (await getPublicSource({ source: 'federal_register', ref: '2026-08556', terms: ['loan limits', 'graduate'], max_passages: 2 })) as any;
+    expect(g.passages[0].pinpoint).toBe('91 FR 23880, Sec. 685.203 Loan Limits. (regulatory text, amending 34 CFR 685.203)');
+    expect(g.related).toEqual(expect.arrayContaining([{ relation: 'amends_cfr_section', source: 'ecfr', ref: '34 CFR 685.203' }, { relation: 'cfr_part_referenced', source: 'ecfr', ref: '34 CFR 685' }]));
+  });
+});
+
+describe("what's new: accounting and partial failures", () => {
+  it('eCFR updates are scoped to student aid and 1098-T rules, with total and returned counts', async () => {
+    const v = (items: [string, string][]) => ok(JSON.stringify({ content_versions: items.map(([identifier, name]) => ({ identifier, name, substantive: true, type: 'section', date: '2026-12-02', issue_date: '2026-12-02' })) }));
+    __setFetcher((async (url: string) =>
+      url.includes('title-34')
+        ? v([['75.1', 'Unrelated grants'], ['685.203', 'Loan limits'], ['685.204', 'Deferment'], ['668.34', 'SAP'], ['690.63', 'Pell']])
+        : v([['1.401-1', 'Retirement'], ['1.6050S-1', 'Form 1098-T'], ['1.25A-5', 'Credits']])) as never);
+    const w = (await whatsNew({ sources: ['ecfr'], since: '2026-12-01', limit_per_source: 5 })) as any;
+    const e = w.sources[0];
+    expect(e.total_found).toBe(6);
+    expect(e.returned).toBe(5);
+    expect(e.items).toHaveLength(5);
+    expect(e.items.map((i: any) => i.ref).join(' ')).not.toMatch(/75\.1|1\.401/);
+    expect(e.scope).toMatch(/Title 34 parts 600-699/);
+    expect(ecfrInScope('34', '75.1')).toBe(false);
+    expect(ecfrInScope('26', '1.6050S-1')).toBe(true);
+  });
+  it('a partial IRS failure is reported as partial with the pages that failed', async () => {
+    __setFetcher((async (url: string) => {
+      if (url.endsWith('/instructions/i1098et')) return ok('<main><h1>Instructions (2026)</h1><h4 class="role-hd1">Box 1. Payments</h4><p>Enter payments received.</p><p>Page Last Reviewed or Updated: 05-Dec-2026</p></main>');
+      throw new UpstreamError('http_error', 'www.irs.gov', 503);
+    }) as never);
+    const w = (await whatsNew({ sources: ['irs_1098t'], since: '2026-12-01' })) as any;
+    expect(w.sources[0].check_status).toBe('partial');
+    expect(w.sources[0].could_not_check).toEqual(['about-form-1098-t', 'i1099gi', 'p970', 'iris']);
+  });
+});
+
+describe('request boundary: numbers need a word', () => {
+  it('refuses bare numbers and number runs without echoing them', () => {
+    for (const t of ['1234', '150', '12 34', 'edit 12 34 56']) {
+      const e = refusal(() => checkTerms([t]));
+      expect(e).toBeInstanceOf(BoundaryError);
+      expect(e.message).not.toContain('1234');
+      expect(e.message).not.toContain('34 56');
+    }
+    expect(refusal(() => checkTerms(['edit 1', 'edit 2', 'edit 3', 'edit 4', 'edit 5', 'edit 6 7']))).toBeInstanceOf(BoundaryError);
+    expect(checkTerms(['edit 150', 'box 1', '1098-t box 1', '2026-27 isir'])).toEqual(['edit 150', 'box 1', '1098-t box 1', '2026-27 isir']);
+  });
+  it('limits words per term', () => {
+    expect(refusal(() => checkTerms(['student loan grant award aid school level']))).toBeInstanceOf(BoundaryError);
+  });
+});
+
+describe('GovInfo key scoping', () => {
+  it('a key is only ever sent to api.govinfo.gov', async () => {
+    const key = canary();
+    process.env.HECM_TEST_KEY = key;
+    const f = vi.fn();
+    vi.stubGlobal('fetch', f);
+    await expect(officialFetch('https://www.federalregister.gov/api/v1/documents.json', { apiKeyEnv: 'HECM_TEST_KEY' })).rejects.toMatchObject({ reason: 'host_not_allowed' });
+    expect(f).not.toHaveBeenCalled();
+    delete process.env.HECM_TEST_KEY;
+  });
+  it('a redirect to another host drops the key, and errors and results never carry it', async () => {
+    const key = canary();
+    process.env.HECM_TEST_KEY = key;
+    const seen: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (u: URL) => {
+      seen.push(String(u));
+      if (u.hostname === 'api.govinfo.gov') return new Response(null, { status: 302, headers: { location: `https://www.govinfo.gov/content/pkg/x.htm?api_key=${key}` } });
+      return new Response('ok', { status: 200 });
+    }));
+    const d = await officialFetch('https://api.govinfo.gov/packages/x', { apiKeyEnv: 'HECM_TEST_KEY' });
+    expect(seen[0]).toContain(key);
+    expect(seen[1]).not.toContain(key);
+    expect(JSON.stringify(d)).not.toContain(key);
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('no', { status: 500 })));
+    const e = await officialFetch('https://api.govinfo.gov/packages/x', { apiKeyEnv: 'HECM_TEST_KEY' }).catch((x) => x);
+    expect(e).toBeInstanceOf(UpstreamError);
+    expect(`${e.message} ${JSON.stringify(e)}`).not.toContain(key);
+    delete process.env.HECM_TEST_KEY;
+  });
+});
+
+describe('describe_public_sources lists the PDF index', () => {
+  it('shows each indexed volume with its official PDF hash', () => {
+    const d = describeSources() as any;
+    expect(d.pdf_index.map((x: any) => x.ref)).toEqual(expect.arrayContaining(['index/cod-2627-vol2', 'index/fsg-2627-vol5']));
+  });
+});

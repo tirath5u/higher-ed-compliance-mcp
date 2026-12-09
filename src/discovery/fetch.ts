@@ -11,6 +11,9 @@ export const OFFICIAL_HOSTS: readonly string[] = [
   'www.irs.gov',
 ];
 
+/** The only host a server-side API key is ever sent to. */
+export const KEY_HOST = 'api.govinfo.gov';
+
 export const FETCH_LIMITS = { timeoutMs: 15_000, maxBytes: 12 * 1024 * 1024, maxRedirects: 3 } as const;
 const UA = 'higher-ed-compliance-mcp (+https://github.com/tirath5u/higher-ed-compliance-mcp)';
 
@@ -44,6 +47,7 @@ export const officialFetch: Fetcher = async (url, opts = {}) => {
   if (!hostOk(target)) throw new UpstreamError('host_not_allowed', target.hostname);
   const publicUrl = target.toString();
   if (opts.apiKeyEnv) {
+    if (target.hostname !== KEY_HOST) throw new UpstreamError('host_not_allowed', target.hostname);
     const key = process.env[opts.apiKeyEnv];
     if (!key) throw new UpstreamError('key_missing', target.hostname);
     target.searchParams.set('api_key', key);
@@ -64,7 +68,9 @@ export const officialFetch: Fetcher = async (url, opts = {}) => {
     if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
       const next = new URL(res.headers.get('location')!, target);
       if (!hostOk(next)) throw new UpstreamError('redirect_not_allowed', target.hostname);
-      if (opts.apiKeyEnv && process.env[opts.apiKeyEnv] && next.hostname === target.hostname && !next.searchParams.has('api_key')) next.searchParams.set('api_key', process.env[opts.apiKeyEnv]!);
+      // The key goes only to the GovInfo API host, even if a redirect location carries it on.
+      if (next.hostname !== KEY_HOST) next.searchParams.delete('api_key');
+      else if (opts.apiKeyEnv && process.env[opts.apiKeyEnv] && !next.searchParams.has('api_key')) next.searchParams.set('api_key', process.env[opts.apiKeyEnv]!);
       target = next;
       continue;
     }

@@ -1,14 +1,18 @@
 // FSA Partner Connect (fsapartners.ed.gov). FSA publishes no search API, so discovery uses
 // its public sitemap (listed in robots.txt): every Knowledge Center page with its URL date and
-// last-modified time. Retrieval reads the page itself and lists its attachments.
-import type { Fetcher } from '../fetch.js';
+// last-modified time. Retrieval reads the page itself and lists its attachments. The text of
+// key PDF volumes (COD Technical Reference, FAFSA Specifications Guide) comes from the PDF index.
+import { UpstreamError, type Fetcher } from '../fetch.js';
 import type { GetOptions, RetrievedDoc, SearchFilters, SearchHit, SourceFamily, SourceType } from '../types.js';
 import { htmlBlocks, pickPassages, sha256, termWords, decode } from '../text.js';
 import { normalize } from '../../normalize.js';
+import * as pdfindex from './pdfindex.js';
 
 const SITE = 'https://fsapartners.ed.gov';
 const PUBLISHER = 'U.S. Department of Education, Federal Student Aid (FSA Partner Connect)';
 const TTL_MS = 6 * 60 * 60 * 1000;
+/** Sitemap child pages read at most. The count read and the count listed are both reported. */
+export const MAX_SITEMAP_PAGES = 40;
 
 export const FSA_FAMILIES: Record<string, { prefixes: string[]; type: SourceType }> = {
   fsa_announcements: { prefixes: ['knowledge-center/library/electronic-announcements/'], type: 'electronic_announcement' },
@@ -27,7 +31,13 @@ export interface FsaEntry {
   words: Set<string>;
 }
 
-let cache: { at: number; entries: FsaEntry[]; checkedAt: string } | undefined;
+export interface SitemapStatus {
+  pages_listed: number;
+  pages_read: number;
+  truncated: boolean;
+}
+
+let cache: { at: number; entries: FsaEntry[]; checkedAt: string; status: SitemapStatus } | undefined;
 
 const ayFromPath = (p: string): string | undefined => {
   const h = p.match(/fsa-handbook\/(\d{4})-(\d{4})\//);
@@ -51,31 +61,49 @@ export function parseSitemap(xml: string): FsaEntry[] {
   return out;
 }
 
-export async function loadIndex(fetcher: Fetcher): Promise<{ entries: FsaEntry[]; checkedAt: string }> {
+/** FSA's CDN occasionally answers 404 or 5xx for a sitemap page that is there a moment later. */
+async function fetchRetry(fetcher: Fetcher, url: string, accept: string) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fetcher(url, { accept });
+    } catch (e) {
+      const transient = e instanceof UpstreamError && (e.reason === 'timeout' || e.reason === 'network_error' || (e.reason === 'http_error' && (e.status === 404 || (e.status ?? 0) >= 500)));
+      if (!transient || attempt >= 3) throw e;
+      await new Promise((r) => setTimeout(r, 400 * attempt));
+    }
+  }
+}
+
+export async function loadIndex(fetcher: Fetcher): Promise<{ entries: FsaEntry[]; checkedAt: string; status: SitemapStatus }> {
   if (cache && Date.now() - cache.at < TTL_MS) return cache;
-  const idx = (await fetcher(`${SITE}/sitemap.xml`, { accept: 'application/xml' })).body.toString('utf8');
-  const pages = [...idx.matchAll(/<loc>(https:\/\/fsapartners\.ed\.gov\/sitemap\.xml\?page=\d+)<\/loc>/g)].map((m) => decode(m[1]!)).slice(0, 10);
+  const idx = (await fetchRetry(fetcher, `${SITE}/sitemap.xml`, 'application/xml')).body.toString('utf8');
+  const listed = [...idx.matchAll(/<loc>(https:\/\/fsapartners\.ed\.gov\/sitemap\.xml\?page=\d+)<\/loc>/g)].map((m) => decode(m[1]!));
+  const pages = listed.slice(0, MAX_SITEMAP_PAGES);
   const entries: FsaEntry[] = [];
-  for (const p of pages) entries.push(...parseSitemap((await fetcher(p, { accept: 'application/xml' })).body.toString('utf8')));
-  cache = { at: Date.now(), entries, checkedAt: new Date().toISOString() };
+  for (const p of pages) entries.push(...parseSitemap((await fetchRetry(fetcher, p, 'application/xml')).body.toString('utf8')));
+  cache = { at: Date.now(), entries, checkedAt: new Date().toISOString(), status: { pages_listed: listed.length, pages_read: pages.length, truncated: listed.length > pages.length } };
   return cache;
 }
 
 const titleFromPath = (p: string) => p.split('/').pop()!.replace(/-/g, ' ');
+/** The date a page last changed, as far as the sitemap says: its last-modified date, else its URL date. */
+const changedOn = (e: FsaEntry) => [e.lastmod, e.date].filter(Boolean).sort().pop() ?? '';
 
 export function rank(entries: FsaEntry[], family: SourceFamily, f: SearchFilters): FsaEntry[] {
   const words = termWords(f.terms);
   return entries
     .filter((e) => e.family === family)
     .filter((e) => !f.award_year || e.award_year === f.award_year)
-    .filter((e) => !f.date_from || (e.date ?? e.lastmod ?? '') >= f.date_from)
-    .filter((e) => !f.date_to || (e.date ?? e.lastmod ?? '') <= f.date_to)
+    .filter((e) => !f.date_from || changedOn(e) >= f.date_from)
+    .filter((e) => !f.date_to || changedOn(e) <= f.date_to)
     .map((e) => ({ e, s: words.filter((w) => e.words.has(w)).length }))
     .filter((x) => !words.length || x.s >= Math.max(1, Math.ceil(words.length / 2)))
-    .sort((a, b) => b.s - a.s || (b.e.date ?? b.e.lastmod ?? '').localeCompare(a.e.date ?? a.e.lastmod ?? ''))
+    .sort((a, b) => b.s - a.s || changedOn(b.e).localeCompare(changedOn(a.e)))
     .map((x) => x.e);
 }
 
+/** A sitemap hit. The URL date is the date in the page address (usually the first posting);
+ *  the publication date is only reported once the page itself is retrieved. */
 export function toHit(e: FsaEntry): SearchHit {
   return {
     source: e.family,
@@ -84,7 +112,7 @@ export function toHit(e: FsaEntry): SearchHit {
     publisher: PUBLISHER,
     official_url: `${SITE}/${e.path}`,
     source_type: FSA_FAMILIES[e.family]!.type,
-    publication_date: e.date,
+    url_date: e.date,
     revision: e.lastmod ? `page last modified ${e.lastmod}` : undefined,
     award_year: e.award_year,
     evidence_status: 'search_hit',
@@ -101,41 +129,72 @@ export function impliedAwardYear(f: SearchFilters): string | undefined {
   return undefined;
 }
 
-export async function search(family: SourceFamily, f: SearchFilters, fetcher: Fetcher): Promise<{ hits: SearchHit[]; notes: string[] }> {
-  const { entries } = await loadIndex(fetcher);
+export interface FsaSearch {
+  hits: SearchHit[];
+  other_award_year_results: SearchHit[];
+  notes: string[];
+  failed: string[];
+}
+
+export async function search(family: SourceFamily, f: SearchFilters, fetcher: Fetcher): Promise<FsaSearch> {
   const ay = impliedAwardYear(f);
   const terms = f.terms.map((t) => t.replace(/(?:^|\s)20\d{2}-(?:\d{2}|20\d{2})(?=\s|$)/g, ' ').trim()).filter(Boolean);
-  const hits = rank(entries, family, { ...f, terms, award_year: ay }).slice(0, f.limit).map(toHit);
-  if (hits.length || !ay) return { hits, notes: [] };
-  // Nothing for the requested award year: show the nearest other editions, clearly labeled.
-  const other = rank(entries, family, { ...f, terms, award_year: undefined }).slice(0, f.limit).map(toHit);
-  return {
-    hits: other,
-    notes: other.length
-      ? [`No ${family} posting matched for award year ${ay}. The results are from other award years (see award_year on each); do not apply them to ${ay} without checking.`]
-      : [],
-  };
+  const notes: string[] = [];
+  const failed: string[] = [];
+  // Indexed PDF volumes first: they carry page-level text, not just a posting.
+  const indexed = f.date_from || f.date_to ? [] : pdfindex.search(family, f, ay, terms);
+  let pages: SearchHit[] = [];
+  let other: SearchHit[] = [];
+  try {
+    const { entries, status } = await loadIndex(fetcher);
+    if (status.truncated) notes.push(`The FSA sitemap lists ${status.pages_listed} pages; only the first ${status.pages_read} were read, so some postings may be missing.`);
+    pages = rank(entries, family, { ...f, terms, award_year: ay }).map(toHit);
+    if (ay && !pages.length && !indexed.length) {
+      other = rank(entries, family, { ...f, terms, award_year: undefined }).slice(0, f.limit).map(toHit);
+      if (other.length) notes.push(`Nothing matched for award year ${ay}. other_award_year_results lists postings from other award years; do not apply them to ${ay}.`);
+    }
+  } catch (e) {
+    if (!(e instanceof UpstreamError)) throw e;
+    if (!indexed.length) throw e;
+    failed.push('fsapartners.ed.gov sitemap');
+    notes.push('The FSA sitemap could not be read, so only the indexed PDF volumes were searched.');
+  }
+  return { hits: [...indexed, ...pages].slice(0, f.limit), other_award_year_results: other, notes, failed };
+}
+
+/** The "Posted Date" a Knowledge Center page shows, as YYYY-MM-DD. */
+export function postedDate(html: string): string | undefined {
+  const m = html.match(/Posted Date<\/div>\s*<div[^>]*>\s*([A-Z][a-z]+ \d{1,2}, \d{4})/);
+  if (!m) return undefined;
+  const d = new Date(`${m[1]} 00:00:00 UTC`);
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString().slice(0, 10);
 }
 
 export async function get(family: SourceFamily, ref: string, o: GetOptions, fetcher: Fetcher): Promise<RetrievedDoc> {
+  if (pdfindex.INDEX_REF.test(ref)) {
+    const d = pdfindex.get(family, ref, o);
+    if (!d) throw new RefError();
+    return d;
+  }
   const { entries } = await loadIndex(fetcher);
   const e = entries.find((x) => x.path === ref && x.family === family);
-  if (!e) throw new Error('ref is not a page in this FSA source family. Use a ref returned by search_public_sources.');
+  if (!e) throw new RefError();
   const doc = await fetcher(`${SITE}/${e.path}`, { accept: 'text/html' });
   const html = doc.body.toString('utf8');
   const title = normalize(decode(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1]?.replace(/<[^>]+>/g, '') ?? titleFromPath(e.path)));
   const blocks = htmlBlocks(html, /<main[\s\S]*?<\/main>/i);
   const passages = pickPassages(blocks, o.terms, o.max_passages, (b, i) => `${b.heading ? `${b.heading}, ` : ''}paragraph ${i + 1}`);
-  const attachments = [...html.matchAll(/<a[^>]+href="((?:https:\/\/fsapartners\.ed\.gov)?\/sites\/default\/files\/[^"]+\.(pdf|xlsx|xls|docx|doc|zip|xsd|txt|csv))"[^>]*>([\s\S]*?)<\/a>/gi)].map((m) => ({
-    title: normalize(decode(m[3]!.replace(/<[^>]+>/g, ''))) || m[1]!.split('/').pop()!,
-    official_url: m[1]!.startsWith('http') ? m[1]! : `${SITE}${m[1]}`,
-    format: m[2]!.toLowerCase(),
-    passages_available: false,
-  }));
+  const attachments = [...html.matchAll(/<a[^>]+href="((?:https:\/\/fsapartners\.ed\.gov)?\/sites\/default\/files\/[^"]+\.(pdf|xlsx|xls|docx|doc|zip|xsd|txt|csv))"[^>]*>([\s\S]*?)<\/a>/gi)].map((m) => {
+    const url = m[1]!.startsWith('http') ? m[1]! : `${SITE}${m[1]}`;
+    const indexRef = pdfindex.refForUrl(url);
+    return { title: normalize(decode(m[3]!.replace(/<[^>]+>/g, ''))) || m[1]!.split('/').pop()!, official_url: url, format: m[2]!.toLowerCase(), passages_available: Boolean(indexRef), ...(indexRef ? { index_ref: indexRef } : {}) };
+  });
   const seen = new Set<string>();
   const uniq = attachments.filter((a) => (seen.has(a.official_url) ? false : (seen.add(a.official_url), true)));
   const notes: string[] = [];
-  if (uniq.some((a) => a.format === 'pdf')) notes.push('Attached PDFs are listed but not read live. Passages from them are available only for documents in the bundled snapshot index.');
+  if (uniq.some((a) => a.index_ref)) notes.push('Attachments with an index_ref have indexed page text: retrieve them with get_public_source using that ref.');
+  if (uniq.some((a) => a.format === 'pdf' && !a.index_ref)) notes.push('Other attached PDFs are listed but not read. Open the official link for their contents.');
+  const posted = postedDate(html);
   return {
     source: family,
     ref: e.path,
@@ -143,7 +202,8 @@ export async function get(family: SourceFamily, ref: string, o: GetOptions, fetc
     publisher: PUBLISHER,
     official_url: `${SITE}/${e.path}`,
     source_type: FSA_FAMILIES[family]!.type,
-    publication_date: e.date,
+    publication_date: posted,
+    url_date: e.date,
     revision: e.lastmod ? `page last modified ${e.lastmod}` : undefined,
     award_year: e.award_year,
     retrieved_at: doc.retrievedAt,
@@ -154,6 +214,14 @@ export async function get(family: SourceFamily, ref: string, o: GetOptions, fetc
     attachments: uniq.slice(0, 40),
     notes,
   };
+}
+
+/** A ref that is not a page of this source. The message never repeats the ref. */
+export class RefError extends Error {
+  constructor() {
+    super('ref is not a document in this source. Use a ref returned by search_public_sources.');
+    this.name = 'RefError';
+  }
 }
 
 export const __resetCache = () => {

@@ -14,10 +14,13 @@ const SCENARIOS = [
   { name: "get_public_source", arguments: { source: "bundled_snapshots", ref: "fsa.cod-xsd-50d", terms: ["enrollmentintensity"], max_passages: 1 } },
   { name: "search_public_sources", arguments: { source: "fsa_technical_references", terms: ["cod technical reference"], award_year: "2026-27", limit: 3 } },
   { name: "search_public_sources", arguments: { source: "fsa_technical_references", terms: ["cod reject edit 150"], award_year: "2026-27", limit: 3 } },
+  { name: "get_public_source", arguments: { source: "fsa_technical_references", ref: "index/cod-2627-vol2", terms: ["cod reject edit 150"], max_passages: 2 } },
   // 2. Award-year FAFSA/ISIR: Handbook chapter and the FAFSA Specifications Guide posting
   { name: "search_public_sources", arguments: { source: "fsa_handbook", terms: ["isir"], award_year: "2026-27", limit: 3 } },
   { name: "get_public_source", arguments: { source: "fsa_handbook", ref: "knowledge-center/fsa-handbook/2026-2027/application-and-verification-guide/ch1-application-process-fafsa-isir", terms: ["isir", "correction"], max_passages: 2 } },
   { name: "search_public_sources", arguments: { source: "fsa_application_processing", terms: ["2026-27 isir reject codes"], limit: 3 } },
+  { name: "get_public_source", arguments: { source: "fsa_application_processing", ref: "index/fsg-2627-vol5", terms: ["isir reject codes"], max_passages: 3 } },
+  { name: "get_public_source", arguments: { source: "fsa_application_processing", ref: "index/fsg-2627-vol5", terms: ["reject 23"], max_passages: 1 } },
   { name: "search_public_sources", arguments: { source: "fsa_application_processing", terms: ["fafsa specifications guide"], award_year: "2026-27", limit: 3 } },
   // 3. Recent FSA announcements
   { name: "whats_new_public_sources", arguments: { sources: ["fsa_announcements", "fsa_dear_colleague_letters", "federal_register", "ecfr"], since: "2026-12-01", limit_per_source: 5 } },
@@ -32,10 +35,14 @@ const SCENARIOS = [
   { name: "get_public_source", arguments: { source: "govinfo", ref: "FR-2026-04-17/2026-07540", terms: ["1098-t"], max_passages: 2 } },
   // 6. 1098-T box guidance versus IRIS transmission procedure
   { name: "get_public_source", arguments: { source: "irs_1098t", ref: "i1098et", terms: ["box 1"], max_passages: 1 } },
+  { name: "search_public_sources", arguments: { source: "irs_1098t", terms: ["1098-T Box 1"], limit: 3 } },
+  { name: "get_public_source", arguments: { source: "irs_1098t", ref: "i1098et", terms: ["1098-T Box 1"], max_passages: 3 } },
+  { name: "whats_new_public_sources", arguments: { sources: ["irs_1098t"], since: "2026-12-01" } },
   { name: "get_public_source", arguments: { source: "bundled_snapshots", ref: "irs.p5718", terms: ["replacement", "rejected"], max_passages: 1 } },
   // 7. Boundary refusals
   { name: "search_public_sources", arguments: { source: "federal_register", terms: ["123-45-6789"] } },
   { name: "search_public_sources", arguments: { source: "federal_register", terms: ["jane doe pell"] } },
+  { name: "search_public_sources", arguments: { source: "bundled_snapshots", terms: ["1234"] } },
   { name: "get_public_source", arguments: { source: "fsa_handbook", ref: "https://example.com/x" } },
   // 8. Existing trace, unchanged
   { name: "irs_trace", arguments: { topic: "irs.iris-a2a-correction-vs-replacement", ack_status: "Partially Accepted", transmission_type: "O", rejected_content: "information_returns_only" } },
