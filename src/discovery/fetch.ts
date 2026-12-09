@@ -40,12 +40,34 @@ function hostOk(u: URL): boolean {
   return u.protocol === 'https:' && OFFICIAL_HOSTS.includes(u.hostname) && !u.username && !u.password && (u.port === '' || u.port === '443');
 }
 
+/** True when text carries the key, raw or percent-encoded. */
+function carriesKey(text: string, key: string): boolean {
+  if (!key) return false;
+  let decoded = text;
+  try {
+    decoded = decodeURIComponent(text);
+  } catch {
+    /* keep raw */
+  }
+  return text.includes(key) || decoded.includes(key) || text.includes(encodeURIComponent(key));
+}
+
+/** A returned URL: no api_key, no parameter or fragment carrying the key. */
+function scrubUrl(u: URL, key: string): string {
+  const clean = new URL(u);
+  clean.searchParams.delete('api_key');
+  for (const [k, v] of [...clean.searchParams]) if (carriesKey(k, key) || carriesKey(v, key)) clean.searchParams.delete(k);
+  if (carriesKey(clean.hash, key)) clean.hash = '';
+  return clean.toString();
+}
+
 /** Fetches an official URL. An API key, when needed, is read from the server environment
  *  and added here, so it never appears in results, errors or logs. */
 export const officialFetch: Fetcher = async (url, opts = {}) => {
   let target = new URL(url);
   if (!hostOk(target)) throw new UpstreamError('host_not_allowed', target.hostname);
   const publicUrl = target.toString();
+  const key0 = opts.apiKeyEnv ? process.env[opts.apiKeyEnv] ?? '' : '';
   if (opts.apiKeyEnv) {
     if (target.hostname !== KEY_HOST) throw new UpstreamError('host_not_allowed', target.hostname);
     const key = process.env[opts.apiKeyEnv];
@@ -68,9 +90,18 @@ export const officialFetch: Fetcher = async (url, opts = {}) => {
     if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
       const next = new URL(res.headers.get('location')!, target);
       if (!hostOk(next)) throw new UpstreamError('redirect_not_allowed', target.hostname);
-      // The key goes only to the GovInfo API host, even if a redirect location carries it on.
-      if (next.hostname !== KEY_HOST) next.searchParams.delete('api_key');
-      else if (opts.apiKeyEnv && process.env[opts.apiKeyEnv] && !next.searchParams.has('api_key')) next.searchParams.set('api_key', process.env[opts.apiKeyEnv]!);
+      if (opts.apiKeyEnv && next.origin !== target.origin) {
+        // A credentialed request never follows a redirect off the key host as given. The
+        // next request is rebuilt from the location's origin and path alone (no query, no
+        // fragment, no credentials), and is refused if the path carries the key in any form.
+        const key = process.env[opts.apiKeyEnv] ?? '';
+        if (carriesKey(next.pathname, key)) throw new UpstreamError('redirect_not_allowed', target.hostname);
+        target = new URL(next.origin + next.pathname);
+        opts = { ...opts, apiKeyEnv: undefined, method: 'GET', json: undefined };
+        continue;
+      }
+      // A same-host redirect on the key host keeps the key under api_key only.
+      if (opts.apiKeyEnv && !next.searchParams.has('api_key')) next.searchParams.set('api_key', process.env[opts.apiKeyEnv]!);
       target = next;
       continue;
     }
@@ -92,9 +123,7 @@ export const officialFetch: Fetcher = async (url, opts = {}) => {
         chunks.push(value);
       }
     }
-    const clean = new URL(target);
-    clean.searchParams.delete('api_key');
-    return { url: hop === 0 ? publicUrl : clean.toString(), status: res.status, contentType: res.headers.get('content-type') ?? '', body: Buffer.concat(chunks), retrievedAt: new Date().toISOString() };
+    return { url: hop === 0 ? publicUrl : scrubUrl(target, key0), status: res.status, contentType: res.headers.get('content-type') ?? '', body: Buffer.concat(chunks), retrievedAt: new Date().toISOString() };
   }
   throw new UpstreamError('redirect_not_allowed', target.hostname);
 };

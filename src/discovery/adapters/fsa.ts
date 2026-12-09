@@ -11,6 +11,8 @@ import * as pdfindex from './pdfindex.js';
 const SITE = 'https://fsapartners.ed.gov';
 const PUBLISHER = 'U.S. Department of Education, Federal Student Aid (FSA Partner Connect)';
 const TTL_MS = 6 * 60 * 60 * 1000;
+/** A sitemap read with failed pages is kept only briefly, so the next call tries those pages again. */
+const PARTIAL_TTL_MS = 2 * 60 * 1000;
 /** Sitemap child pages read at most. The count read and the count listed are both reported. */
 export const MAX_SITEMAP_PAGES = 40;
 
@@ -35,6 +37,8 @@ export interface SitemapStatus {
   pages_listed: number;
   pages_read: number;
   truncated: boolean;
+  /** Sitemap pages that could not be read after retries, as "sitemap page N". */
+  failed_pages: string[];
 }
 
 let cache: { at: number; entries: FsaEntry[]; checkedAt: string; status: SitemapStatus } | undefined;
@@ -75,13 +79,25 @@ async function fetchRetry(fetcher: Fetcher, url: string, accept: string) {
 }
 
 export async function loadIndex(fetcher: Fetcher): Promise<{ entries: FsaEntry[]; checkedAt: string; status: SitemapStatus }> {
-  if (cache && Date.now() - cache.at < TTL_MS) return cache;
+  if (cache && Date.now() - cache.at < (cache.status.failed_pages.length ? PARTIAL_TTL_MS : TTL_MS)) return cache;
   const idx = (await fetchRetry(fetcher, `${SITE}/sitemap.xml`, 'application/xml')).body.toString('utf8');
   const listed = [...idx.matchAll(/<loc>(https:\/\/fsapartners\.ed\.gov\/sitemap\.xml\?page=\d+)<\/loc>/g)].map((m) => decode(m[1]!));
   const pages = listed.slice(0, MAX_SITEMAP_PAGES);
   const entries: FsaEntry[] = [];
-  for (const p of pages) entries.push(...parseSitemap((await fetchRetry(fetcher, p, 'application/xml')).body.toString('utf8')));
-  cache = { at: Date.now(), entries, checkedAt: new Date().toISOString(), status: { pages_listed: listed.length, pages_read: pages.length, truncated: listed.length > pages.length } };
+  const failed: string[] = [];
+  let lastError: UpstreamError | undefined;
+  // One unreadable page does not discard the pages that were read: it is reported instead.
+  for (const p of pages) {
+    try {
+      entries.push(...parseSitemap((await fetchRetry(fetcher, p, 'application/xml')).body.toString('utf8')));
+    } catch (e) {
+      if (!(e instanceof UpstreamError)) throw e;
+      lastError = e;
+      failed.push(`fsapartners.ed.gov sitemap page ${new URL(p).searchParams.get('page') ?? '?'}`);
+    }
+  }
+  if (pages.length && failed.length === pages.length) throw lastError!;
+  cache = { at: Date.now(), entries, checkedAt: new Date().toISOString(), status: { pages_listed: listed.length, pages_read: pages.length - failed.length, truncated: listed.length > pages.length, failed_pages: failed } };
   return cache;
 }
 
@@ -147,7 +163,11 @@ export async function search(family: SourceFamily, f: SearchFilters, fetcher: Fe
   let other: SearchHit[] = [];
   try {
     const { entries, status } = await loadIndex(fetcher);
-    if (status.truncated) notes.push(`The FSA sitemap lists ${status.pages_listed} pages; only the first ${status.pages_read} were read, so some postings may be missing.`);
+    if (status.truncated) notes.push(`The FSA sitemap lists ${status.pages_listed} pages; only the first ${MAX_SITEMAP_PAGES} were requested, so some postings may be missing.`);
+    if (status.failed_pages.length) {
+      failed.push(...status.failed_pages);
+      notes.push(`${status.failed_pages.length} FSA sitemap page(s) could not be read; postings listed there are missing from these results.`);
+    }
     pages = rank(entries, family, { ...f, terms, award_year: ay }).map(toHit);
     if (ay && !pages.length && !indexed.length) {
       other = rank(entries, family, { ...f, terms, award_year: undefined }).slice(0, f.limit).map(toHit);
@@ -176,8 +196,10 @@ export async function get(family: SourceFamily, ref: string, o: GetOptions, fetc
     if (!d) throw new RefError();
     return d;
   }
-  const { entries } = await loadIndex(fetcher);
+  const { entries, status } = await loadIndex(fetcher);
   const e = entries.find((x) => x.path === ref && x.family === family);
+  // With sitemap pages unread, a missing ref may sit on one of them: that is an outage, not "not found".
+  if (!e && status.failed_pages.length) throw new UpstreamError('http_error', 'fsapartners.ed.gov');
   if (!e) throw new RefError();
   const doc = await fetcher(`${SITE}/${e.path}`, { accept: 'text/html' });
   const html = doc.body.toString('utf8');
