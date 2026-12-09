@@ -4,13 +4,15 @@
 
 > Public-source decision support. Not legal or tax advice, and not an official U.S. Department of Education or IRS tool.
 
-**Quick start** (about five minutes, no account or API key, needs [Node.js 24+](https://nodejs.org)):
+**Quickest: use the hosted server.** Add `https://hecm.myproduct.life/mcp` as a remote MCP server (Streamable HTTP) in any AI app that accepts one. No install, no account, no API key. Setup steps are in [docs/INSTALL.md](docs/INSTALL.md#hosted-server-no-install).
+
+**Or run it on your own computer** (about five minutes, no account or API key, needs [Node.js 24+](https://nodejs.org)):
 
 1. Add it to your AI app as an MCP server with the command `npx -y higher-ed-compliance-mcp`. Exact steps for Claude Desktop, Claude Code, Codex CLI, Cursor and other MCP apps, on Windows, macOS and Linux, are in [docs/INSTALL.md](docs/INSTALL.md). To install without npm, download the tarball from the [latest release](https://github.com/tirath5u/higher-ed-compliance-mcp/releases/latest) instead.
 2. Restart the app and ask: *"Using higher-ed-compliance, our original IRIS 1098-T transmission came back Partially Accepted, and the rejected submissions were 1098-T returns. Correction or replacement?"*
 3. Expect a follow-up question when a fact is missing (for example, whether the transmission was an original, a replacement or a correction). That is the tool working as designed: it asks rather than guesses.
 
-It runs on your own computer, so it works with AI apps that can run a local MCP server, for example Claude Desktop, Claude Code, Codex CLI, Cursor and Antigravity. Browser-only chat apps (web ChatGPT, Copilot or Gemini, for example) cannot use it until the hosted version on the [roadmap](#roadmap) exists.
+The local version works with AI apps that can run a local MCP server, for example Claude Desktop, Claude Code, Codex CLI, Cursor and Antigravity. The hosted server works with apps that accept a remote MCP server URL. Both give the same answers from the same bundled documents.
 
 ---
 
@@ -43,7 +45,7 @@ Think of it as a reference desk with a short shelf. Today it holds IRS Pub 5718 
 
 ## What it answers today
 
-Version 0.2.4 covers two topics. More are planned (see [Roadmap](#roadmap)).
+Version 0.3.0 covers two topics. More are planned (see [Roadmap](#roadmap)).
 
 ### 1. IRS Form 1098-T: correction or replacement? (IRIS A2A)
 
@@ -130,9 +132,9 @@ flowchart LR
 | Released | COD schema 5.0e rollout and response behavior |
 | Released (v0.2.1) | Hash-pinned dependency tree bundled in the tarball |
 | Released (v0.2.4) | Published on npm: `npx -y higher-ed-compliance-mcp` |
+| Released (v0.3.0) | Hosted server at `https://hecm.myproduct.life/mcp` (free, stateless, no login) |
 | Next | IRIS record identifiers on resent corrections by original intake system; the four IRIS cases in [issue #1](https://github.com/tirath5u/higher-ed-compliance-mcp/issues/1) once the IRS publishes guidance |
 | Planned | More traces across COD, the FSA Handbook and IRS 1098-T rules; deterministic calculators with published receipts |
-| Planned | A hosted (HTTP) connection so web-based assistants can use it |
 
 ---
 
@@ -145,13 +147,13 @@ Requires Node.js 24 or later. No API keys.
 ```sh
 git clone https://github.com/tirath5u/higher-ed-compliance-mcp.git
 cd higher-ed-compliance-mcp
-git checkout v0.2.4
+git checkout v0.3.0
 npm ci
 npm run build
 npm test            # traces, evidence integrity, isolation, launcher, readiness, packaging, docs, privacy gate
 ```
 
-Or install the release tarball from [Releases](https://github.com/tirath5u/higher-ed-compliance-mcp/releases) and check it against `SHA256SUMS.txt` (macOS/Linux: `sha256sum --ignore-missing -c SHA256SUMS.txt`; Windows PowerShell: `Get-FileHash .\higher-ed-compliance-mcp-0.2.4.tgz -Algorithm SHA256`, then compare with the line in `SHA256SUMS.txt`), then extract it. The runtime dependencies are bundled inside, so there is no `npm install` step. It also installs as an npm dependency (`npm install ./<tarball>`); see [docs/INSTALL.md](docs/INSTALL.md).
+Or install the release tarball from [Releases](https://github.com/tirath5u/higher-ed-compliance-mcp/releases) and check it against `SHA256SUMS.txt` (macOS/Linux: `sha256sum --ignore-missing -c SHA256SUMS.txt`; Windows PowerShell: `Get-FileHash .\higher-ed-compliance-mcp-0.3.0.tgz -Algorithm SHA256`, then compare with the line in `SHA256SUMS.txt`), then extract it. The runtime dependencies are bundled inside, so there is no `npm install` step. It also installs as an npm dependency (`npm install ./<tarball>`); see [docs/INSTALL.md](docs/INSTALL.md).
 
 Start command for any MCP client (stdio):
 
@@ -160,6 +162,8 @@ node <absolute path>/bin/launch.mjs
 ```
 
 `bin/launch.mjs` re-runs Node with `--permission --allow-fs-read=<package dir>`: no writes, no child processes, no workers, and a minimal environment. Per-client setup (Claude Code, Claude Desktop, Codex CLI, Antigravity) and Windows isolation checks are in [docs/INSTALL.md](docs/INSTALL.md).
+
+Hosted endpoint (Streamable HTTP, stateless, JSON responses): `POST https://hecm.myproduct.life/mcp`. It runs the same release tarball as a serverless function (`src/web.ts`, deployed from `deploy/vercel/`). `GET /healthz` reports the running version. See [SECURITY.md](SECURITY.md) for how the hosted isolation differs from the local one.
 
 ### Tools
 
@@ -192,7 +196,7 @@ The full contract, including every outcome value, is in [docs/CONNECTION-CONTRAC
 
 `status/capabilities.json` records `planned`, `source_verified`, `tested` and `released` separately. "Tested" is set only from a passing receipt in `receipts/`, written from a clean tree, whose commit must match `tested_commit`. The tag commit adds only the status file and the receipt. Each release attaches the tarball, local and CI receipts (Windows and Linux), a `verify-release` report (both install layouts run from the release tarball itself), a Docker isolation check (no network, read-only root, no capabilities, non-root, no ports, no volumes) and `SHA256SUMS.txt`. Pending ED or IRS rules are never part of a readiness claim.
 
-### Sources in v0.2.4
+### Sources in v0.3.0
 
 | ID | Source | Revision |
 |---|---|---|

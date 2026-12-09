@@ -1,17 +1,18 @@
-# Connection Contract (v0.2.4)
+# Connection Contract (v0.3.0)
 
 This is the public contract any client or agent integration (Claude, Codex, Antigravity, Gemini and others) uses to call this server. Integrate with this server. Do not build a second server for the same sources.
 
 ## Transport
 
-- **stdio only** in v0.x. Command: `node <install dir>/bin/launch.mjs`. No arguments, no environment variables, no API keys.
+- **stdio** (local). Command: `node <install dir>/bin/launch.mjs`. No arguments, no environment variables, no API keys.
 - The launcher starts `dist/main.js` under the Node permission model (`--permission --allow-fs-read=<install dir>`). The server exits with code 78 if that sandbox is not active.
 - The Node permission model has no network scope, so network access is refused by an in-process guard on every Node network entry point. It is best-effort; see [SECURITY.md](../SECURITY.md) for the isolation details and how to get a hard guarantee.
-- Streamable HTTP is planned for a later release and will keep the same tools and packet schema.
+- **Streamable HTTP** (hosted): `POST https://hecm.myproduct.life/mcp`. Stateless (no session ID, no server-initiated stream), JSON responses (`enableJsonResponse`). `GET` and `DELETE` on `/mcp` return 405. `GET /healthz` returns `{ ok, name, version }`. Limits: 64 KB per request body (413), about 60 requests a minute per client address (429 with `retry-after`), `Content-Type: application/json` required (415), malformed JSON returns 400 with JSON-RPC code -32700. Same tools, same packet schema and same answers as stdio.
+- The hosted server runs as a serverless function (`src/web.ts`), where the Node permission model is not available. The in-process network guard is on before the first request is served.
 
 ## Discovery
 
-`initialize` returns server `higher-ed-compliance-mcp`, version `0.2.4`, capability `tools` only (no resources, no prompts), and `instructions` containing the answer contract below.
+`initialize` returns server `higher-ed-compliance-mcp`, version `0.3.0`, capability `tools` only (no resources, no prompts), and `instructions` containing the answer contract below.
 
 `tools/list` returns exactly two tools. Each `inputSchema` has `additionalProperties: false`, and every string field is an enum.
 

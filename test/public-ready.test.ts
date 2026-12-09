@@ -60,6 +60,16 @@ describe('external review: claims match what the code does', () => {
     const i = doc('docs/INSTALL.md');
     for (const h of ['~/Library/Application Support/Claude/claude_desktop_config.json', '~/.cursor/mcp.json', '~/.codex/config.toml', 'which node', 'npx -y higher-ed-compliance-mcp']) expect(i).toContain(h);
   });
+  it('the hosted server is documented honestly in every public doc', () => {
+    const url = 'https://hecm.myproduct.life/mcp';
+    for (const f of ['README.md', 'docs/INSTALL.md', 'docs/CONNECTION-CONTRACT.md', 'SECURITY.md']) expect(doc(f), f).toContain(url);
+    expect(doc('docs/CONNECTION-CONTRACT.md')).not.toMatch(/Streamable HTTP is planned/);
+    expect(doc('README.md')).not.toMatch(/until the hosted version/);
+    const s = doc('SECURITY.md');
+    expect(s).toContain('## Hosted server');
+    expect(s).toMatch(/hosting platform keeps its own request logs/);
+    expect(s).toMatch(/cannot run under the Node permission model/);
+  });
   it('package metadata is ready for npm and the MCP Registry', () => {
     const p = JSON.parse(doc('package.json'));
     expect(p.private).toBeUndefined();
