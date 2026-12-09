@@ -96,13 +96,13 @@ function filtersOf(i: z.infer<typeof SearchInput>): SearchFilters {
   return { terms: checkTerms(i.terms ?? []), award_year: i.award_year, tax_year: i.tax_year, date_from: i.date_from, date_to: i.date_to, document_type: i.document_type, citation: i.citation, as_of: i.as_of, limit: i.limit ?? 8 };
 }
 
-async function searchOne(source: SourceFamily, f: SearchFilters): Promise<{ hits: SearchHit[]; failed?: string[] }> {
+async function searchOne(source: SourceFamily, f: SearchFilters): Promise<{ hits: SearchHit[]; failed?: string[]; notes?: string[] }> {
   if (source === 'federal_register') return { hits: await fr.search(f, fetcher) };
   if (source === 'ecfr') return { hits: await ecfr.search(f, fetcher) };
   if (source === 'govinfo') return { hits: await govinfo.search(f, fetcher) };
   if (source === 'irs_1098t') return irs.search(f, fetcher);
   if (source === 'bundled_snapshots') return { hits: bundled.search(f) };
-  return { hits: await fsa.search(source, f, fetcher) };
+  return fsa.search(source, f, fetcher);
 }
 
 const unavailable = (source: SourceFamily, e: unknown) => ({
@@ -117,8 +117,10 @@ export async function searchPublicSources(raw: unknown) {
   const f = filtersOf(i);
   const checkedAt = new Date().toISOString();
   try {
-    const { hits, failed } = await searchOne(i.source, f);
-    return { source: i.source, check_status: failed?.length ? 'partial' : 'checked', checked_at: checkedAt, coverage: COVERAGE[i.source], could_not_check: failed ?? [], result_count: hits.length, results: hits, note: 'These are search hits, not evidence. Retrieve a result with get_public_source before relying on it.' };
+    const { hits, failed, notes = [] } = await searchOne(i.source, f);
+    const cov = COVERAGE[i.source];
+    if (!hits.length && cov.missing) notes.push(`No results. Known gap for this source: ${cov.missing}`);
+    return { source: i.source, check_status: failed?.length ? 'partial' : 'checked', checked_at: checkedAt, coverage: cov, could_not_check: failed ?? [], result_count: hits.length, results: hits, notes, note: 'These are search hits, not evidence. Retrieve a result with get_public_source before relying on it.' };
   } catch (e) {
     if (e instanceof BoundaryError) throw e;
     return { ...unavailable(i.source, e), checked_at: checkedAt, coverage: COVERAGE[i.source], results: [] };

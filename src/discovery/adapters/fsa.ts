@@ -91,9 +91,30 @@ export function toHit(e: FsaEntry): SearchHit {
   };
 }
 
-export async function search(family: SourceFamily, f: SearchFilters, fetcher: Fetcher): Promise<SearchHit[]> {
+/** An award year named in the terms ("2026-27 isir") filters like award_year does. */
+export function impliedAwardYear(f: SearchFilters): string | undefined {
+  if (f.award_year) return f.award_year;
+  for (const t of f.terms) {
+    const m = t.match(/(?:^|\s)(20\d{2})-(\d{2}|20\d{2})(?:\s|$)/);
+    if (m) return `${m[1]}-${m[2]!.slice(-2)}`;
+  }
+  return undefined;
+}
+
+export async function search(family: SourceFamily, f: SearchFilters, fetcher: Fetcher): Promise<{ hits: SearchHit[]; notes: string[] }> {
   const { entries } = await loadIndex(fetcher);
-  return rank(entries, family, f).slice(0, f.limit).map(toHit);
+  const ay = impliedAwardYear(f);
+  const terms = f.terms.map((t) => t.replace(/(?:^|\s)20\d{2}-(?:\d{2}|20\d{2})(?=\s|$)/g, ' ').trim()).filter(Boolean);
+  const hits = rank(entries, family, { ...f, terms, award_year: ay }).slice(0, f.limit).map(toHit);
+  if (hits.length || !ay) return { hits, notes: [] };
+  // Nothing for the requested award year: show the nearest other editions, clearly labeled.
+  const other = rank(entries, family, { ...f, terms, award_year: undefined }).slice(0, f.limit).map(toHit);
+  return {
+    hits: other,
+    notes: other.length
+      ? [`No ${family} posting matched for award year ${ay}. The results are from other award years (see award_year on each); do not apply them to ${ay} without checking.`]
+      : [],
+  };
 }
 
 export async function get(family: SourceFamily, ref: string, o: GetOptions, fetcher: Fetcher): Promise<RetrievedDoc> {

@@ -9,7 +9,7 @@ import { checkTerms, BoundaryError, registerVocabulary } from '../dist/discovery
 import { officialFetch, UpstreamError } from '../dist/discovery/fetch.js';
 import { frBlocks } from '../dist/discovery/adapters/federal-register.js';
 import { ecfrBlocks } from '../dist/discovery/adapters/ecfr.js';
-import { parseSitemap, rank } from '../dist/discovery/adapters/fsa.js';
+import { parseSitemap, rank, impliedAwardYear } from '../dist/discovery/adapters/fsa.js';
 import * as bundled from '../dist/discovery/adapters/bundled.js';
 import { htmlBlocks, pickPassages } from '../dist/discovery/text.js';
 import { searchPublicSources, getPublicSource, whatsNew, __setFetcher, COVERAGE } from '../dist/discovery/tools.js';
@@ -125,6 +125,11 @@ describe('adapter parsing and pinpoints', () => {
     ]);
     const hits = rank(e, 'fsa_technical_references', { terms: ['cod technical reference'], award_year: '2026-27', limit: 5 });
     expect(hits.map((h) => h.award_year)).toEqual(['2026-27']);
+  });
+  it('an award year written in the terms filters like award_year', () => {
+    expect(impliedAwardYear({ terms: ['2026-27 isir reject codes'], limit: 5 })).toBe('2026-27');
+    expect(impliedAwardYear({ terms: ['2026-2027 cod technical reference'], limit: 5 })).toBe('2026-27');
+    expect(impliedAwardYear({ terms: ['box 1'], limit: 5 })).toBeUndefined();
   });
   it('IRS-style HTML: heading levels from role classes, anchors on headings', () => {
     const html = '<main><h4 class="title role-hd1"><a name="t"></a>Specific Instructions for Form 1098-T</h4><p>Intro text for the form.</p><h4 class="title role-hd2"><a name="b1"></a>Box 1. Payments Received</h4><p>Enter the total amount of payments received.</p></main>';
