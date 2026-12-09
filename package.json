@@ -33,7 +33,8 @@
     "node": ">=24"
   },
   "bin": {
-    "higher-ed-compliance-mcp": "bin/launch.mjs"
+    "higher-ed-compliance-mcp": "bin/launch.mjs",
+    "higher-ed-compliance-mcp-http": "bin/launch-http.mjs"
   },
   "files": [
     "bin",
