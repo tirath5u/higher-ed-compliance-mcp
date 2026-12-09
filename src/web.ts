@@ -8,6 +8,7 @@
 // has no secrets, no database and no write path.
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { createServer } from './server.js';
+import { egressAllowlist, initDiscovery } from './discovery/tools.js';
 import { installEgressGuard } from './guard.js';
 import { loadSources } from './sources.js';
 import { loadTopics } from './crosswalk.js';
@@ -25,7 +26,8 @@ function init(): void {
   if (ready) return;
   loadSources();
   loadTopics();
-  installEgressGuard();
+  initDiscovery();
+  installEgressGuard(egressAllowlist());
   ready = true;
 }
 

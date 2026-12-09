@@ -4,6 +4,7 @@
 import { createServer as createHttpServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createServer } from './server.js';
+import { egressAllowlist, initDiscovery } from './discovery/tools.js';
 import { installEgressGuard, sandboxOk, sandboxReport } from './guard.js';
 import { loadSources } from './sources.js';
 import { loadTopics } from './crosswalk.js';
@@ -121,7 +122,8 @@ server.keepAliveTimeout = 5_000;
 const port = Number(process.env.PORT) || 8080;
 // The guard is on before the socket opens. listen() with no host binds all interfaces without a
 // DNS lookup (the guard refuses lookups); inbound connections are not egress.
-installEgressGuard();
+initDiscovery();
+installEgressGuard(egressAllowlist());
 server.listen(port, () => {
-  process.stderr.write(`higher-ed-compliance-mcp: ready (streamable-http on port ${port}, sandboxed, egress blocked)\n`);
+  process.stderr.write(`higher-ed-compliance-mcp: ready (streamable-http on port ${port}, sandboxed, ${egressAllowlist().length ? 'egress limited to official hosts' : 'egress blocked'})\n`);
 });
