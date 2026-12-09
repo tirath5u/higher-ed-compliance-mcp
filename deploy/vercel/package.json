@@ -1,0 +1,9 @@
+{
+  "name": "higher-ed-compliance-mcp-hosted",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "dependencies": {
+    "higher-ed-compliance-mcp": "file:./hecm.tgz"
+  }
+}

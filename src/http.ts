@@ -25,8 +25,8 @@ if (!sandboxOk(report)) {
 loadSources();
 loadTopics();
 
-// The client address comes from the proxy header named in HECM_CLIENT_IP_HEADER (on Fly.io,
-// fly-client-ip, which the edge proxy sets) and is used only, in memory, for rate limiting.
+// The client address comes from the proxy header named in HECM_CLIENT_IP_HEADER (for example
+// x-real-ip or x-forwarded-for behind a reverse proxy) and is used only, in memory, for rate limiting.
 const ipHeader = (process.env.HECM_CLIENT_IP_HEADER ?? '').toLowerCase();
 const clientKey = (req: IncomingMessage) => {
   const h = ipHeader ? req.headers[ipHeader] : undefined;

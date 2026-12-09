@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "npm install --no-audit --no-fund --ignore-scripts",
+  "functions": {
+    "api/index.mjs": { "includeFiles": "node_modules/higher-ed-compliance-mcp/**", "maxDuration": 15, "memory": 512 }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index.mjs" }]
+}
