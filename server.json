@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.tirath5u/higher-ed-compliance-mcp",
+  "title": "Higher-Ed Compliance (COD and 1098-T)",
+  "description": "Cited answers on COD schema rollout and IRS 1098-T IRIS corrections, from official public sources.",
+  "repository": {
+    "url": "https://github.com/tirath5u/higher-ed-compliance-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/tirath5u/higher-ed-compliance-mcp#readme",
+  "version": "0.3.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "higher-ed-compliance-mcp",
+      "version": "0.3.0",
+      "transport": { "type": "stdio" }
+    }
+  ],
+  "remotes": [
+    { "type": "streamable-http", "url": "https://hecm.myproduct.life/mcp" }
+  ]
+}
