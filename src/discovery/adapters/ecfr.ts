@@ -1,6 +1,6 @@
 // eCFR (ecfr.gov API, no key): current and point-in-time codified regulations, with the
 // amendment history of a section so an as-of answer can say which version it read.
-import type { Fetcher } from '../fetch.js';
+import { UpstreamError, type Fetcher } from '../fetch.js';
 import type { GetOptions, RetrievedDoc, SearchFilters, SearchHit } from '../types.js';
 import { decode, pickPassages, sha256, type Block } from '../text.js';
 import { normalize } from '../../normalize.js';
@@ -93,6 +93,9 @@ export async function get(ref: string, o: GetOptions, fetcher: Fetcher): Promise
   const section = `${part}.${sec}`;
   const doc = await fetcher(`${API}/versioner/v1/full/${asOf}/title-${title}.xml?part=${part}&section=${section}`, { accept: 'application/xml' });
   const xml = doc.body.toString('utf8');
+  // The text must be the section asked for: every section heading in the response names it.
+  const heads = [...xml.matchAll(/<DIV8\b[^>]*>\s*<HEAD>\s*(?:&#167;|§|&sect;)\s*([0-9A-Za-z.-]+?)\.?\s/g)].map((m) => m[1]);
+  if (!heads.length || heads.some((h) => h !== section)) throw new UpstreamError('source_mismatch', 'www.ecfr.gov');
   const cite = `${title} CFR ${section}`;
   const blocks = ecfrBlocks(xml, cite);
   if (/<img /i.test(xml)) notes.push('This section contains formulas or tables published as images. They are not included in the excerpts; check the official page.');

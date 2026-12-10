@@ -17,7 +17,7 @@ export const KEY_HOST = 'api.govinfo.gov';
 export const FETCH_LIMITS = { timeoutMs: 15_000, maxBytes: 12 * 1024 * 1024, maxRedirects: 3 } as const;
 const UA = 'higher-ed-compliance-mcp (+https://github.com/tirath5u/higher-ed-compliance-mcp)';
 
-export type FetchFailure = 'host_not_allowed' | 'redirect_not_allowed' | 'timeout' | 'http_error' | 'too_large' | 'network_error' | 'key_missing' | 'credential_in_request' | 'credential_in_response';
+export type FetchFailure = 'host_not_allowed' | 'redirect_not_allowed' | 'timeout' | 'http_error' | 'too_large' | 'network_error' | 'key_missing' | 'credential_in_request' | 'credential_in_response' | 'source_mismatch';
 
 export class UpstreamError extends Error {
   constructor(public readonly reason: FetchFailure, public readonly host: string, public readonly status?: number) {

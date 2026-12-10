@@ -1,7 +1,7 @@
 // Federal Register (federalregister.gov API, no key). Separates proposed rules, final rules
 // and notices, links a rule to its rulemaking siblings by RIN, and names the CFR parts it
 // amends so the codified text can be retrieved from eCFR.
-import type { Fetcher } from '../fetch.js';
+import { UpstreamError, type Fetcher } from '../fetch.js';
 import type { GetOptions, RetrievedDoc, SearchFilters, SearchHit, SourceType } from '../types.js';
 import type { Block } from '../text.js';
 import { decode, pickPassages, sha256 } from '../text.js';
@@ -40,7 +40,8 @@ export async function search(f: SearchFilters, fetcher: Fetcher): Promise<Search
   }
   const doc = await fetcher(`${API}/documents.json?${q(p)}`, { accept: 'application/json' });
   const j = JSON.parse(doc.body.toString('utf8')) as { results?: any[] };
-  return (j.results ?? []).map(toHit);
+  // A hit's ref must be a well-formed document number; its link must point at that same document.
+  return (j.results ?? []).filter((r) => typeof r.document_number === 'string' && CITATION_PATTERNS.fr_doc.test(r.document_number)).map(toHit);
 }
 
 function toHit(r: any): SearchHit {
@@ -49,7 +50,7 @@ function toHit(r: any): SearchHit {
     ref: r.document_number,
     title: r.title,
     publisher: PUBLISHER,
-    official_url: r.html_url,
+    official_url: officialUrl(r.document_number, r.html_url),
     source_type: frType(r.type),
     publication_date: r.publication_date ?? undefined,
     effective_date: r.effective_on ?? undefined,
@@ -121,16 +122,31 @@ function titleOf(section: string, r: any): string {
   return String(ref?.title ?? (Number(part) >= 600 && Number(part) <= 699 ? 34 : 26));
 }
 
+/** The official full-text URL shape for one document number. */
+const rawTextUrlFor = (ref: string) => new RegExp(`^https://www\\.federalregister\\.gov/documents/full_text/text/\\d{4}/\\d{2}/\\d{2}/${ref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.txt$`);
+const htmlUrlFor = (ref: string) => new RegExp(`^https://www\\.federalregister\\.gov/documents/\\d{4}/\\d{2}/\\d{2}/${ref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/[a-z0-9-]{1,200}$`);
+
+/** The document's own federalregister.gov page if the metadata link names it, else the official short link. */
+const officialUrl = (ref: string, html: unknown) => (typeof html === 'string' && htmlUrlFor(ref).test(html) ? html : `https://www.federalregister.gov/d/${ref}`);
+
 export async function get(ref: string, o: GetOptions, fetcher: Fetcher): Promise<RetrievedDoc> {
   const meta = await fetcher(`${API}/documents/${encodeURIComponent(ref)}.json?${q(FIELDS.map((f) => ['fields[]', f]))}`, { accept: 'application/json' });
   const r = JSON.parse(meta.body.toString('utf8'));
+  // Everything returned is bound to the requested document number: the metadata must name it,
+  // the text URL must be the official full-text path for it, and the text's own FR Doc line
+  // must match. Any mismatch withholds the document rather than citing one under another's ref.
+  if (r.document_number !== ref) throw new UpstreamError('source_mismatch', 'www.federalregister.gov');
   const notes: string[] = [];
   let blocks: FrBlock[] = [];
   let hash = sha256(meta.body);
   if (r.raw_text_url) {
+    if (!rawTextUrlFor(ref).test(r.raw_text_url)) throw new UpstreamError('source_mismatch', 'www.federalregister.gov');
     const raw = await fetcher(r.raw_text_url, { accept: 'text/plain' });
+    const text = raw.body.toString('utf8');
+    const docLines = [...text.matchAll(/\[FR Doc\.\s+([0-9A-Za-z-]+)\s/g)].map((m) => m[1]);
+    if (docLines.some((d) => d !== ref)) throw new UpstreamError('source_mismatch', 'www.federalregister.gov');
     hash = sha256(raw.body);
-    blocks = frBlocks(raw.body.toString('utf8'));
+    blocks = frBlocks(text);
   } else notes.push('No full text published by the Federal Register API for this document; only metadata was retrieved.');
   // In a rule, the amendatory text is what changes the law: it outranks preamble discussion
   // and impact-analysis tables that use the same words.
@@ -165,7 +181,7 @@ export async function get(ref: string, o: GetOptions, fetcher: Fetcher): Promise
     ref,
     title: r.title,
     publisher: PUBLISHER,
-    official_url: r.html_url,
+    official_url: officialUrl(ref, r.html_url),
     source_type: frType(r.type),
     publication_date: r.publication_date ?? undefined,
     effective_date: r.effective_on ?? undefined,

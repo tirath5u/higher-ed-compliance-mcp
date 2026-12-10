@@ -170,11 +170,68 @@ describe('Federal Register: operative text first', () => {
   it('a final rule ranks its regulatory text above impact analysis and lists exact amended sections', async () => {
     __setFetcher((async (url: string) =>
       url.includes('/documents/2026-08556.json')
-        ? ok(JSON.stringify({ title: 'Final Regulations', type: 'Rule', volume: 91, start_page: 23800, raw_text_url: 'https://www.federalregister.gov/x.txt', cfr_references: [{ title: 34, part: '685' }], regulation_id_numbers: [] }))
+        ? ok(JSON.stringify({ document_number: '2026-08556', title: 'Final Regulations', type: 'Rule', volume: 91, start_page: 23800, raw_text_url: 'https://www.federalregister.gov/documents/full_text/text/2026/05/01/2026-08556.txt', cfr_references: [{ title: 34, part: '685' }], regulation_id_numbers: [] }))
         : ok(raw)) as never);
     const g = (await getPublicSource({ source: 'federal_register', ref: '2026-08556', terms: ['loan limits', 'graduate'], max_passages: 2 })) as any;
     expect(g.passages[0].pinpoint).toBe('91 FR 23880, Sec. 685.203 Loan Limits. (regulatory text, amending 34 CFR 685.203)');
     expect(g.related).toEqual(expect.arrayContaining([{ relation: 'amends_cfr_section', source: 'ecfr', ref: '34 CFR 685.203' }, { relation: 'cfr_part_referenced', source: 'ecfr', ref: '34 CFR 685' }]));
+    expect(g.official_url).toBe('https://www.federalregister.gov/d/2026-08556');
+  });
+});
+
+describe('source integrity: retrieved text belongs to the requested ref', () => {
+  const textOf = (doc: string) => `[[Page 23880]]\n\nSec. 685.203 Loan Limits.\n\nThe annual loan limits for graduate and professional students are set in this section for each award year.\n\n[FR Doc. ${doc} Filed 4-30-26; 8:45 am]\n`;
+  const fr = (meta: Record<string, unknown>, text: string) => {
+    const seen: string[] = [];
+    __setFetcher((async (url: string) => {
+      seen.push(url);
+      return url.includes('/api/v1/documents/2026-08556.json') ? ok(JSON.stringify({ title: 'Final Regulations', type: 'Rule', volume: 91, start_page: 23880, regulation_id_numbers: [], ...meta })) : ok(text);
+    }) as never);
+    return seen;
+  };
+  const real = 'https://www.federalregister.gov/documents/full_text/text/2026/05/01/2026-08556.txt';
+  const withheld = (g: any) => {
+    expect(g).toMatchObject({ evidence_status: 'source_unavailable', check_status: 'could_not_check' });
+    expect(g.passages ?? []).toEqual([]);
+    expect(JSON.stringify(g)).not.toContain('annual loan limits');
+  };
+  it('a raw_text_url naming another document is never fetched or quoted', async () => {
+    const seen = fr({ document_number: '2026-08556', raw_text_url: 'https://www.federalregister.gov/documents/full_text/text/2026/01/30/2026-01912.txt' }, textOf('2026-01912'));
+    withheld(await getPublicSource({ source: 'federal_register', ref: '2026-08556', terms: ['loan limits'] }));
+    expect(seen.some((u) => u.includes('2026-01912'))).toBe(false);
+  });
+  it('metadata for a different document number is withheld', async () => {
+    const seen = fr({ document_number: '2026-01912', raw_text_url: real }, textOf('2026-08556'));
+    withheld(await getPublicSource({ source: 'federal_register', ref: '2026-08556', terms: ['loan limits'] }));
+    expect(seen).toHaveLength(1);
+  });
+  it('text whose FR Doc line names another document is withheld', async () => {
+    fr({ document_number: '2026-08556', raw_text_url: real }, textOf('2026-01912'));
+    withheld(await getPublicSource({ source: 'federal_register', ref: '2026-08556', terms: ['loan limits'] }));
+  });
+  it('matching metadata and text are retrieved, with a link to the same document', async () => {
+    fr({ document_number: '2026-08556', raw_text_url: real, html_url: 'https://www.federalregister.gov/documents/2026/01/30/2026-01912/other' }, textOf('2026-08556'));
+    const g = (await getPublicSource({ source: 'federal_register', ref: '2026-08556', terms: ['loan limits'] })) as any;
+    expect(g.evidence_status).toBe('retrieved');
+    expect(g.official_url).toBe('https://www.federalregister.gov/d/2026-08556');
+  });
+  it('an eCFR response for a different section is withheld', async () => {
+    const section = (n: string, h: string) => `<DIV8 N="${n}" TYPE="SECTION"><HEAD>&#167; ${n} ${h}</HEAD><P>(a) The annual loan limits for graduate students are set here in detail.</P></DIV8>`;
+    const ecfr = (xml: string) =>
+      __setFetcher((async (url: string) =>
+        url.includes('/full/') ? ok(xml) : url.includes('titles.json') ? ok(JSON.stringify({ titles: [{ number: 34, up_to_date_as_of: '2026-12-08' }] })) : ok(JSON.stringify({ content_versions: [] }))) as never);
+    ecfr(section('685.204', 'Deferment.'));
+    withheld(await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] }));
+    ecfr(section('685.203', 'Loan limits.') + section('685.204', 'Deferment.'));
+    withheld(await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] }));
+    ecfr(section('685.203', 'Loan limits.'));
+    const g = (await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] })) as any;
+    expect(g.evidence_status).toBe('retrieved');
+  });
+  it('a search hit with a malformed document number or another document link is cleaned', async () => {
+    __setFetcher((async () => ok(JSON.stringify({ results: [{ document_number: '../x', title: 'bad' }, { document_number: '2026-08556', title: 'Final', type: 'Rule', html_url: 'https://www.federalregister.gov/documents/2026/01/30/2026-01912/other' }] }))) as never);
+    const s = (await searchPublicSources({ source: 'federal_register', terms: ['loan limits'] })) as any;
+    expect(s.results.map((h: any) => [h.ref, h.official_url])).toEqual([['2026-08556', 'https://www.federalregister.gov/d/2026-08556']]);
   });
 });
 
