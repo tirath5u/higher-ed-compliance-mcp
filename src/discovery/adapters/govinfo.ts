@@ -10,7 +10,9 @@ const API = 'https://api.govinfo.gov';
 const PUBLISHER = 'U.S. Government Publishing Office (GovInfo)';
 export const GOVINFO_KEY_ENV = 'GOVINFO_API_KEY';
 const COLLECTIONS = ['FR', 'CFR', 'PLAW', 'USCODE', 'STATUTE'];
-export const GOVINFO_REF = /^[A-Z]{2,10}-[A-Za-z0-9.\-]{1,60}(\/[A-Za-z0-9.\-]{1,80})?$/;
+/** A package ID, or package ID/granule ID. No segment may be "." or "..", contain "..", or start or
+ *  end with a dot, so a ref can never resolve to a parent or sibling path. Shared by search and retrieval. */
+export const GOVINFO_REF = /^(?!.*\.\.)(?!.*\.(?:\/|$))(?!.*\/\.)(?!.*-\.)[A-Z]{2,10}-[A-Za-z0-9.\-]{1,60}(\/[A-Za-z0-9.\-]{1,80})?$/;
 
 const typeOf = (c: string): SourceType => (c === 'CFR' ? 'codified_regulation' : c === 'PLAW' || c === 'USCODE' || c === 'STATUTE' ? 'statute_or_public_law' : 'other_official');
 

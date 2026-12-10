@@ -9,6 +9,7 @@ import { frBlocks } from '../dist/discovery/adapters/federal-register.js';
 import * as fsa from '../dist/discovery/adapters/fsa.js';
 import * as irs from '../dist/discovery/adapters/irs.js';
 import * as pdfindex from '../dist/discovery/adapters/pdfindex.js';
+import * as govinfo from '../dist/discovery/adapters/govinfo.js';
 import { searchPublicSources, getPublicSource, whatsNew, describe as describeSources, __setFetcher, ecfrInScope } from '../dist/discovery/tools.js';
 
 const ok = (body: string, url = 'https://x') => ({ url, status: 200, contentType: 'text/html', body: Buffer.from(body), retrievedAt: '2026-12-09T00:00:00.000Z' });
@@ -408,6 +409,20 @@ describe('GovInfo metadata never carries the key into a request or a result', ()
     await run(() => ({}), () => ({ results: [{ packageId: 'not a ref', title: 'x' }, { packageId: 'FR-2026-04-17', granuleId: '2026-07540', title: 'Tuition statements', collectionCode: 'FR' }] }));
     const ok2 = (await searchPublicSources({ source: 'govinfo', terms: ['tuition statement'] })) as any;
     expect(ok2.results.map((h: any) => [h.ref, h.official_url])).toEqual([['FR-2026-04-17/2026-07540', 'https://www.govinfo.gov/app/details/FR-2026-04-17/2026-07540']]);
+  });
+  it('dot segments are never refs: search drops them and retrieval makes zero requests', async () => {
+    const bad = ['FR-2026-04-17/..', 'FR-2026-04-17/.', 'FR-2026-04-17/../FR-2026-04-18', 'FR-2026-04-17/a..b', 'FR-2026-04-17/.hidden', 'FR-2026-04-17/2026-07540.', 'FR-./x', 'FR-2026-04-17./x'];
+    const { sent } = await run(() => ({}), () => ({ results: [...bad.map((r) => { const [p, g] = r.split(/\/(.*)/); return { packageId: p, granuleId: g, title: 'x', collectionCode: 'FR' }; }), { packageId: 'FR-2026-04-17', granuleId: '2026-07540', title: 'Tuition statements', collectionCode: 'FR' }] }));
+    const s = (await searchPublicSources({ source: 'govinfo', terms: ['tuition statement'] })) as any;
+    expect(s.results.map((h: any) => h.ref)).toEqual(['FR-2026-04-17/2026-07540']);
+    sent.length = 0;
+    for (const ref of bad) {
+      const e = await Promise.resolve(getPublicSource({ source: 'govinfo', ref })).then(() => undefined, (x) => x);
+      expect(e, ref).toBeInstanceOf(BoundaryError);
+      expect(e.message, ref).not.toContain(ref);
+    }
+    expect(sent).toHaveLength(0);
+    for (const ok of ['FR-2026-04-17', 'FR-2026-04-17/2026-07540', 'CFR-2025-title34-vol4/CFR-2025-title34-vol4-sec685-203', 'PLAW-119publ21']) expect(ok).toMatch(govinfo.GOVINFO_REF);
   });
   it('a first request whose path, parameters or body carry the key is refused or cleaned before sending', async () => {
     const { key, sent } = await run(() => ({}));
