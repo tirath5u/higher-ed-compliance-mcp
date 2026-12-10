@@ -204,7 +204,7 @@ export async function get(family: SourceFamily, ref: string, o: GetOptions, fetc
   // With sitemap pages unread, a missing ref may sit on one of them: that is an outage, not "not found".
   if (!e && status.failed_pages.length) throw new UpstreamError('http_error', 'fsapartners.ed.gov');
   if (!e) throw new RefError();
-  const doc = await fetcher(`${SITE}/${e.path}`, { accept: 'text/html', samePath: true });
+  const doc = await fetcher(`${SITE}/${e.path}`, { accept: 'text/html', sameDocument: true });
   const html = doc.body.toString('utf8');
   const title = normalize(decode(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1]?.replace(/<[^>]+>/g, '') ?? titleFromPath(e.path)));
   const blocks = htmlBlocks(html, /<main[\s\S]*?<\/main>/i);

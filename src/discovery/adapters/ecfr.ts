@@ -5,6 +5,7 @@ import type { GetOptions, RetrievedDoc, SearchFilters, SearchHit } from '../type
 import { decode, pickPassages, sha256, type Block } from '../text.js';
 import { normalize } from '../../normalize.js';
 import { CITATION_PATTERNS } from '../vocab.js';
+import { attr, canonical, elements, parseXml, textOf, type XmlElement, type XmlNode } from '../xml.js';
 
 const API = 'https://www.ecfr.gov/api';
 const PUBLISHER = 'Office of the Federal Register (National Archives), Electronic Code of Federal Regulations';
@@ -72,34 +73,43 @@ export function ecfrBlocks(xml: string, citation: string): (Block & { para: stri
   return out;
 }
 
-/** The one section element in an eCFR response, checked structurally: exactly one DIV8 (and no
- *  other element typed SECTION), whose N attribute and heading, with inline markup and entities
- *  removed, both name the requested section, and no heading inside it names another section.
- *  Only this element's content is used for passages. Anything else is a source mismatch. */
+/** The one section element in an eCFR response, checked on a parsed XML tree. The response must be
+ *  well-formed XML. Exactly one element in it may be a section (a DIV8 element, or any element whose
+ *  TYPE is SECTION in any quoting or case), and it must be a DIV8 whose N attribute names the
+ *  requested section. Inside it, no element may be another DIV level or carry an N attribute, every
+ *  heading element (HEAD or HED, with any attributes) is read as text with markup removed, the first
+ *  HEAD must name the section and no heading may name another section. Passages are taken only from
+ *  a canonical copy of that element (attributes dropped). Anything else is a source mismatch. */
 export function soleSection(xml: string, section: string): string {
-  const fail = () => {
+  const fail = (): never => {
     throw new UpstreamError('source_mismatch', 'www.ecfr.gov');
   };
-  const opens = [...xml.matchAll(/<DIV8\b([^>]*)>/gi)];
-  if (opens.length !== 1 || (xml.match(/<\/DIV8\s*>/gi) ?? []).length !== 1) fail();
-  if ((xml.match(/TYPE\s*=\s*"SECTION"/gi) ?? []).length > 1) fail();
-  const open = opens[0]!;
-  const start = open.index! + open[0].length;
-  const inner = xml.slice(start, xml.search(/<\/DIV8\s*>/i));
-  // The section element must carry a clean N attribute naming the section (markup inside a tag is refused).
-  if (open[1]!.includes('<')) fail();
-  const n = open[1]!.match(/\bN\s*=\s*"([^"<>]*)"/i)?.[1];
+  let tree: XmlNode[] = [];
+  try {
+    tree = parseXml(xml);
+  } catch {
+    fail();
+  }
+  const isSection = (e: XmlElement) => e.tag.toUpperCase() === 'DIV8' || (attr(e, 'TYPE') ?? '').trim().toUpperCase() === 'SECTION';
+  const sections = [...elements(tree)].filter(isSection);
+  if (sections.length !== 1) fail();
+  const sec = sections[0]!;
+  if (sec.tag !== 'DIV8') fail();
   // strip() normalizes the section sign to "Sec."; both forms are accepted.
   const norm = (s: string) => strip(s).replace(/^(?:§+|Secs?\.)\s*/, '').trim();
+  const n = attr(sec, 'N');
   if (n === undefined || norm(n) !== section) fail();
-  const heads = [...inner.matchAll(/<HEAD>([\s\S]*?)<\/HEAD>/gi)].map((m) => strip(m[1]!));
+  const inside = [...elements(sec.children)];
+  if (inside.some((e) => /^DIV\d+$/i.test(e.tag) || attr(e, 'N') !== undefined)) fail();
   const named = (h: string) => h.match(/^(?:§+|Secs?\.)\s*(\d+\.[0-9A-Za-z-]+?)\.?(?=\s|$)/)?.[1];
-  if (!heads.length || named(heads[0]!) !== section) fail();
+  const heads = inside.filter((e) => /^(?:HEAD|HED)$/i.test(e.tag));
+  const first = heads.find((e) => e.tag.toUpperCase() === 'HEAD');
+  if (!first || named(strip(textOf(first))) !== section) fail();
   for (const h of heads) {
-    const other = named(h);
+    const other = named(strip(textOf(h)));
     if (other && other !== section) fail();
   }
-  return xml.slice(open.index!, start) + inner + '</DIV8>';
+  return canonical(sec);
 }
 
 export async function get(ref: string, o: GetOptions, fetcher: Fetcher): Promise<RetrievedDoc> {
@@ -121,7 +131,7 @@ export async function get(ref: string, o: GetOptions, fetcher: Fetcher): Promise
     };
   }
   const section = `${part}.${sec}`;
-  const doc = await fetcher(`${API}/versioner/v1/full/${asOf}/title-${title}.xml?part=${part}&section=${section}`, { accept: 'application/xml', samePath: true });
+  const doc = await fetcher(`${API}/versioner/v1/full/${asOf}/title-${title}.xml?part=${part}&section=${section}`, { accept: 'application/xml', sameDocument: true });
   const xml = doc.body.toString('utf8');
   const sectionXml = soleSection(xml, section);
   const cite = `${title} CFR ${section}`;

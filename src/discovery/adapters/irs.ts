@@ -21,7 +21,7 @@ const cache = new Map<string, { at: number; html: string; body: Buffer; retrieve
 async function load(key: string, fetcher: Fetcher) {
   const c = cache.get(key);
   if (c && Date.now() - c.at < TTL_MS) return c;
-  const d = await fetcher(IRS_DOCS[key]!.url, { accept: 'text/html', samePath: true });
+  const d = await fetcher(IRS_DOCS[key]!.url, { accept: 'text/html', sameDocument: true });
   const v = { at: Date.now(), html: d.body.toString('utf8'), body: d.body, retrievedAt: d.retrievedAt };
   cache.set(key, v);
   return v;

@@ -51,7 +51,7 @@ export async function get(ref: string, o: GetOptions, fetcher: Fetcher): Promise
   if (!GOVINFO_REF.test(ref)) throw new Error('ref must be a GovInfo package ID, or package ID/granule ID, from search_public_sources');
   const [pkg, gran] = ref.split('/');
   const sumUrl = gran ? `${API}/packages/${pkg}/granules/${gran}/summary` : `${API}/packages/${pkg}/summary`;
-  const s = JSON.parse((await fetcher(sumUrl, { apiKeyEnv: GOVINFO_KEY_ENV, accept: 'application/json', samePath: true })).body.toString('utf8'));
+  const s = JSON.parse((await fetcher(sumUrl, { apiKeyEnv: GOVINFO_KEY_ENV, accept: 'application/json', sameDocument: true })).body.toString('utf8'));
   // The text rendition is fetched from the URL this ref implies, never from a link in the metadata.
   const base = gran ? `${API}/packages/${pkg}/granules/${gran}` : `${API}/packages/${pkg}`;
   const link: string | undefined = s.download?.txtLink || s.download?.htmLink ? `${base}/htm` : undefined;
@@ -60,7 +60,7 @@ export async function get(ref: string, o: GetOptions, fetcher: Fetcher): Promise
   let hash = '';
   let retrievedAt = new Date().toISOString();
   if (link) {
-    const d = await fetcher(link, { apiKeyEnv: GOVINFO_KEY_ENV, accept: 'text/html', samePath: true });
+    const d = await fetcher(link, { apiKeyEnv: GOVINFO_KEY_ENV, accept: 'text/html', sameDocument: true });
     hash = sha256(d.body);
     retrievedAt = d.retrievedAt;
     const raw = d.body.toString('utf8');

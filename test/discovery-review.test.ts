@@ -259,8 +259,76 @@ describe('source integrity: retrieved text belongs to the requested ref', () => 
   });
   it('a redirect that keeps the path (trailing slash) is still followed', async () => {
     vi.stubGlobal('fetch', vi.fn(async (u: URL) => (new URL(String(u)).pathname === '/instructions/i1098et' ? new Response(null, { status: 301, headers: { location: '/instructions/i1098et/' } }) : new Response('<main><p>Box 1 payments received.</p></main>', { status: 200 }))));
-    const d = await officialFetch('https://www.irs.gov/instructions/i1098et', { samePath: true });
+    const d = await officialFetch('https://www.irs.gov/instructions/i1098et', { sameDocument: true });
     expect(d.url).toBe('https://www.irs.gov/instructions/i1098et/');
+  });
+  it('eCFR sections are validated on a parsed XML tree, whatever the attributes or quoting', async () => {
+    const titles = ok(JSON.stringify({ titles: [{ number: 34, up_to_date_as_of: '2026-12-08' }] }));
+    const ecfr = (xml: string) => __setFetcher((async (url: string) => (url.includes('/full/') ? ok(xml) : url.includes('titles.json') ? titles : ok(JSON.stringify({ content_versions: [] })))) as never);
+    const open = '<DIV8 N="685.203" TYPE="SECTION" hierarchy_metadata="{&quot;citation&quot;:&quot;34 CFR 685.203&quot;}"><HEAD>&#167; 685.203 Loan limits.</HEAD><P>(a) The annual loan limits for graduate students are stated in this section.</P>';
+    const other = '(b) Deferment text about annual loan limits for graduate students that belongs to 685.204.';
+    for (const xml of [
+      `${open}<HEAD class="x">&#167; 685.204 Deferment.</HEAD><P>${other}</P></DIV8>`,
+      `${open}<HEAD\n  X = 'y' >&#167; <E T='03'>685.204</E> Deferment.</HEAD><P>${other}</P></DIV8>`,
+      `${open}<DIV9 N='685.204' TYPE='SECTION'><HEAD>&#167; 685.204 Deferment.</HEAD><P>${other}</P></DIV9></DIV8>`,
+      `${open}<EXTRACT TYPE='section'><HEAD>Deferment.</HEAD><P>${other}</P></EXTRACT></DIV8>`,
+      `${open}<EXTRACT N="685.204"><P>${other}</P></EXTRACT></DIV8>`,
+      `${open}<EDNOTE><HED>&#167; 685.204 Deferment.</HED><P>${other}</P></EDNOTE></DIV8>`,
+      `${open}<P>${other}</P>`,
+      `${open}<P>${other}</DIV8></P>`,
+      `<!DOCTYPE x [<!ENTITY h "&#167; 685.204">]>${open}<HEAD>&h;</HEAD><P>${other}</P></DIV8>`,
+      `${open}<P TYPE=SECTION>${other}</P></DIV8>`,
+    ]) {
+      ecfr(xml);
+      withheld(await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] }));
+    }
+    // The real response shape: metadata attributes, a typed citation, an editorial note and attributes on paragraphs.
+    ecfr(`<?xml version="1.0" encoding="UTF-8"?>\n${open}<P class="indent">(b) More annual loan limits for graduate students, per <I>this</I> paragraph.</P><CITA TYPE="N">[91 FR 23883]</CITA><EDNOTE><HED>Editorial Note:</HED><PSPACE>At 91 FR 23883, &#167; 685.203 was amended.</PSPACE></EDNOTE><SECAUTH TYPE="N">Authority note.</SECAUTH></DIV8>`);
+    const g = (await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] })) as any;
+    expect(g.evidence_status).toBe('retrieved');
+    expect(JSON.stringify(g.passages)).toContain('34 CFR 685.203(b)');
+    expect(JSON.stringify(g.passages)).not.toContain('685.204');
+  });
+  it('a redirect that keeps the path but changes the query is withheld, for every document source', async () => {
+    const posting = 'knowledge-center/library/electronic-announcements/2026-12-08/saig-message-class-file-update';
+    process.env.GOVINFO_API_KEY = canary();
+    const calls: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (u: URL) => {
+      const url = new URL(String(u));
+      const p = url.pathname;
+      calls.push(p + url.search.replace(/api_key=[^&]*/, 'api_key=K'));
+      if (p === '/sitemap.xml' && !url.search) return new Response('<sitemap><loc>https://fsapartners.ed.gov/sitemap.xml?page=1</loc></sitemap>', { status: 200 });
+      if (p === '/sitemap.xml') return new Response(`<url><loc>https://fsapartners.ed.gov/${posting}</loc><lastmod>2026-12-08T00:00Z</lastmod></url>`, { status: 200 });
+      if (p === `/${posting}` && !url.search) return new Response(null, { status: 302, headers: { location: `/${posting}?id=other` } });
+      if (p === '/instructions/i1098et' && !url.search) return new Response(null, { status: 301, headers: { location: '/instructions/i1098et?form=i1099gi' } });
+      if (p.endsWith('/summary')) return new Response(JSON.stringify({ title: 'Notice', download: { txtLink: 'x' } }), { status: 200 });
+      if (p === '/packages/FR-2026-04-17/granules/2026-07540/htm' && !url.searchParams.has('granuleId')) return new Response(null, { status: 302, headers: { location: '/packages/FR-2026-04-17/granules/2026-07540/htm?granuleId=2026-99999' } });
+      return new Response('<main><h1>Other document</h1><p>The message class file update, Box 1 payments received and the tuition statement are described here in full.</p></main>', { status: 200 });
+    }));
+    __setFetcher(officialFetch);
+    for (const [source, ref, terms] of [
+      ['fsa_announcements', posting, ['message class']],
+      ['irs_1098t', 'i1098et', ['box 1']],
+      ['govinfo', 'FR-2026-04-17/2026-07540', ['tuition statement']],
+    ] as const) {
+      const g = (await getPublicSource({ source, ref, terms: [...terms] })) as any;
+      expect(g, source).toMatchObject({ evidence_status: 'source_unavailable', check_status: 'could_not_check' });
+      expect(JSON.stringify(g), source).not.toContain('Other document');
+    }
+    expect(calls.some((c) => c.includes('granuleId=2026-99999') || c.includes('id=other') || c.includes('form=i1099gi'))).toBe(false);
+    delete process.env.GOVINFO_API_KEY;
+  });
+  it('a redirect that only reorders the query or moves api_key is still followed', async () => {
+    process.env.GOVINFO_API_KEY = canary();
+    vi.stubGlobal('fetch', vi.fn(async (u: URL) => {
+      const url = new URL(String(u));
+      if (url.searchParams.get('b') === '2' && [...url.searchParams.keys()][0] === 'a') return new Response(null, { status: 302, headers: { location: `${url.pathname}?b=2&a=1` } });
+      return new Response('{"ok":true}', { status: 200 });
+    }));
+    const d = await officialFetch('https://api.govinfo.gov/packages/X/summary?a=1&b=2', { apiKeyEnv: 'GOVINFO_API_KEY', sameDocument: true });
+    expect(d.status).toBe(200);
+    expect(d.url).not.toContain(canary());
+    delete process.env.GOVINFO_API_KEY;
   });
   it('text whose FR Doc line names another document is withheld', async () => {
     fr({ document_number: '2026-08556', raw_text_url: real }, textOf('2026-01912'));
