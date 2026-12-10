@@ -318,6 +318,50 @@ describe('source integrity: retrieved text belongs to the requested ref', () => 
     expect(calls.some((c) => c.includes('granuleId=2026-99999') || c.includes('id=other') || c.includes('form=i1099gi'))).toBe(false);
     delete process.env.GOVINFO_API_KEY;
   });
+  it('an eCFR heading for another section in any tag, or a conflicting identifier, is refused before passages', async () => {
+    const titles = ok(JSON.stringify({ titles: [{ number: 34, up_to_date_as_of: '2026-12-08' }, { number: 26, up_to_date_as_of: '2026-12-08' }] }));
+    const ecfr = (xml: string) => __setFetcher((async (url: string) => (url.includes('/full/') ? ok(xml) : url.includes('titles.json') ? titles : ok(JSON.stringify({ content_versions: [] })))) as never);
+    const open = '<DIV8 N="685.203" TYPE="SECTION"><HEAD>&#167; 685.203 Loan limits.</HEAD><P>(a) The annual loan limits for graduate students are stated in this section.</P>';
+    const other = '<P>(b) Deferment text about annual loan limits for graduate students that belongs elsewhere.</P>';
+    for (const xml of [
+      `${open}<H2>&#167; 685.204 Deferment.</H2>${other}</DIV8>`,
+      `${open}<P>&#167; 685.204 Deferment.</P>${other}</DIV8>`,
+      `${open}<P> <B>Sec.</B> 685.204 Deferment.</P>${other}</DIV8>`,
+      `${open}<P>&#167;&#167; 685.204 and 685.205 Deferment.</P>${other}</DIV8>`,
+      `${open}&#167; 685.204 Deferment.${other}</DIV8>`,
+      `${open}<GPOTABLE><TTITLE>&#167; 685.204 Deferment.</TTITLE></GPOTABLE>${other}</DIV8>`,
+      `${open}<P hierarchy_metadata='{"citation":"34 CFR 685.204"}'>x</P>${other}</DIV8>`,
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.204","path":"/on/x/title-34/section-685.204"}'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"26 CFR 685.203"}'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='not json'`) + '</DIV8>',
+    ]) {
+      ecfr(xml);
+      withheld(await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] }));
+    }
+    // Cross-references inside a paragraph, and matching metadata, are ordinary content.
+    ecfr(open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203","path":"/on/x/title-34/section-685.203"}'`) + '<P>(b) Annual loan limits for graduate students, as provided in &#167; 685.204 of this part.</P></DIV8>');
+    expect(((await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] })) as any).evidence_status).toBe('retrieved');
+    // A Title 26 table-of-contents section lists other sections as its content.
+    ecfr('<DIV8 N="301.6721-0" TYPE="SECTION"><HEAD>&#167; 301.6721-0 Table of contents.</HEAD><P>&#167; 301.6721-1 Failure to file correct information returns.</P><P>&#167; 301.6722-1 Failure to furnish correct payee statements.</P></DIV8>');
+    expect(((await getPublicSource({ source: 'ecfr', ref: '26 CFR 301.6721-0', terms: ['information returns'] })) as any).evidence_status).toBe('retrieved');
+    ecfr('<DIV8 N="301.6721-0" TYPE="SECTION"><HEAD>&#167; 301.6721-0 Table of contents.</HEAD><HED>&#167; 301.6722-1 Failure.</HED><P>Failure to file correct information returns.</P></DIV8>');
+    withheld(await getPublicSource({ source: 'ecfr', ref: '26 CFR 301.6721-0', terms: ['information returns'] }));
+  });
+  it('a redirect that reorders repeated values, or adds api_key to an unkeyed request, is withheld', async () => {
+    const seen: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (u: URL) => {
+      const url = new URL(String(u));
+      seen.push(url.search);
+      if (url.search === '?doc=a&doc=b') return new Response(null, { status: 302, headers: { location: `${url.pathname}?doc=b&doc=a` } });
+      if (url.search === '') return new Response(null, { status: 301, headers: { location: `${url.pathname}?api_key=other` } });
+      return new Response('<main><p>Other document text.</p></main>', { status: 200 });
+    }));
+    await expect(officialFetch('https://www.irs.gov/instructions/i1098et?doc=a&doc=b', { sameDocument: true })).rejects.toMatchObject({ reason: 'source_mismatch' });
+    await expect(officialFetch('https://www.irs.gov/instructions/i1098et', { sameDocument: true })).rejects.toMatchObject({ reason: 'source_mismatch' });
+    await expect(officialFetch('https://fsapartners.ed.gov/knowledge-center/x', { sameDocument: true })).rejects.toMatchObject({ reason: 'source_mismatch' });
+    expect(seen).not.toContain('?doc=b&doc=a');
+    expect(seen).not.toContain('?api_key=other');
+  });
   it('a redirect that only reorders the query or moves api_key is still followed', async () => {
     process.env.GOVINFO_API_KEY = canary();
     vi.stubGlobal('fetch', vi.fn(async (u: URL) => {

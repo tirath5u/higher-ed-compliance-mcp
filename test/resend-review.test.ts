@@ -62,6 +62,8 @@ describe('verify-release installs the tarball when the assets path contains spac
         rmSync(staging, { recursive: true, force: true });
       }
       const r = spawnSync(process.execPath, [join(ROOT, 'scripts/verify-release.mjs'), '--assets', assets], { encoding: 'utf8', timeout: 300000 });
+      // On failure, show why the verifier printed nothing.
+      expect(r.stdout, `status=${r.status} signal=${r.signal} error=${r.error?.message ?? ""} stderr=${r.stderr.slice(0, 1000)}`).not.toBe("");
       const out = JSON.parse(r.stdout);
       const ok = (name: string) => out.checks.find((c: any) => c.name === name);
       // Tag and receipt checks depend on the checkout, not on the path; only the install path is under test here.

@@ -133,8 +133,13 @@ if (ai > 0) {
     const d = spawnSync(process.execPath, [join(root, 'scripts/smoke-artifact.mjs'), '--dependency', consumer], { encoding: 'utf8', timeout: 60000 });
     try { smokeDep = JSON.parse(d.stdout); } catch { smokeDep = { verified: false, error: (d.stderr || '').split('\n')[0] }; }
     check('MCP handshake and both tool calls pass from the uploaded tarball installed as a dependency', d.status === 0 && smokeDep.verified === true, (smokeDep.checks ?? []).filter((c) => !c.ok).map((c) => c.name).join('; '));
+  } catch (e) {
+    // Any unexpected failure (an unpack or file error) is reported as a failed check, so the
+    // report is still printed instead of the process exiting with empty output.
+    check('asset checks ran to completion', false, String(e?.code ?? e?.name ?? 'error') + ': ' + String(e?.message ?? '').split('\n')[0]);
   } finally {
-    rmSync(tmp, { recursive: true, force: true });
+    // Windows can hold a just-exited child's files briefly; cleanup retries and never masks the report.
+    try { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
   }
 }
 

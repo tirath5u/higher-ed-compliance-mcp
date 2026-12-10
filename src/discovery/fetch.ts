@@ -35,7 +35,7 @@ export interface FetchedDoc {
 }
 
 /** sameDocument: the request is for one specific document, so a redirect to any other origin, path
- *  or query (api_key aside) is refused. */
+ *  or query (api_key aside, on a keyed request only) is refused. */
 export type Fetcher = (url: string, opts?: { apiKeyEnv?: string; accept?: string; method?: 'GET' | 'POST'; json?: unknown; sameDocument?: boolean }) => Promise<FetchedDoc>;
 
 function hostOk(u: URL): boolean {
@@ -87,10 +87,18 @@ function scrubUrl(u: URL, key: string): string {
   return clean.toString();
 }
 
-/** What identifies the document a URL names: origin, path without trailing slashes, and the query
- *  parameters other than api_key, sorted. The fragment is never sent, so it is left out. */
-function documentId(u: URL): string {
-  const q = [...u.searchParams].filter(([k]) => k !== 'api_key').map(([k, v]) => JSON.stringify([k, v])).sort();
+/** What identifies the document a URL names: origin, path without trailing slashes, and every
+ *  query parameter, grouped by name with each name's values kept in their original order (only the
+ *  order of distinct names is ignored). api_key is left out only on a keyed request, where this
+ *  fetcher sets it; on any other request it is part of the identity. The fragment is never sent. */
+function documentId(u: URL, keyed: boolean): string {
+  const groups = new Map<string, string[]>();
+  for (const [k, v] of u.searchParams) {
+    if (keyed && k === 'api_key') continue;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k)!.push(v);
+  }
+  const q = [...groups].sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0));
   return JSON.stringify([u.origin, u.pathname.replace(/\/+$/, ''), q]);
 }
 
@@ -130,9 +138,9 @@ export const officialFetch: Fetcher = async (url, opts = {}) => {
       const next = new URL(res.headers.get('location')!, target);
       if (!hostOk(next)) throw new UpstreamError('redirect_not_allowed', target.hostname);
       // A document request follows no redirect to a different document: the origin, the path (a
-      // trailing slash aside) and every query parameter but api_key must stay the same, so text is
+      // trailing slash aside) and the query (api_key aside on a keyed request) must stay the same, so text is
       // never returned under another ref.
-      if (opts.sameDocument && documentId(next) !== documentId(target)) throw new UpstreamError('source_mismatch', target.hostname);
+      if (opts.sameDocument && documentId(next, Boolean(opts.apiKeyEnv)) !== documentId(target, Boolean(opts.apiKeyEnv))) throw new UpstreamError('source_mismatch', target.hostname);
       // A credentialed request follows no redirect that leaves the key host's origin, at any hop.
       if (opts.apiKeyEnv && next.origin !== target.origin) throw new UpstreamError('redirect_not_allowed', target.hostname);
       // A same-origin redirect on the key host carries the key only as api_key.
