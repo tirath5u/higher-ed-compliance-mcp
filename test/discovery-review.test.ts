@@ -352,6 +352,77 @@ describe('GovInfo key scoping', () => {
   });
 });
 
+describe('GovInfo metadata never carries the key into a request or a result', () => {
+  const run = async (summary: (key: string) => unknown, search?: (key: string) => unknown) => {
+    const key = canary();
+    process.env.GOVINFO_API_KEY = key;
+    const sent: { url: string; init: string }[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (u: URL, init: RequestInit) => {
+      sent.push({ url: String(u), init: JSON.stringify(init?.headers ?? {}) + String(init?.body ?? '') });
+      const p = new URL(String(u)).pathname;
+      if (p.endsWith('/summary')) return new Response(JSON.stringify(summary(key)), { status: 200 });
+      if (p === '/search') return new Response(JSON.stringify(search?.(key) ?? { results: [] }), { status: 200 });
+      return new Response('<p>The tuition statement rule applies to eligible educational institutions filing information returns.</p>', { status: 200 });
+    }));
+    __setFetcher(officialFetch);
+    return { key, sent };
+  };
+  const without = (url: string) => {
+    const u = new URL(url);
+    u.searchParams.delete('api_key');
+    return u.toString();
+  };
+  afterEach(() => {
+    delete process.env.GOVINFO_API_KEY;
+  });
+  it('download.txtLink and detailsLink from metadata are ignored: URLs come from the validated ref', async () => {
+    const { key, sent } = await run((k) => ({
+      title: 'Tuition statements',
+      download: { txtLink: `https://api.govinfo.gov/packages/OTHER/htm?token=${k}&api_key=${k}#${k}` },
+      detailsLink: `https://www.govinfo.gov/app/details/x?k=${k}`,
+    }));
+    const g = (await getPublicSource({ source: 'govinfo', ref: 'FR-2026-04-17/2026-07540', terms: ['tuition statement'] })) as any;
+    expect(g.evidence_status).toBe('retrieved');
+    expect(g.official_url).toBe('https://www.govinfo.gov/app/details/FR-2026-04-17/2026-07540');
+    expect(sent.map((s) => without(s.url))).toEqual([
+      'https://api.govinfo.gov/packages/FR-2026-04-17/granules/2026-07540/summary',
+      'https://api.govinfo.gov/packages/FR-2026-04-17/granules/2026-07540/htm',
+    ]);
+    for (const s of sent) {
+      expect([...new URL(s.url).searchParams.keys()]).toEqual(['api_key']);
+      expect(without(s.url) + s.init).not.toContain(key);
+    }
+    expect(JSON.stringify(g)).not.toContain(key);
+  });
+  it('a summary field carrying the key withholds the whole result', async () => {
+    const { key } = await run((k) => ({ title: `Notice ${k}`, citation: `91 FR ${encodeURIComponent(k)}`, download: {} }));
+    const g = (await getPublicSource({ source: 'govinfo', ref: 'FR-2026-04-17/2026-07540' })) as any;
+    expect(g).toMatchObject({ evidence_status: 'source_unavailable' });
+    expect(JSON.stringify(g)).not.toContain(key);
+  });
+  it('search metadata carrying the key is withheld, and malformed refs are dropped', async () => {
+    const { key } = await run(() => ({}), (k) => ({ results: [{ packageId: 'FR-2026-04-17', granuleId: '2026-07540', title: `See ${k}`, collectionCode: 'FR' }, { packageId: 'not a ref', title: 'x' }] }));
+    const s = (await searchPublicSources({ source: 'govinfo', terms: ['tuition statement'] })) as any;
+    expect(s.check_status).toBe('could_not_check');
+    expect(JSON.stringify(s)).not.toContain(key);
+    await run(() => ({}), () => ({ results: [{ packageId: 'not a ref', title: 'x' }, { packageId: 'FR-2026-04-17', granuleId: '2026-07540', title: 'Tuition statements', collectionCode: 'FR' }] }));
+    const ok2 = (await searchPublicSources({ source: 'govinfo', terms: ['tuition statement'] })) as any;
+    expect(ok2.results.map((h: any) => [h.ref, h.official_url])).toEqual([['FR-2026-04-17/2026-07540', 'https://www.govinfo.gov/app/details/FR-2026-04-17/2026-07540']]);
+  });
+  it('a first request whose path, parameters or body carry the key is refused or cleaned before sending', async () => {
+    const { key, sent } = await run(() => ({}));
+    await expect(officialFetch(`https://api.govinfo.gov/packages/${key}/summary`, { apiKeyEnv: 'GOVINFO_API_KEY' })).rejects.toMatchObject({ reason: 'credential_in_request' });
+    await expect(officialFetch(`https://api.govinfo.gov/packages/${encodeURIComponent(encodeURIComponent(key)).replace(/-/g, '%252D')}/summary`, { apiKeyEnv: 'GOVINFO_API_KEY' })).rejects.toMatchObject({ reason: 'credential_in_request' });
+    await expect(officialFetch('https://api.govinfo.gov/search', { apiKeyEnv: 'GOVINFO_API_KEY', method: 'POST', json: { query: key } })).rejects.toMatchObject({ reason: 'credential_in_request' });
+    expect(sent).toHaveLength(0);
+    const d = await officialFetch(`https://api.govinfo.gov/packages/x/summary?token=${key}&keep=1#${key}`, { apiKeyEnv: 'GOVINFO_API_KEY' });
+    expect(sent).toHaveLength(1);
+    expect([...new URL(sent[0]!.url).searchParams.keys()].sort()).toEqual(['api_key', 'keep']);
+    expect(without(sent[0]!.url)).not.toContain(key);
+    expect(JSON.stringify(d)).not.toContain(key);
+  });
+});
+
 describe('describe_public_sources lists the PDF index', () => {
   it('shows each indexed volume with its official PDF hash', () => {
     const d = describeSources() as any;

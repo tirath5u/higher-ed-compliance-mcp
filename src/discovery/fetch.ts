@@ -17,7 +17,7 @@ export const KEY_HOST = 'api.govinfo.gov';
 export const FETCH_LIMITS = { timeoutMs: 15_000, maxBytes: 12 * 1024 * 1024, maxRedirects: 3 } as const;
 const UA = 'higher-ed-compliance-mcp (+https://github.com/tirath5u/higher-ed-compliance-mcp)';
 
-export type FetchFailure = 'host_not_allowed' | 'redirect_not_allowed' | 'timeout' | 'http_error' | 'too_large' | 'network_error' | 'key_missing';
+export type FetchFailure = 'host_not_allowed' | 'redirect_not_allowed' | 'timeout' | 'http_error' | 'too_large' | 'network_error' | 'key_missing' | 'credential_in_request' | 'credential_in_response';
 
 export class UpstreamError extends Error {
   constructor(public readonly reason: FetchFailure, public readonly host: string, public readonly status?: number) {
@@ -69,6 +69,12 @@ function keyedHop(next: URL, key: string, host: string): URL {
   return clean;
 }
 
+/** True when a value bound for a result carries the key held in envName, in any encoding or case. */
+export function exposesKey(value: unknown, envName: string): boolean {
+  const key = process.env[envName] ?? '';
+  return Boolean(key) && carriesKey(typeof value === 'string' ? value : JSON.stringify(value), key);
+}
+
 /** A returned URL: no api_key, no parameter or fragment carrying the key. */
 function scrubUrl(u: URL, key: string): string {
   const clean = new URL(u);
@@ -84,14 +90,20 @@ function scrubUrl(u: URL, key: string): string {
 export const officialFetch: Fetcher = async (url, opts = {}) => {
   let target = new URL(url);
   if (!hostOk(target)) throw new UpstreamError('host_not_allowed', target.hostname);
-  const publicUrl = target.toString();
   const key0 = opts.apiKeyEnv ? process.env[opts.apiKeyEnv] ?? '' : '';
   if (opts.apiKeyEnv) {
     if (target.hostname !== KEY_HOST) throw new UpstreamError('host_not_allowed', target.hostname);
-    const key = process.env[opts.apiKeyEnv];
-    if (!key) throw new UpstreamError('key_missing', target.hostname);
-    target.searchParams.set('api_key', key);
+    if (!key0) throw new UpstreamError('key_missing', target.hostname);
+    // The first request gets the same checks as a redirect: no key in the path, none in any
+    // other parameter, name, fragment or request body; the key goes only as api_key.
+    try {
+      target = keyedHop(target, key0, target.hostname);
+    } catch {
+      throw new UpstreamError('credential_in_request', target.hostname);
+    }
+    if (opts.json !== undefined && carriesKey(JSON.stringify(opts.json), key0)) throw new UpstreamError('credential_in_request', target.hostname);
   }
+  const publicUrl = scrubUrl(target, key0);
   for (let hop = 0; hop <= FETCH_LIMITS.maxRedirects; hop++) {
     let res: Response;
     try {
