@@ -72,6 +72,36 @@ export function ecfrBlocks(xml: string, citation: string): (Block & { para: stri
   return out;
 }
 
+/** The one section element in an eCFR response, checked structurally: exactly one DIV8 (and no
+ *  other element typed SECTION), whose N attribute and heading, with inline markup and entities
+ *  removed, both name the requested section, and no heading inside it names another section.
+ *  Only this element's content is used for passages. Anything else is a source mismatch. */
+export function soleSection(xml: string, section: string): string {
+  const fail = () => {
+    throw new UpstreamError('source_mismatch', 'www.ecfr.gov');
+  };
+  const opens = [...xml.matchAll(/<DIV8\b([^>]*)>/gi)];
+  if (opens.length !== 1 || (xml.match(/<\/DIV8\s*>/gi) ?? []).length !== 1) fail();
+  if ((xml.match(/TYPE\s*=\s*"SECTION"/gi) ?? []).length > 1) fail();
+  const open = opens[0]!;
+  const start = open.index! + open[0].length;
+  const inner = xml.slice(start, xml.search(/<\/DIV8\s*>/i));
+  // The section element must carry a clean N attribute naming the section (markup inside a tag is refused).
+  if (open[1]!.includes('<')) fail();
+  const n = open[1]!.match(/\bN\s*=\s*"([^"<>]*)"/i)?.[1];
+  // strip() normalizes the section sign to "Sec."; both forms are accepted.
+  const norm = (s: string) => strip(s).replace(/^(?:§+|Secs?\.)\s*/, '').trim();
+  if (n === undefined || norm(n) !== section) fail();
+  const heads = [...inner.matchAll(/<HEAD>([\s\S]*?)<\/HEAD>/gi)].map((m) => strip(m[1]!));
+  const named = (h: string) => h.match(/^(?:§+|Secs?\.)\s*(\d+\.[0-9A-Za-z-]+?)\.?(?=\s|$)/)?.[1];
+  if (!heads.length || named(heads[0]!) !== section) fail();
+  for (const h of heads) {
+    const other = named(h);
+    if (other && other !== section) fail();
+  }
+  return xml.slice(open.index!, start) + inner + '</DIV8>';
+}
+
 export async function get(ref: string, o: GetOptions, fetcher: Fetcher): Promise<RetrievedDoc> {
   const m = ref.match(CITATION_PATTERNS.cfr);
   if (!m || !TITLES.includes(m[1]!)) throw new Error('ref must be a section citation in Title 26 or 34, for example 34 CFR 685.203');
@@ -91,13 +121,11 @@ export async function get(ref: string, o: GetOptions, fetcher: Fetcher): Promise
     };
   }
   const section = `${part}.${sec}`;
-  const doc = await fetcher(`${API}/versioner/v1/full/${asOf}/title-${title}.xml?part=${part}&section=${section}`, { accept: 'application/xml' });
+  const doc = await fetcher(`${API}/versioner/v1/full/${asOf}/title-${title}.xml?part=${part}&section=${section}`, { accept: 'application/xml', samePath: true });
   const xml = doc.body.toString('utf8');
-  // The text must be the section asked for: every section heading in the response names it.
-  const heads = [...xml.matchAll(/<DIV8\b[^>]*>\s*<HEAD>\s*(?:&#167;|§|&sect;)\s*([0-9A-Za-z.-]+?)\.?\s/g)].map((m) => m[1]);
-  if (!heads.length || heads.some((h) => h !== section)) throw new UpstreamError('source_mismatch', 'www.ecfr.gov');
+  const sectionXml = soleSection(xml, section);
   const cite = `${title} CFR ${section}`;
-  const blocks = ecfrBlocks(xml, cite);
+  const blocks = ecfrBlocks(sectionXml, cite);
   if (/<img /i.test(xml)) notes.push('This section contains formulas or tables published as images. They are not included in the excerpts; check the official page.');
   let revision: string | undefined;
   try {

@@ -160,6 +160,8 @@ describe('Federal Register: operative text first', () => {
     'Sec.  685.203  Loan Limits.',
     '',
     '    (iv) Loan limits for graduate and professional students for periods of enrollment beginning on or after July 1, 2026.',
+    '',
+    '[FR Doc. 2026-08556 Filed 4-30-26; 8:45 am]',
   ].join('\n');
   it('table fragments are never headings; amendatory text carries its CFR section', () => {
     const b = frBlocks(raw);
@@ -204,6 +206,61 @@ describe('source integrity: retrieved text belongs to the requested ref', () => 
     const seen = fr({ document_number: '2026-01912', raw_text_url: real }, textOf('2026-08556'));
     withheld(await getPublicSource({ source: 'federal_register', ref: '2026-08556', terms: ['loan limits'] }));
     expect(seen).toHaveLength(1);
+  });
+  it('text with no FR Doc marker is withheld', async () => {
+    fr({ document_number: '2026-08556', raw_text_url: real }, textOf('2026-08556').replace(/\[FR Doc\.[^\]]*\]/, ''));
+    withheld(await getPublicSource({ source: 'federal_register', ref: '2026-08556', terms: ['loan limits'] }));
+  });
+  it('an eCFR extra section hidden in inline markup is withheld, and only the validated section is quoted', async () => {
+    const titles = ok(JSON.stringify({ titles: [{ number: 34, up_to_date_as_of: '2026-12-08' }] }));
+    const ecfr = (xml: string) => __setFetcher((async (url: string) => (url.includes('/full/') ? ok(xml) : url.includes('titles.json') ? titles : ok(JSON.stringify({ content_versions: [] })))) as never);
+    const good = '<DIV8 N="685.203" TYPE="SECTION"><HEAD>&#167; 685.203 Loan limits.</HEAD><P>(a) The annual loan limits for graduate students are stated in this section.</P></DIV8>';
+    const extra = '<DIV8 N="685.204" TYPE="SECTION"><HEAD>&#167; <E T="03">685.204</E> Deferment.</HEAD><P>(a) Deferment text about annual loan limits for graduate students goes here.</P></DIV8>';
+    for (const xml of [
+      good + extra,
+      good.replace('</DIV8>', '') + extra.replace('<DIV8 N="685.204" TYPE="SECTION">', '').replace('</DIV8>', '') + '</DIV8>',
+      good.replace('</P></DIV8>', '</P><HEAD>&#167; <B>685</B>.<B>204</B> Deferment.</HEAD><P>(b) Deferment text about annual loan limits for graduate students goes here.</P></DIV8>'),
+      good.replace('N="685.203"', 'N="&#167; <I>685.204</I>"'),
+      '<DIV8 N="685.203" TYPE="SECTION"><HEAD>&#167; <E T="03">685.204</E> Deferment.</HEAD><P>(a) Deferment text about annual loan limits for graduate students goes here.</P></DIV8>',
+    ]) {
+      ecfr(xml);
+      withheld(await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] }));
+    }
+    ecfr('<?xml version="1.0"?>\n' + good.replace('<HEAD>&#167; 685.203', '<HEAD>&#167; <E T="03">685.203</E>') + '<P>(z) Stray annual loan limits text outside the section element entirely.</P>');
+    const g = (await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] })) as any;
+    expect(g.evidence_status).toBe('retrieved');
+    expect(JSON.stringify(g.passages)).not.toContain('Stray');
+  });
+  it('a same-origin redirect to a different FSA posting, IRS publication or GovInfo granule is withheld', async () => {
+    const posting = 'knowledge-center/library/electronic-announcements/2026-12-08/saig-message-class-file-update';
+    process.env.GOVINFO_API_KEY = canary();
+    vi.stubGlobal('fetch', vi.fn(async (u: URL) => {
+      const url = new URL(String(u));
+      const p = url.pathname;
+      if (p === '/sitemap.xml' && !url.search) return new Response('<sitemap><loc>https://fsapartners.ed.gov/sitemap.xml?page=1</loc></sitemap>', { status: 200 });
+      if (p === '/sitemap.xml') return new Response(`<url><loc>https://fsapartners.ed.gov/${posting}</loc><lastmod>2026-12-08T00:00Z</lastmod></url>`, { status: 200 });
+      if (p === `/${posting}`) return new Response(null, { status: 302, headers: { location: '/knowledge-center/library/electronic-announcements/2026-12-01/other-posting' } });
+      if (p === '/instructions/i1098et') return new Response(null, { status: 301, headers: { location: '/instructions/i1099gi' } });
+      if (p.endsWith('/summary')) return new Response(JSON.stringify({ title: 'Notice', download: { txtLink: 'x' } }), { status: 200 });
+      if (p === '/packages/FR-2026-04-17/granules/2026-07540/htm') return new Response(null, { status: 302, headers: { location: '/packages/FR-2026-04-17/granules/2026-99999/htm' } });
+      return new Response('<main><h1>Other document</h1><p>The message class file update, Box 1 payments received and the tuition statement are described here in full.</p></main>', { status: 200 });
+    }));
+    __setFetcher(officialFetch);
+    for (const [source, ref, terms] of [
+      ['fsa_announcements', posting, ['message class']],
+      ['irs_1098t', 'i1098et', ['box 1']],
+      ['govinfo', 'FR-2026-04-17/2026-07540', ['tuition statement']],
+    ] as const) {
+      const g = (await getPublicSource({ source, ref, terms: [...terms] })) as any;
+      expect(g, source).toMatchObject({ evidence_status: 'source_unavailable', check_status: 'could_not_check' });
+      expect(JSON.stringify(g), source).not.toContain('Other document');
+    }
+    delete process.env.GOVINFO_API_KEY;
+  });
+  it('a redirect that keeps the path (trailing slash) is still followed', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (u: URL) => (new URL(String(u)).pathname === '/instructions/i1098et' ? new Response(null, { status: 301, headers: { location: '/instructions/i1098et/' } }) : new Response('<main><p>Box 1 payments received.</p></main>', { status: 200 }))));
+    const d = await officialFetch('https://www.irs.gov/instructions/i1098et', { samePath: true });
+    expect(d.url).toBe('https://www.irs.gov/instructions/i1098et/');
   });
   it('text whose FR Doc line names another document is withheld', async () => {
     fr({ document_number: '2026-08556', raw_text_url: real }, textOf('2026-01912'));

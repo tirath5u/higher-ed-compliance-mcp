@@ -34,7 +34,8 @@ export interface FetchedDoc {
   retrievedAt: string;
 }
 
-export type Fetcher = (url: string, opts?: { apiKeyEnv?: string; accept?: string; method?: 'GET' | 'POST'; json?: unknown }) => Promise<FetchedDoc>;
+/** samePath: the request is for one specific document, so a redirect to any other path is refused. */
+export type Fetcher = (url: string, opts?: { apiKeyEnv?: string; accept?: string; method?: 'GET' | 'POST'; json?: unknown; samePath?: boolean }) => Promise<FetchedDoc>;
 
 function hostOk(u: URL): boolean {
   return u.protocol === 'https:' && OFFICIAL_HOSTS.includes(u.hostname) && !u.username && !u.password && (u.port === '' || u.port === '443');
@@ -120,6 +121,9 @@ export const officialFetch: Fetcher = async (url, opts = {}) => {
     if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
       const next = new URL(res.headers.get('location')!, target);
       if (!hostOk(next)) throw new UpstreamError('redirect_not_allowed', target.hostname);
+      // A document request follows no redirect to a different document: the origin and path must
+      // stay the same (a trailing slash aside), so text is never returned under another ref.
+      if (opts.samePath && (next.origin !== target.origin || next.pathname.replace(/\/+$/, '') !== target.pathname.replace(/\/+$/, ''))) throw new UpstreamError('source_mismatch', target.hostname);
       // A credentialed request follows no redirect that leaves the key host's origin, at any hop.
       if (opts.apiKeyEnv && next.origin !== target.origin) throw new UpstreamError('redirect_not_allowed', target.hostname);
       // A same-origin redirect on the key host carries the key only as api_key.

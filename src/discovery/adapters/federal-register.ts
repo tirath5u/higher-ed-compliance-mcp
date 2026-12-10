@@ -130,7 +130,7 @@ const htmlUrlFor = (ref: string) => new RegExp(`^https://www\\.federalregister\\
 const officialUrl = (ref: string, html: unknown) => (typeof html === 'string' && htmlUrlFor(ref).test(html) ? html : `https://www.federalregister.gov/d/${ref}`);
 
 export async function get(ref: string, o: GetOptions, fetcher: Fetcher): Promise<RetrievedDoc> {
-  const meta = await fetcher(`${API}/documents/${encodeURIComponent(ref)}.json?${q(FIELDS.map((f) => ['fields[]', f]))}`, { accept: 'application/json' });
+  const meta = await fetcher(`${API}/documents/${encodeURIComponent(ref)}.json?${q(FIELDS.map((f) => ['fields[]', f]))}`, { accept: 'application/json', samePath: true });
   const r = JSON.parse(meta.body.toString('utf8'));
   // Everything returned is bound to the requested document number: the metadata must name it,
   // the text URL must be the official full-text path for it, and the text's own FR Doc line
@@ -141,10 +141,11 @@ export async function get(ref: string, o: GetOptions, fetcher: Fetcher): Promise
   let hash = sha256(meta.body);
   if (r.raw_text_url) {
     if (!rawTextUrlFor(ref).test(r.raw_text_url)) throw new UpstreamError('source_mismatch', 'www.federalregister.gov');
-    const raw = await fetcher(r.raw_text_url, { accept: 'text/plain' });
+    const raw = await fetcher(r.raw_text_url, { accept: 'text/plain', samePath: true });
     const text = raw.body.toString('utf8');
     const docLines = [...text.matchAll(/\[FR Doc\.\s+([0-9A-Za-z-]+)\s/g)].map((m) => m[1]);
-    if (docLines.some((d) => d !== ref)) throw new UpstreamError('source_mismatch', 'www.federalregister.gov');
+    // The text must carry its own FR Doc marker for this document: a missing marker is not proof.
+    if (!docLines.length || docLines.some((d) => d !== ref)) throw new UpstreamError('source_mismatch', 'www.federalregister.gov');
     hash = sha256(raw.body);
     blocks = frBlocks(text);
   } else notes.push('No full text published by the Federal Register API for this document; only metadata was retrieved.');
