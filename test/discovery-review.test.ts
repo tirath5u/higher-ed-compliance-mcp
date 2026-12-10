@@ -312,6 +312,44 @@ describe('GovInfo key scoping', () => {
     expect(`${x.message} ${JSON.stringify(x)}`).not.toContain(key);
     delete process.env.HECM_TEST_KEY;
   });
+  it('a same-origin redirect carries the key only as api_key, in the request and the result', async () => {
+    const key = canary();
+    process.env.HECM_TEST_KEY = key;
+    const e1 = encodeURIComponent(key);
+    const e2 = encodeURIComponent(e1);
+    // Paths carrying the key, at any encoding depth, are refused before the next request.
+    for (const loc of [`/p/${key}/x`, `/p/${e1.replace(/-/g, '%2D')}/x`, `/p/${e2.replace(/-/g, '%252D')}/x`, `/p/${key.toLowerCase()}/x`]) {
+      const seen: string[] = [];
+      vi.stubGlobal('fetch', vi.fn(async (u: URL) => {
+        seen.push(String(u));
+        return new Response(null, { status: 302, headers: { location: loc } });
+      }));
+      const e = await officialFetch('https://api.govinfo.gov/packages/x/htm', { apiKeyEnv: 'HECM_TEST_KEY' }).catch((x) => x);
+      expect(e, loc).toMatchObject({ reason: 'redirect_not_allowed' });
+      expect(seen, loc).toHaveLength(1);
+      expect(`${e.message} ${JSON.stringify(e)}`).not.toContain(key);
+    }
+    // Other URL fields drop the key; the next request carries it only as api_key.
+    const seen: URL[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (u: URL) => {
+      seen.push(new URL(String(u)));
+      if (u.pathname === '/packages/x/htm') return new Response(null, { status: 302, headers: { location: `/packages/x/htm2?keep=1&token=${key}&${e1}=1&n=${e2}&api_key=other#${key}` } });
+      return new Response('ok', { status: 200 });
+    }));
+    const d = await officialFetch('https://api.govinfo.gov/packages/x/htm', { apiKeyEnv: 'HECM_TEST_KEY' });
+    expect(seen).toHaveLength(2);
+    const hop = seen[1]!;
+    expect(hop.pathname).toBe('/packages/x/htm2');
+    expect([...hop.searchParams.keys()].sort()).toEqual(['api_key', 'keep']);
+    expect(hop.searchParams.get('api_key')).toBe(key);
+    expect(hop.hash).toBe('');
+    const withoutKeyParam = new URL(hop);
+    withoutKeyParam.searchParams.delete('api_key');
+    expect(withoutKeyParam.toString()).not.toContain(key);
+    expect(JSON.stringify(d)).not.toContain(key);
+    expect(JSON.stringify(d)).not.toContain(e2);
+    delete process.env.HECM_TEST_KEY;
+  });
 });
 
 describe('describe_public_sources lists the PDF index', () => {

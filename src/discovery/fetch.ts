@@ -40,21 +40,39 @@ function hostOk(u: URL): boolean {
   return u.protocol === 'https:' && OFFICIAL_HOSTS.includes(u.hostname) && !u.username && !u.password && (u.port === '' || u.port === '443');
 }
 
-/** True when text carries the key, raw or percent-encoded. */
+/** True when text carries the key, raw or under any number of percent-encodings. */
 function carriesKey(text: string, key: string): boolean {
   if (!key) return false;
-  let decoded = text;
-  try {
-    decoded = decodeURIComponent(text);
-  } catch {
-    /* keep raw */
+  let t = text;
+  for (let i = 0; i < 8; i++) {
+    if (t.includes(key) || t.toLowerCase().includes(key.toLowerCase())) return true;
+    let next = t;
+    try {
+      next = decodeURIComponent(t);
+    } catch {
+      next = t.replace(/%([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
+    }
+    if (next === t) return false;
+    t = next;
   }
-  return text.includes(key) || decoded.includes(key) || text.includes(encodeURIComponent(key));
+  return true;
+}
+
+/** The next hop of a credentialed same-origin redirect: refused if the path carries the key;
+ *  otherwise query parameters and fragment that carry it are dropped and the key is added back
+ *  only as api_key. */
+function keyedHop(next: URL, key: string, host: string): URL {
+  if (carriesKey(next.pathname, key)) throw new UpstreamError('redirect_not_allowed', host);
+  const clean = new URL(next.origin + next.pathname);
+  for (const [k, v] of next.searchParams) if (k !== 'api_key' && !carriesKey(k, key) && !carriesKey(v, key)) clean.searchParams.append(k, v);
+  clean.searchParams.set('api_key', key);
+  return clean;
 }
 
 /** A returned URL: no api_key, no parameter or fragment carrying the key. */
 function scrubUrl(u: URL, key: string): string {
   const clean = new URL(u);
+  if (carriesKey(clean.pathname, key)) clean.pathname = '/';
   clean.searchParams.delete('api_key');
   for (const [k, v] of [...clean.searchParams]) if (carriesKey(k, key) || carriesKey(v, key)) clean.searchParams.delete(k);
   if (carriesKey(clean.hash, key)) clean.hash = '';
@@ -92,9 +110,8 @@ export const officialFetch: Fetcher = async (url, opts = {}) => {
       if (!hostOk(next)) throw new UpstreamError('redirect_not_allowed', target.hostname);
       // A credentialed request follows no redirect that leaves the key host's origin, at any hop.
       if (opts.apiKeyEnv && next.origin !== target.origin) throw new UpstreamError('redirect_not_allowed', target.hostname);
-      // A same-host redirect on the key host keeps the key under api_key only.
-      if (opts.apiKeyEnv && !next.searchParams.has('api_key')) next.searchParams.set('api_key', process.env[opts.apiKeyEnv]!);
-      target = next;
+      // A same-origin redirect on the key host carries the key only as api_key.
+      target = opts.apiKeyEnv ? keyedHop(next, key0, target.hostname) : next;
       continue;
     }
     if (!res.ok) throw new UpstreamError('http_error', target.hostname, res.status);
