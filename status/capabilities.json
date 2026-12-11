@@ -5,21 +5,21 @@
       "id": "fsa_trace:fsa.cod-50e-rollout",
       "planned": "2026-12-05",
       "source_verified": "2026-12-06",
-      "tested": "2026-12-09",
-      "released": "v0.3.0 (2026-12-09)",
-      "receipt": "receipts/test-receipt-v0.3.0-win32.json#sha256:774b9b748f472324efba0d7d98e3789e426f668719b67df0ebbc7ca364a1bd4f",
-      "tested_commit": "529a4d639a5fd033d25c5d910d8c6bab602a328d",
-      "tested_version": "0.3.0",
+      "tested": "2026-12-11",
+      "released": "v0.4.0 (2026-12-11)",
+      "receipt": "receipts/test-receipt-v0.4.0-win32.json#sha256:b051df6c457deff293a78fd00b738d0d83aea3193c197b246935fc8d92193eb9",
+      "tested_commit": "03159497b216165b8cf42021de2149ee419200cb",
+      "tested_version": "0.4.0",
       "candidate": null,
       "release_state": "released",
       "platform_receipts": [
         {
           "platform": "win32",
-          "receipt": "receipts/test-receipt-v0.3.0-win32.json#sha256:774b9b748f472324efba0d7d98e3789e426f668719b67df0ebbc7ca364a1bd4f"
+          "receipt": "receipts/test-receipt-v0.4.0-win32.json#sha256:b051df6c457deff293a78fd00b738d0d83aea3193c197b246935fc8d92193eb9"
         },
         {
           "platform": "linux",
-          "receipt": "receipts/test-receipt-v0.3.0-linux.json#sha256:d8872ecff65d7d6698c9d416ea9ec70fc1de7a6543cb5f8ff56b08af7fdaa6b5"
+          "receipt": "receipts/test-receipt-v0.4.0-linux.json#sha256:3e742f6a1501cc9ea2dcfe0c4443b66ba96be4d301de6ea419235d808138e5ec"
         }
       ]
     },
@@ -27,21 +27,21 @@
       "id": "irs_trace:irs.iris-a2a-correction-vs-replacement",
       "planned": "2026-12-05",
       "source_verified": "2026-12-06",
-      "tested": "2026-12-09",
-      "released": "v0.3.0 (2026-12-09)",
-      "receipt": "receipts/test-receipt-v0.3.0-win32.json#sha256:774b9b748f472324efba0d7d98e3789e426f668719b67df0ebbc7ca364a1bd4f",
-      "tested_commit": "529a4d639a5fd033d25c5d910d8c6bab602a328d",
-      "tested_version": "0.3.0",
+      "tested": "2026-12-11",
+      "released": "v0.4.0 (2026-12-11)",
+      "receipt": "receipts/test-receipt-v0.4.0-win32.json#sha256:b051df6c457deff293a78fd00b738d0d83aea3193c197b246935fc8d92193eb9",
+      "tested_commit": "03159497b216165b8cf42021de2149ee419200cb",
+      "tested_version": "0.4.0",
       "candidate": null,
       "release_state": "released",
       "platform_receipts": [
         {
           "platform": "win32",
-          "receipt": "receipts/test-receipt-v0.3.0-win32.json#sha256:774b9b748f472324efba0d7d98e3789e426f668719b67df0ebbc7ca364a1bd4f"
+          "receipt": "receipts/test-receipt-v0.4.0-win32.json#sha256:b051df6c457deff293a78fd00b738d0d83aea3193c197b246935fc8d92193eb9"
         },
         {
           "platform": "linux",
-          "receipt": "receipts/test-receipt-v0.3.0-linux.json#sha256:d8872ecff65d7d6698c9d416ea9ec70fc1de7a6543cb5f8ff56b08af7fdaa6b5"
+          "receipt": "receipts/test-receipt-v0.4.0-linux.json#sha256:3e742f6a1501cc9ea2dcfe0c4443b66ba96be4d301de6ea419235d808138e5ec"
         }
       ]
     }
