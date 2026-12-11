@@ -331,11 +331,11 @@ describe('source integrity: retrieved text belongs to the requested ref', () => 
       `${open}&#167; 685.204 Deferment.${other}</DIV8>`,
       `${open}<GPOTABLE><TTITLE>&#167; 685.204 Deferment.</TTITLE></GPOTABLE>${other}</DIV8>`,
       `${open}<P hierarchy_metadata='{"citation":"34 CFR 685.204"}'>x</P>${other}</DIV8>`,
-      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.204","path":"/on/x/title-34/section-685.204"}'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.204","path":"/on/_SUBSTITUTE_DATE_/title-34/section-685.204"}'`) + '</DIV8>',
       open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"26 CFR 685.203"}'`) + '</DIV8>',
       open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='not json'`) + '</DIV8>',
-      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"path":"/on/x/title-26/section-685.203"}'`) + '</DIV8>',
-      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203","path":"/on/x/title-26/section-685.203"}'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"path":"/on/_SUBSTITUTE_DATE_/title-26/section-685.203"}'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203","path":"/on/_SUBSTITUTE_DATE_/title-26/section-685.203"}'`) + '</DIV8>',
       `${open}<P>&#167;&#167; 685.203, 685.204 Loan limits and deferment.</P>${other}</DIV8>`,
       `${open}<P>&#167;&#167; 685.203 through 685.205.</P>${other}</DIV8>`,
       `${open}<P>&#167; 685.204(a)(1) Deferment.</P>${other}</DIV8>`,
@@ -350,17 +350,36 @@ describe('source integrity: retrieved text belongs to the requested ref', () => 
       open.replace('<HEAD>&#167; 685.203 Loan limits.</HEAD>', '<HEAD>&#167;&#167; 685.203; &#167; 685.204 Loan limits.</HEAD>') + `${other}</DIV8>`,
       // Incomplete metadata: both fields are required when metadata is present.
       open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203"}'`) + '</DIV8>',
-      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"path":"/on/x/title-34/section-685.203"}'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"path":"/on/_SUBSTITUTE_DATE_/title-34/section-685.203"}'`) + '</DIV8>',
       open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{}'`) + '</DIV8>',
       open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='null'`) + '</DIV8>',
-      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":34,"path":"/on/x/title-34/section-685.203"}'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":34,"path":"/on/_SUBSTITUTE_DATE_/title-34/section-685.203"}'`) + '</DIV8>',
+      // An opening reference in any letter case.
+      `${open}<P>sec. 685.204 Deferment.</P>${other}</DIV8>`,
+      `${open}<P>SEC. 685.204 Deferment.</P>${other}</DIV8>`,
+      `${open}<P>secs. 685.203 and 685.204 Deferment.</P>${other}</DIV8>`,
+      open.replace('<HEAD>&#167; 685.203 Loan limits.</HEAD>', '<HEAD>sec. 685.204 Deferment.</HEAD>') + `${other}</DIV8>`,
+      // A dated path for another date, or a path that is not exactly eCFR's form.
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203","path":"/on/2020-01-01/title-34/section-685.203"}'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203","path":"/on/2026-12-08/x/title-34/section-685.203"}'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203","path":"https://example.com/on/_SUBSTITUTE_DATE_/title-34/section-685.203"}'`) + '</DIV8>',
     ]) {
       ecfr(xml);
       withheld(await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] }));
     }
-    // Cross-references inside a paragraph, and matching metadata, are ordinary content.
-    ecfr(open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203","path":"/on/x/title-34/section-685.203"}'`) + '<P>(b) Annual loan limits for graduate students, as provided in &#167; 685.204 of this part.</P></DIV8>');
+    // Cross-references inside a paragraph, in any letter case, and matching metadata are ordinary content.
+    ecfr(open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203","path":"/on/_SUBSTITUTE_DATE_/title-34/section-685.203"}'`) + '<P>(b) Annual loan limits for graduate students, as provided in &#167; 685.204 of this part.</P><P>(c) Annual loan limits as described in sec. 685.204 of this part.</P></DIV8>');
     expect(((await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] })) as any).evidence_status).toBe('retrieved');
+    // A dated path must be the date the passages are labeled with.
+    const dated = (d: string) => open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203","path":"/on/${d}/title-34/section-685.203"}'`) + '</DIV8>';
+    ecfr(dated('2026-12-08'));
+    expect(((await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] })) as any).evidence_status).toBe('retrieved');
+    ecfr(dated('2025-06-01'));
+    expect(((await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'], as_of: '2025-06-01' })) as any).evidence_status).toBe('retrieved');
+    ecfr(dated('2026-12-08'));
+    withheld(await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'], as_of: '2025-06-01' }));
+    ecfr(dated('2025-06-01'));
+    withheld(await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] }));
     // A Title 26 table-of-contents section lists other sections as its content.
     ecfr('<DIV8 N="301.6721-0" TYPE="SECTION"><HEAD>&#167; 301.6721-0 Table of contents.</HEAD><P>&#167; 301.6721-1 Failure to file correct information returns.</P><P>&#167; 301.6722-1 Failure to furnish correct payee statements.</P></DIV8>');
     expect(((await getPublicSource({ source: 'ecfr', ref: '26 CFR 301.6721-0', terms: ['information returns'] })) as any).evidence_status).toBe('retrieved');

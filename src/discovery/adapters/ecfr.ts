@@ -79,7 +79,7 @@ export function ecfrBlocks(xml: string, citation: string): (Block & { para: stri
  *  list is returned, paragraph designations dropped. Text that does not open this way names none. */
 export function namedSections(text: string): string[] {
   let rest = strip(text).trim();
-  const opener = rest.match(/^(?:(?:§|Secs?\.)\s*)+/);
+  const opener = rest.match(/^(?:(?:§|Secs?\.)\s*)+/i);
   if (!opener) return [];
   rest = rest.slice(opener[0].length);
   const out: string[] = [];
@@ -100,7 +100,9 @@ export function namedSections(text: string): string[] {
  *  well-formed XML. Exactly one element in it may be a section (a DIV8 element, or any element whose
  *  TYPE is SECTION in any quoting or case), and it must be a DIV8 whose N attribute names the
  *  requested section. Its hierarchy metadata, when present, must have both a citation and a path,
- *  and both must name the requested title and section. Inside it: no element may be another DIV level or
+ *  and both must name the requested title and section. The path must be exactly
+ *  /on/<date>/title-<title>/section-<section>, where the date is eCFR's placeholder or the date
+ *  requested. Section references are matched in any letter case (§, Sec., sec.). Inside it: no element may be another DIV level or
  *  carry an N attribute or hierarchy metadata; the first HEAD must name the section and nothing
  *  else; and no element (whatever its tag) and no bare text in the section may open with a section
  *  reference that names any other section, every number in a plural reference included. The one
@@ -108,7 +110,7 @@ export function namedSections(text: string): string[] {
  *  sections: there only HEAD and HED elements are checked. All of this is checked before any
  *  passage is taken. Passages come only from a canonical copy of that element (attributes
  *  dropped). Anything else is a source mismatch. */
-export function soleSection(xml: string, section: string, title: string): string {
+export function soleSection(xml: string, section: string, title: string, asOf: string): string {
   const fail = (): never => {
     throw new UpstreamError('source_mismatch', 'www.ecfr.gov');
   };
@@ -124,7 +126,7 @@ export function soleSection(xml: string, section: string, title: string): string
   const sec = sections[0]!;
   if (sec.tag !== 'DIV8') fail();
   // strip() normalizes the section sign to "Sec."; both forms are accepted.
-  const norm = (s: string) => strip(s).replace(/^(?:(?:§|Secs?\.)\s*)+/, '').trim();
+  const norm = (s: string) => strip(s).replace(/^(?:(?:§|Secs?\.)\s*)+/i, '').trim();
   const n = attr(sec, 'N');
   if (n === undefined || norm(n) !== section) fail();
   const meta = attr(sec, 'hierarchy_metadata');
@@ -139,7 +141,9 @@ export function soleSection(xml: string, section: string, title: string): string
     const path = m?.path;
     // When metadata is present, both fields are required and both must match.
     if (typeof cite !== 'string' || cite !== `${title} CFR ${section}`) fail();
-    if (typeof path !== 'string' || !path.endsWith(`/title-${title}/section-${section}`)) fail();
+    // eCFR writes the path's date as a placeholder; a real date must be the date requested.
+    const tail = `/title-${title}/section-${section}`;
+    if (typeof path !== 'string' || (path !== `/on/_SUBSTITUTE_DATE_${tail}` && path !== `/on/${asOf}${tail}`)) fail();
   }
   const inside = [...elements(sec.children)];
   if (inside.some((e) => /^DIV\d+$/i.test(e.tag) || attr(e, 'N') !== undefined || attr(e, 'hierarchy_metadata') !== undefined)) fail();
@@ -177,7 +181,7 @@ export async function get(ref: string, o: GetOptions, fetcher: Fetcher): Promise
   const section = `${part}.${sec}`;
   const doc = await fetcher(`${API}/versioner/v1/full/${asOf}/title-${title}.xml?part=${part}&section=${section}`, { accept: 'application/xml', sameDocument: true });
   const xml = doc.body.toString('utf8');
-  const sectionXml = soleSection(xml, section, title!);
+  const sectionXml = soleSection(xml, section, title!, asOf);
   const cite = `${title} CFR ${section}`;
   const blocks = ecfrBlocks(sectionXml, cite);
   if (/<img /i.test(xml)) notes.push('This section contains formulas or tables published as images. They are not included in the excerpts; check the official page.');
