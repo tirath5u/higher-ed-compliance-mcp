@@ -334,6 +334,12 @@ describe('source integrity: retrieved text belongs to the requested ref', () => 
       open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.204","path":"/on/x/title-34/section-685.204"}'`) + '</DIV8>',
       open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"26 CFR 685.203"}'`) + '</DIV8>',
       open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='not json'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"path":"/on/x/title-26/section-685.203"}'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203","path":"/on/x/title-26/section-685.203"}'`) + '</DIV8>',
+      `${open}<P>&#167;&#167; 685.203, 685.204 Loan limits and deferment.</P>${other}</DIV8>`,
+      `${open}<P>&#167;&#167; 685.203 through 685.205.</P>${other}</DIV8>`,
+      `${open}<P>&#167; 685.204(a)(1) Deferment.</P>${other}</DIV8>`,
+      open.replace('<HEAD>&#167; 685.203 Loan limits.</HEAD>', '<HEAD>&#167;&#167; 685.203, 685.204 Loan limits.</HEAD>') + '</DIV8>',
     ]) {
       ecfr(xml);
       withheld(await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] }));
@@ -346,6 +352,9 @@ describe('source integrity: retrieved text belongs to the requested ref', () => 
     expect(((await getPublicSource({ source: 'ecfr', ref: '26 CFR 301.6721-0', terms: ['information returns'] })) as any).evidence_status).toBe('retrieved');
     ecfr('<DIV8 N="301.6721-0" TYPE="SECTION"><HEAD>&#167; 301.6721-0 Table of contents.</HEAD><HED>&#167; 301.6722-1 Failure.</HED><P>Failure to file correct information returns.</P></DIV8>');
     withheld(await getPublicSource({ source: 'ecfr', ref: '26 CFR 301.6721-0', terms: ['information returns'] }));
+    // The contents exception is Title 26 only: a Title 34 section ending -0 gets the full check.
+    ecfr('<DIV8 N="685.203-0" TYPE="SECTION"><HEAD>&#167; 685.203-0 Loan limits.</HEAD><P>&#167; 685.204 Deferment.</P><P>(a) Deferment text about annual loan limits for graduate students that belongs elsewhere.</P></DIV8>');
+    withheld(await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203-0', terms: ['loan limits'] }));
   });
   it('a redirect that reorders repeated values, or adds api_key to an unkeyed request, is withheld', async () => {
     const seen: string[] = [];

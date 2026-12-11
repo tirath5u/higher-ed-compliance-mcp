@@ -73,23 +73,40 @@ export function ecfrBlocks(xml: string, citation: string): (Block & { para: stri
   return out;
 }
 
-/** The section number a heading-like text names, when the text opens with a section reference
- *  ("§ 685.204", "§§ 685.204" or "Sec. 685.204"). */
-export function namedSection(text: string): string | undefined {
-  return strip(text).trim().match(/^(?:(?:§|Secs?\.)\s*)+(\d+\.[0-9A-Za-z-]+?)\.?(?=[\s,;:]|$)/)?.[1];
+/** Every section number a heading-like text names, when the text opens with a section reference:
+ *  "§ 685.204", "§§ 685.203, 685.204 and 685.205", "Sec. 685.204(a)". Each number in the opening
+ *  list is returned, paragraph designations dropped. Text that does not open this way names none. */
+export function namedSections(text: string): string[] {
+  let rest = strip(text).trim();
+  const opener = rest.match(/^(?:(?:§|Secs?\.)\s*)+/);
+  if (!opener) return [];
+  rest = rest.slice(opener[0].length);
+  const out: string[] = [];
+  for (;;) {
+    const m = rest.match(/^(\d+\.[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)(?:\([0-9A-Za-z]{1,5}\))*(?=[\s,;:.]|$)/);
+    if (!m) break;
+    out.push(m[1]!);
+    rest = rest.slice(m[0].length);
+    const sep = rest.match(/^\.?\s*(?:,|;|\band\b|\bor\b|\bthrough\b|\bto\b)\s*(?:\band\b\s*)?/);
+    if (!sep || !/^\d/.test(rest.slice(sep[0].length))) break;
+    rest = rest.slice(sep[0].length);
+  }
+  return out;
 }
 
 /** The one section element in an eCFR response, checked on a parsed XML tree. The response must be
  *  well-formed XML. Exactly one element in it may be a section (a DIV8 element, or any element whose
  *  TYPE is SECTION in any quoting or case), and it must be a DIV8 whose N attribute names the
- *  requested section; its hierarchy metadata, when present, must cite the same section. Inside it:
- *  no element may be another DIV level or carry an N attribute or hierarchy metadata; the first
- *  HEAD must name the section; no heading names another section; and outside table-of-contents
- *  sections, no element (whatever its tag) and no bare text in the section may open with a
- *  reference to another section, so a heading in any tag cannot start another section's text.
- *  All of this is checked before any passage is taken. Passages come only from a canonical copy of
- *  that element (attributes dropped). Anything else is a source mismatch. */
-export function soleSection(xml: string, section: string, title?: string): string {
+ *  requested section. Its hierarchy metadata, when present, must cite the requested title and
+ *  section, in the citation and in the path. Inside it: no element may be another DIV level or
+ *  carry an N attribute or hierarchy metadata; the first HEAD must name the section and nothing
+ *  else; and no element (whatever its tag) and no bare text in the section may open with a section
+ *  reference that names any other section, every number in a plural reference included. The one
+ *  exception is a Title 26 table-of-contents section (number ending -0), whose content lists other
+ *  sections: there only HEAD and HED elements are checked. All of this is checked before any
+ *  passage is taken. Passages come only from a canonical copy of that element (attributes
+ *  dropped). Anything else is a source mismatch. */
+export function soleSection(xml: string, section: string, title: string): string {
   const fail = (): never => {
     throw new UpstreamError('source_mismatch', 'www.ecfr.gov');
   };
@@ -116,24 +133,23 @@ export function soleSection(xml: string, section: string, title?: string): strin
     } catch {
       fail();
     }
-    const cite = String(m?.citation ?? '');
-    const path = String(m?.path ?? '');
-    if ((cite && !(title ? cite === `${title} CFR ${section}` : cite.endsWith(` CFR ${section}`))) || (path && !path.endsWith(`/section-${section}`))) fail();
+    const cite = m?.citation;
+    const path = m?.path;
+    if (cite !== undefined && String(cite) !== `${title} CFR ${section}`) fail();
+    if (path !== undefined && !String(path).endsWith(`/title-${title}/section-${section}`)) fail();
   }
   const inside = [...elements(sec.children)];
   if (inside.some((e) => /^DIV\d+$/i.test(e.tag) || attr(e, 'N') !== undefined || attr(e, 'hierarchy_metadata') !== undefined)) fail();
   const first = inside.find((e) => e.tag.toUpperCase() === 'HEAD');
-  if (!first || namedSection(textOf(first)) !== section) fail();
-  // Headings (HEAD, HED) never name another section. In a table-of-contents section (number
-  // ending -0, a Title 26 convention), listing other sections is the content itself; in every
-  // other section, no element and no bare text directly in the section may open with one.
+  const firstNames = first ? namedSections(textOf(first)) : [];
+  if (!firstNames.length || firstNames.some((s) => s !== section)) fail();
+  // Headings (HEAD, HED) never name another section. In a Title 26 table-of-contents section,
+  // listing other sections is the content itself; in every other section, no element and no
+  // bare text directly in the section may open with a reference naming another section.
   const heads = inside.filter((e) => /^(?:HEAD|HED)$/i.test(e.tag)).map(textOf);
-  const toc = /-0$/.test(section);
+  const toc = title === '26' && /-0$/.test(section);
   const opening = toc ? heads : [...inside.map(textOf), ...sec.children.filter((x): x is string => typeof x === 'string')];
-  for (const t of opening) {
-    const other = namedSection(t);
-    if (other && other !== section) fail();
-  }
+  for (const t of opening) if (namedSections(t).some((s) => s !== section)) fail();
   return canonical(sec);
 }
 
@@ -158,7 +174,7 @@ export async function get(ref: string, o: GetOptions, fetcher: Fetcher): Promise
   const section = `${part}.${sec}`;
   const doc = await fetcher(`${API}/versioner/v1/full/${asOf}/title-${title}.xml?part=${part}&section=${section}`, { accept: 'application/xml', sameDocument: true });
   const xml = doc.body.toString('utf8');
-  const sectionXml = soleSection(xml, section, title);
+  const sectionXml = soleSection(xml, section, title!);
   const cite = `${title} CFR ${section}`;
   const blocks = ecfrBlocks(sectionXml, cite);
   if (/<img /i.test(xml)) notes.push('This section contains formulas or tables published as images. They are not included in the excerpts; check the official page.');
