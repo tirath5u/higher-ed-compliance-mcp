@@ -11,6 +11,7 @@ import * as irs from '../dist/discovery/adapters/irs.js';
 import * as pdfindex from '../dist/discovery/adapters/pdfindex.js';
 import * as govinfo from '../dist/discovery/adapters/govinfo.js';
 import { searchPublicSources, getPublicSource, whatsNew, describe as describeSources, __setFetcher, ecfrInScope } from '../dist/discovery/tools.js';
+import { repeatsKey } from '../dist/discovery/adapters/ecfr.js';
 
 const ok = (body: string, url = 'https://x') => ({ url, status: 200, contentType: 'text/html', body: Buffer.from(body), retrievedAt: '2026-12-09T00:00:00.000Z' });
 const refusal = (fn: () => unknown) => {
@@ -363,6 +364,12 @@ describe('source integrity: retrieved text belongs to the requested ref', () => 
       open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203","path":"/on/2020-01-01/title-34/section-685.203"}'`) + '</DIV8>',
       open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203","path":"/on/2026-12-08/x/title-34/section-685.203"}'`) + '</DIV8>',
       open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203","path":"https://example.com/on/_SUBSTITUTE_DATE_/title-34/section-685.203"}'`) + '</DIV8>',
+      // A key named twice has no single value, whichever copy would match and however it is spelled.
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.204","citation":"34 CFR 685.203","path":"/on/_SUBSTITUTE_DATE_/title-34/section-685.203"}'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203","path":"/on/_SUBSTITUTE_DATE_/title-34/section-685.204","path":"/on/_SUBSTITUTE_DATE_/title-34/section-685.203"}'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203","path":"/on/_SUBSTITUTE_DATE_/title-34/section-685.203","path":"/on/_SUBSTITUTE_DATE_/title-34/section-685.203"}'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203","\\u0070ath":"/on/_SUBSTITUTE_DATE_/title-34/section-685.204","path":"/on/_SUBSTITUTE_DATE_/title-34/section-685.203"}'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203","path":"/on/_SUBSTITUTE_DATE_/title-34/section-685.203","extra":{"a":1,"a":2}}'`) + '</DIV8>',
     ]) {
       ecfr(xml);
       withheld(await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] }));
@@ -724,5 +731,12 @@ describe('describe_public_sources lists the PDF index', () => {
   it('shows each indexed volume with its official PDF hash', () => {
     const d = describeSources() as any;
     expect(d.pdf_index.map((x: any) => x.ref)).toEqual(expect.arrayContaining(['index/cod-2627-vol2', 'index/fsg-2627-vol5']));
+  });
+});
+
+describe('eCFR metadata keys', () => {
+  it('finds a key named twice in any object, and nothing else', () => {
+    for (const j of ['{"a":1,"a":2}', '{"a":1,"\u0061":2}', '{"x":[{"b":1,"b":1}]}', '{"x":{"y":{"c":"","c":""}}}', '[{"d":0},{"e":0,"e":0}]']) expect(repeatsKey(j)).toBe(true);
+    for (const j of ['{}', 'null', '"a"', '{"a":"a","b":"a"}', '{"a":{"a":1},"b":{"a":1}}', '[{"a":1},{"a":1}]', '{"a\\"":1,"a":2}', '{"a":"x,\\"a\\":1"}', '{"path":"/on/_SUBSTITUTE_DATE_/title-34/section-685.203","citation":"34 CFR 685.203"}']) expect(repeatsKey(j)).toBe(false);
   });
 });

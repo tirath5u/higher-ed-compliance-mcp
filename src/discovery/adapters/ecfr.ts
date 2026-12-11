@@ -96,11 +96,37 @@ export function namedSections(text: string): string[] {
   return out;
 }
 
+/** Whether any object in a JSON text (already known to parse) names the same key twice. Keys are
+ *  compared after decoding, so an escaped spelling of a key counts as the same key. */
+export function repeatsKey(json: string): boolean {
+  const stack: { keys: Set<string> | null; expectKey: boolean }[] = [];
+  for (let i = 0; i < json.length; i++) {
+    const c = json[i];
+    const top = stack[stack.length - 1];
+    if (c === '{') stack.push({ keys: new Set(), expectKey: true });
+    else if (c === '[') stack.push({ keys: null, expectKey: false });
+    else if (c === '}' || c === ']') stack.pop();
+    else if (c === ',' && top?.keys) top.expectKey = true;
+    else if (c === ':' && top?.keys) top.expectKey = false;
+    else if (c === '"') {
+      let j = i + 1;
+      while (json[j] !== '"') j += json[j] === '\\' ? 2 : 1;
+      if (top?.keys && top.expectKey) {
+        const key = JSON.parse(json.slice(i, j + 1)) as string;
+        if (top.keys.has(key)) return true;
+        top.keys.add(key);
+      }
+      i = j;
+    }
+  }
+  return false;
+}
+
 /** The one section element in an eCFR response, checked on a parsed XML tree. The response must be
  *  well-formed XML. Exactly one element in it may be a section (a DIV8 element, or any element whose
  *  TYPE is SECTION in any quoting or case), and it must be a DIV8 whose N attribute names the
  *  requested section. Its hierarchy metadata, when present, must have both a citation and a path,
- *  and both must name the requested title and section. The path must be exactly
+ *  must not name any key twice, and both fields must name the requested title and section. The path must be exactly
  *  /on/<date>/title-<title>/section-<section>, where the date is eCFR's placeholder or the date
  *  requested. Section references are matched in any letter case (§, Sec., sec.). Inside it: no element may be another DIV level or
  *  carry an N attribute or hierarchy metadata; the first HEAD must name the section and nothing
@@ -145,6 +171,8 @@ export function soleSection(xml: string, section: string, title: string, asOf: s
     } catch {
       fail();
     }
+    // JSON.parse keeps the last of two equal keys; metadata that names a key twice has no single value.
+    if (repeatsKey(meta)) fail();
     const cite = m?.citation;
     const path = m?.path;
     // When metadata is present, both fields are required and both must match.
