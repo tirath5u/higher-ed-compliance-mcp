@@ -74,7 +74,8 @@ export function ecfrBlocks(xml: string, citation: string): (Block & { para: stri
 }
 
 /** Every section number a heading-like text names, when the text opens with a section reference:
- *  "§ 685.204", "§§ 685.203, 685.204 and 685.205", "Sec. 685.204(a)". Each number in the opening
+ *  "§ 685.204", "§§ 685.203, 685.204 and 685.205", "§§ 685.203 and § 685.204", "Sec. 685.204(a)".
+ *  A separator may be followed by another section sign or "Sec.". Each number in the opening
  *  list is returned, paragraph designations dropped. Text that does not open this way names none. */
 export function namedSections(text: string): string[] {
   let rest = strip(text).trim();
@@ -87,8 +88,9 @@ export function namedSections(text: string): string[] {
     if (!m) break;
     out.push(m[1]!);
     rest = rest.slice(m[0].length);
-    const sep = rest.match(/^\.?\s*(?:,|;|\band\b|\bor\b|\bthrough\b|\bto\b)\s*(?:\band\b\s*)?/);
-    if (!sep || !/^\d/.test(rest.slice(sep[0].length))) break;
+    // A separator, a repeated section sign or "Sec." (as in "§§ 685.203 and § 685.204"), or both.
+    const sep = rest.match(/^\.?\s*((?:,|;|\band\b|\bor\b|\bthrough\b|\bto\b)\s*(?:\band\b\s*)?)?((?:(?:§|Secs?\.)\s*)*)/i);
+    if (!sep || (!sep[1] && !sep[2]) || !/^\d/.test(rest.slice(sep[0].length))) break;
     rest = rest.slice(sep[0].length);
   }
   return out;
@@ -97,8 +99,8 @@ export function namedSections(text: string): string[] {
 /** The one section element in an eCFR response, checked on a parsed XML tree. The response must be
  *  well-formed XML. Exactly one element in it may be a section (a DIV8 element, or any element whose
  *  TYPE is SECTION in any quoting or case), and it must be a DIV8 whose N attribute names the
- *  requested section. Its hierarchy metadata, when present, must cite the requested title and
- *  section, in the citation and in the path. Inside it: no element may be another DIV level or
+ *  requested section. Its hierarchy metadata, when present, must have both a citation and a path,
+ *  and both must name the requested title and section. Inside it: no element may be another DIV level or
  *  carry an N attribute or hierarchy metadata; the first HEAD must name the section and nothing
  *  else; and no element (whatever its tag) and no bare text in the section may open with a section
  *  reference that names any other section, every number in a plural reference included. The one
@@ -135,8 +137,9 @@ export function soleSection(xml: string, section: string, title: string): string
     }
     const cite = m?.citation;
     const path = m?.path;
-    if (cite !== undefined && String(cite) !== `${title} CFR ${section}`) fail();
-    if (path !== undefined && !String(path).endsWith(`/title-${title}/section-${section}`)) fail();
+    // When metadata is present, both fields are required and both must match.
+    if (typeof cite !== 'string' || cite !== `${title} CFR ${section}`) fail();
+    if (typeof path !== 'string' || !path.endsWith(`/title-${title}/section-${section}`)) fail();
   }
   const inside = [...elements(sec.children)];
   if (inside.some((e) => /^DIV\d+$/i.test(e.tag) || attr(e, 'N') !== undefined || attr(e, 'hierarchy_metadata') !== undefined)) fail();

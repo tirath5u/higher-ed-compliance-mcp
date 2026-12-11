@@ -265,7 +265,7 @@ describe('source integrity: retrieved text belongs to the requested ref', () => 
   it('eCFR sections are validated on a parsed XML tree, whatever the attributes or quoting', async () => {
     const titles = ok(JSON.stringify({ titles: [{ number: 34, up_to_date_as_of: '2026-12-08' }] }));
     const ecfr = (xml: string) => __setFetcher((async (url: string) => (url.includes('/full/') ? ok(xml) : url.includes('titles.json') ? titles : ok(JSON.stringify({ content_versions: [] })))) as never);
-    const open = '<DIV8 N="685.203" TYPE="SECTION" hierarchy_metadata="{&quot;citation&quot;:&quot;34 CFR 685.203&quot;}"><HEAD>&#167; 685.203 Loan limits.</HEAD><P>(a) The annual loan limits for graduate students are stated in this section.</P>';
+    const open = '<DIV8 N="685.203" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-34/section-685.203&quot;,&quot;citation&quot;:&quot;34 CFR 685.203&quot;}"><HEAD>&#167; 685.203 Loan limits.</HEAD><P>(a) The annual loan limits for graduate students are stated in this section.</P>';
     const other = '(b) Deferment text about annual loan limits for graduate students that belongs to 685.204.';
     for (const xml of [
       `${open}<HEAD class="x">&#167; 685.204 Deferment.</HEAD><P>${other}</P></DIV8>`,
@@ -340,6 +340,20 @@ describe('source integrity: retrieved text belongs to the requested ref', () => 
       `${open}<P>&#167;&#167; 685.203 through 685.205.</P>${other}</DIV8>`,
       `${open}<P>&#167; 685.204(a)(1) Deferment.</P>${other}</DIV8>`,
       open.replace('<HEAD>&#167; 685.203 Loan limits.</HEAD>', '<HEAD>&#167;&#167; 685.203, 685.204 Loan limits.</HEAD>') + '</DIV8>',
+      // Mixed or repeated prefixes after a separator.
+      `${open}<P>&#167;&#167; 685.203 and Sec. 685.204 Deferment.</P>${other}</DIV8>`,
+      `${open}<P>&#167;&#167; 685.203; &#167; 685.204 Deferment.</P>${other}</DIV8>`,
+      `${open}<P>&#167;&#167; 685.203, and &#167; 685.204 Deferment.</P>${other}</DIV8>`,
+      `${open}<P>&#167;&#167; 685.203 &#167; 685.204 Deferment.</P>${other}</DIV8>`,
+      `${open}<P>Secs. 685.203 through Sec. 685.205.</P>${other}</DIV8>`,
+      open.replace('<HEAD>&#167; 685.203 Loan limits.</HEAD>', '<HEAD>&#167;&#167; 685.203 and Sec. 685.204 Loan limits.</HEAD>') + `${other}</DIV8>`,
+      open.replace('<HEAD>&#167; 685.203 Loan limits.</HEAD>', '<HEAD>&#167;&#167; 685.203; &#167; 685.204 Loan limits.</HEAD>') + `${other}</DIV8>`,
+      // Incomplete metadata: both fields are required when metadata is present.
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":"34 CFR 685.203"}'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"path":"/on/x/title-34/section-685.203"}'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{}'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='null'`) + '</DIV8>',
+      open.replace('TYPE="SECTION"', `TYPE="SECTION" hierarchy_metadata='{"citation":34,"path":"/on/x/title-34/section-685.203"}'`) + '</DIV8>',
     ]) {
       ecfr(xml);
       withheld(await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] }));
