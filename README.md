@@ -124,6 +124,12 @@ flowchart LR
 - "Using higher-ed-compliance, we found a wrong TIN on a 1098-T that IRIS accepted last month. How do we correct it?"
 - "Using higher-ed-compliance, which COD schema version will 2027-28 Direct Loan records use?"
 
+## Directory listing
+
+[![higher-ed-compliance-mcp MCP server](https://glama.ai/mcp/servers/tirath5u/higher-ed-compliance-mcp/badges/score.svg)](https://glama.ai/mcp/servers/tirath5u/higher-ed-compliance-mcp)
+
+The server is listed on [Glama](https://glama.ai/mcp/servers/tirath5u/higher-ed-compliance-mcp), where you can browse its tools, check its quality score and try it online with the [MCP Inspector](https://glama.ai/mcp/inspector) before installing anything.
+
 ## Roadmap
 
 | Status | Item |
