@@ -45,7 +45,7 @@ Think of it as a reference desk with a short shelf. Today it holds IRS Pub 5718 
 
 ## What it answers today
 
-Version 0.3.0 covers two topics. More are planned (see [Roadmap](#roadmap)).
+Version 0.4.0 covers two topics in depth, plus an opt-in live lookup of official sources. More are planned (see [Roadmap](#roadmap)).
 
 ### 1. IRS Form 1098-T: correction or replacement? (IRIS A2A)
 
@@ -82,6 +82,12 @@ Based on the Federal Student Aid Knowledge Center posting of December 2, 2026, a
 >
 > **Still pending:** The eight new optional Direct Loan tags in 5.0e have no published valid values or business rules yet. The answer lists them as pending, not as facts.
 
+### 3. Live official-source lookup (opt-in)
+
+Off unless the server starts with `HECM_DISCOVERY=on`. When it is on, the assistant can search and quote current official documents directly from the source: the Federal Register, eCFR (current or as of a past date), GovInfo, FSA Partner Connect (the FSA Handbook and electronic announcements), and the IRS 1098-T pages. The 2026-27 COD Technical Reference and FAFSA Specifications Guide volumes are quoted from a page index built from the official PDFs.
+
+Only public research terms and citation or document-number shapes are sent, only to six official government hosts. Each passage comes with its publisher, revision, pinpoint and retrieval date. A response that cannot be shown to belong to the document requested is withheld rather than quoted. GovInfo needs a free key from api.data.gov in `GOVINFO_API_KEY` on the server; without it, GovInfo reports itself as unavailable and the other sources still work. Setup is in [docs/INSTALL.md](docs/INSTALL.md#live-official-source-lookup-optional), and the checks and their limits are in [SECURITY.md](SECURITY.md#live-discovery-opt-in).
+
 ## When it will not answer
 
 It is built to stop rather than guess. Instead of an answer, you will see one of these:
@@ -110,7 +116,7 @@ flowchart LR
 ## Privacy and safety
 
 - **No student or school data goes in.** The assistant can only send choices from fixed menus, such as "Partially Accepted" or "2026-27". Names, SSNs, TINs, file contents, paths, web addresses and free text are all refused.
-- **No internet use by design.** The server never contacts the network. The Node.js permission sandbox blocks file writes, reads outside the install folder, child processes and workers, and the server refuses to start without it. Network calls are blocked separately, in code, because the Node permission model has no network control: every Node network entry point (HTTP, HTTPS, HTTP/2, fetch, TCP, TLS, UDP and DNS) is refused, and a test checks each one. That guard is best-effort; for a hard guarantee, run it in a container or behind an OS firewall with no network (`scripts/docker-check.mjs` shows a container run with no network, a read-only file system and no privileges).
+- **No internet use by default.** Unless live lookup is turned on, the server never contacts the network. With it on, requests go only to six official government hosts and carry only public research terms (see [SECURITY.md](SECURITY.md#live-discovery-opt-in)). The Node.js permission sandbox blocks file writes, reads outside the install folder, child processes and workers, and the server refuses to start without it. Network calls are blocked separately, in code, because the Node permission model has no network control: every Node network entry point (HTTP, HTTPS, HTTP/2, fetch, TCP, TLS, UDP and DNS) is refused, and a test checks each one. That guard is best-effort; for a hard guarantee, run it in a container or behind an OS firewall with no network (`scripts/docker-check.mjs` shows a container run with no network, a read-only file system and no privileges).
 - **No logs, no history.** It keeps nothing between questions and writes no files.
 - **Checked, not certified.** Each release ships automated tests, a hash check on every source, test receipts for Windows and Linux, and a release verification report (see `receipts/` and the release assets). No outside audit has been done. You can repeat the citation review yourself with [docs/REVIEW-GUIDE.md](docs/REVIEW-GUIDE.md).
 
@@ -139,6 +145,7 @@ The server is listed on [Glama](https://glama.ai/mcp/servers/tirath5u/higher-ed-
 | Released (v0.2.1) | Hash-pinned dependency tree bundled in the tarball |
 | Released (v0.2.4) | Published on npm: `npx -y higher-ed-compliance-mcp` |
 | Released (v0.3.0) | Hosted server at `https://hecm.myproduct.life/mcp` (free, stateless, no login) |
+| Released (v0.4.0) | Opt-in live lookup of official sources (Federal Register, eCFR, GovInfo, FSA Partner Connect, IRS 1098-T pages) |
 | Next | IRIS record identifiers on resent corrections by original intake system; the four IRIS cases in [issue #1](https://github.com/tirath5u/higher-ed-compliance-mcp/issues/1) once the IRS publishes guidance |
 | Planned | More traces across COD, the FSA Handbook and IRS 1098-T rules; deterministic calculators with published receipts |
 
@@ -153,13 +160,13 @@ Requires Node.js 24 or later. No API keys.
 ```sh
 git clone https://github.com/tirath5u/higher-ed-compliance-mcp.git
 cd higher-ed-compliance-mcp
-git checkout v0.3.0
+git checkout v0.4.0
 npm ci
 npm run build
 npm test            # traces, evidence integrity, isolation, launcher, readiness, packaging, docs, privacy gate
 ```
 
-Or install the release tarball from [Releases](https://github.com/tirath5u/higher-ed-compliance-mcp/releases) and check it against `SHA256SUMS.txt` (macOS/Linux: `sha256sum --ignore-missing -c SHA256SUMS.txt`; Windows PowerShell: `Get-FileHash .\higher-ed-compliance-mcp-0.3.0.tgz -Algorithm SHA256`, then compare with the line in `SHA256SUMS.txt`), then extract it. The runtime dependencies are bundled inside, so there is no `npm install` step. It also installs as an npm dependency (`npm install ./<tarball>`); see [docs/INSTALL.md](docs/INSTALL.md).
+Or install the release tarball from [Releases](https://github.com/tirath5u/higher-ed-compliance-mcp/releases) and check it against `SHA256SUMS.txt` (macOS/Linux: `sha256sum --ignore-missing -c SHA256SUMS.txt`; Windows PowerShell: `Get-FileHash .\higher-ed-compliance-mcp-0.4.0.tgz -Algorithm SHA256`, then compare with the line in `SHA256SUMS.txt`), then extract it. The runtime dependencies are bundled inside, so there is no `npm install` step. It also installs as an npm dependency (`npm install ./<tarball>`); see [docs/INSTALL.md](docs/INSTALL.md).
 
 Start command for any MCP client (stdio):
 
@@ -192,6 +199,8 @@ Each call returns an answer packet (`structuredContent`, also serialized in `con
 
 The full contract, including every outcome value, is in [docs/CONNECTION-CONTRACT.md](docs/CONNECTION-CONTRACT.md).
 
+Four more tools are listed only when the server starts with `HECM_DISCOVERY=on`: `search_public_sources`, `get_public_source`, `whats_new_public_sources` and `describe_public_sources`. Their inputs are checked at the request boundary against public research vocabulary, structured filters and citation or document-number shapes; anything else is refused without being echoed. Retrieved passages carry `evidence_status` and `check_status`, and a response that cannot be tied to the requested document is returned as `source_unavailable` with no text.
+
 ### How evidence is checked
 
 1. `sources/registry.json` lists every allowlisted public source. `scripts/extract.mjs` hashes each snapshot and writes normalized text to `sources/text/`.
@@ -202,7 +211,7 @@ The full contract, including every outcome value, is in [docs/CONNECTION-CONTRAC
 
 `status/capabilities.json` records `planned`, `source_verified`, `tested` and `released` separately. "Tested" is set only from a passing receipt in `receipts/`, written from a clean tree, whose commit must match `tested_commit`. The tag commit adds only the status file and the receipt. Each release attaches the tarball, local and CI receipts (Windows and Linux), a `verify-release` report (both install layouts run from the release tarball itself), a Docker isolation check (no network, read-only root, no capabilities, non-root, no ports, no volumes) and `SHA256SUMS.txt`. Pending ED or IRS rules are never part of a readiness claim.
 
-### Sources in v0.3.0
+### Sources in v0.4.0
 
 | ID | Source | Revision |
 |---|---|---|
