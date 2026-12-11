@@ -114,22 +114,30 @@ export function soleSection(xml: string, section: string, title: string, asOf: s
   const fail = (): never => {
     throw new UpstreamError('source_mismatch', 'www.ecfr.gov');
   };
+  // An attribute given twice in different letter case has no single value: a mismatch.
+  const at = (e: XmlElement, name: string): string | undefined => {
+    try {
+      return attr(e, name);
+    } catch {
+      return fail();
+    }
+  };
   let tree: XmlNode[] = [];
   try {
     tree = parseXml(xml);
   } catch {
     fail();
   }
-  const isSection = (e: XmlElement) => e.tag.toUpperCase() === 'DIV8' || (attr(e, 'TYPE') ?? '').trim().toUpperCase() === 'SECTION';
+  const isSection = (e: XmlElement) => e.tag.toUpperCase() === 'DIV8' || (at(e, 'TYPE') ?? '').trim().toUpperCase() === 'SECTION';
   const sections = [...elements(tree)].filter(isSection);
   if (sections.length !== 1) fail();
   const sec = sections[0]!;
   if (sec.tag !== 'DIV8') fail();
   // strip() normalizes the section sign to "Sec."; both forms are accepted.
   const norm = (s: string) => strip(s).replace(/^(?:(?:§|Secs?\.)\s*)+/i, '').trim();
-  const n = attr(sec, 'N');
+  const n = at(sec, 'N');
   if (n === undefined || norm(n) !== section) fail();
-  const meta = attr(sec, 'hierarchy_metadata');
+  const meta = at(sec, 'hierarchy_metadata');
   if (meta !== undefined) {
     let m: any;
     try {
@@ -146,7 +154,7 @@ export function soleSection(xml: string, section: string, title: string, asOf: s
     if (typeof path !== 'string' || (path !== `/on/_SUBSTITUTE_DATE_${tail}` && path !== `/on/${asOf}${tail}`)) fail();
   }
   const inside = [...elements(sec.children)];
-  if (inside.some((e) => /^DIV\d+$/i.test(e.tag) || attr(e, 'N') !== undefined || attr(e, 'hierarchy_metadata') !== undefined)) fail();
+  if (inside.some((e) => /^DIV\d+$/i.test(e.tag) || at(e, 'N') !== undefined || at(e, 'hierarchy_metadata') !== undefined)) fail();
   const first = inside.find((e) => e.tag.toUpperCase() === 'HEAD');
   const firstNames = first ? namedSections(textOf(first)) : [];
   if (!firstNames.length || firstNames.some((s) => s !== section)) fail();

@@ -380,6 +380,20 @@ describe('source integrity: retrieved text belongs to the requested ref', () => 
     withheld(await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'], as_of: '2025-06-01' }));
     ecfr(dated('2025-06-01'));
     withheld(await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] }));
+    // The same identity attribute twice, in different letter case, is ambiguous whatever the order.
+    const meta = (name: string, d: string) => ` ${name}='{"citation":"34 CFR 685.203","path":"/on/${d}/title-34/section-685.203"}'`;
+    for (const extra of [
+      meta('hierarchy_metadata', '2025-06-01') + meta('HIERARCHY_METADATA', '2024-01-01'),
+      meta('HIERARCHY_METADATA', '2024-01-01') + meta('hierarchy_metadata', '2025-06-01'),
+      meta('hierarchy_metadata', '2025-06-01') + meta('Hierarchy_Metadata', '2025-06-01'),
+      ` n="685.204"`,
+      ` type="APPENDIX"`,
+    ]) {
+      ecfr(open.replace('TYPE="SECTION"', `TYPE="SECTION"${extra}`) + '</DIV8>');
+      withheld(await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'], as_of: '2025-06-01' }));
+    }
+    ecfr(`${open}<P class="a" CLASS="b">(b) Annual loan limits.</P></DIV8>`);
+    withheld(await getPublicSource({ source: 'ecfr', ref: '34 CFR 685.203', terms: ['loan limits'] }));
     // A Title 26 table-of-contents section lists other sections as its content.
     ecfr('<DIV8 N="301.6721-0" TYPE="SECTION"><HEAD>&#167; 301.6721-0 Table of contents.</HEAD><P>&#167; 301.6721-1 Failure to file correct information returns.</P><P>&#167; 301.6722-1 Failure to furnish correct payee statements.</P></DIV8>');
     expect(((await getPublicSource({ source: 'ecfr', ref: '26 CFR 301.6721-0', terms: ['information returns'] })) as any).evidence_status).toBe('retrieved');

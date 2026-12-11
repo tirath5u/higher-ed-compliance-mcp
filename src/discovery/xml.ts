@@ -86,7 +86,9 @@ export function parseXml(src: string): XmlNode[] {
         if (end === -1) fail('unclosed attribute value');
         const raw = src.slice(j + 1, end);
         if (raw.includes('<')) fail('markup inside an attribute value');
-        if (Object.prototype.hasOwnProperty.call(attrs, an!)) fail('duplicate attribute');
+        // Duplicates are refused in any letter case: attribute lookups ignore case, so two
+        // spellings of one name would leave its value ambiguous.
+        if (Object.keys(attrs).some((a) => a.toLowerCase() === an!.toLowerCase())) fail('duplicate attribute');
         attrs[an!] = unescape(raw);
         j = end + 1;
       }
@@ -120,8 +122,9 @@ export function textOf(n: XmlNode): string {
 
 /** An attribute value by name, case ignored. */
 export function attr(el: XmlElement, name: string): string | undefined {
-  const k = Object.keys(el.attrs).find((a) => a.toLowerCase() === name.toLowerCase());
-  return k === undefined ? undefined : el.attrs[k];
+  const ks = Object.keys(el.attrs).filter((a) => a.toLowerCase() === name.toLowerCase());
+  if (ks.length > 1) throw new XmlError(`ambiguous attribute ${name}`);
+  return ks.length ? el.attrs[ks[0]!] : undefined;
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
