@@ -45,7 +45,7 @@ Think of it as a reference desk with a short shelf. Today it holds IRS Pub 5718 
 
 ## What it answers today
 
-Version 0.4.0 covers two topics in depth, plus an opt-in live lookup of official sources. More are planned (see [Roadmap](#roadmap)).
+Version 0.4.1 covers two topics in depth, plus an opt-in live lookup of official sources. More are planned (see [Roadmap](#roadmap)).
 
 ### 1. IRS Form 1098-T: correction or replacement? (IRIS A2A)
 
@@ -160,13 +160,13 @@ Requires Node.js 24 or later. No API keys.
 ```sh
 git clone https://github.com/tirath5u/higher-ed-compliance-mcp.git
 cd higher-ed-compliance-mcp
-git checkout v0.4.0
+git checkout v0.4.1
 npm ci
 npm run build
 npm test            # traces, evidence integrity, isolation, launcher, readiness, packaging, docs, privacy gate
 ```
 
-Or install the release tarball from [Releases](https://github.com/tirath5u/higher-ed-compliance-mcp/releases) and check it against `SHA256SUMS.txt` (macOS/Linux: `sha256sum --ignore-missing -c SHA256SUMS.txt`; Windows PowerShell: `Get-FileHash .\higher-ed-compliance-mcp-0.4.0.tgz -Algorithm SHA256`, then compare with the line in `SHA256SUMS.txt`), then extract it. The runtime dependencies are bundled inside, so there is no `npm install` step. It also installs as an npm dependency (`npm install ./<tarball>`); see [docs/INSTALL.md](docs/INSTALL.md).
+Or install the release tarball from [Releases](https://github.com/tirath5u/higher-ed-compliance-mcp/releases) and check it against `SHA256SUMS.txt` (macOS/Linux: `sha256sum --ignore-missing -c SHA256SUMS.txt`; Windows PowerShell: `Get-FileHash .\higher-ed-compliance-mcp-0.4.1.tgz -Algorithm SHA256`, then compare with the line in `SHA256SUMS.txt`), then extract it. The runtime dependencies are bundled inside, so there is no `npm install` step. It also installs as an npm dependency (`npm install ./<tarball>`); see [docs/INSTALL.md](docs/INSTALL.md).
 
 Start command for any MCP client (stdio):
 
@@ -211,7 +211,7 @@ Four more tools are listed only when the server starts with `HECM_DISCOVERY=on`:
 
 `status/capabilities.json` records `planned`, `source_verified`, `tested` and `released` separately. "Tested" is set only from a passing receipt in `receipts/`, written from a clean tree, whose commit must match `tested_commit`. The tag commit adds only the status file and the receipt. Each release attaches the tarball, local and CI receipts (Windows and Linux), a `verify-release` report (both install layouts run from the release tarball itself), a Docker isolation check (no network, read-only root, no capabilities, non-root, no ports, no volumes) and `SHA256SUMS.txt`. Pending ED or IRS rules are never part of a readiness claim.
 
-### Sources in v0.4.0
+### Sources in v0.4.1
 
 | ID | Source | Revision |
 |---|---|---|

@@ -1,4 +1,4 @@
-# Install and Client Setup (v0.4.0)
+# Install and Client Setup (v0.4.1)
 
 ## Hosted server (no install)
 
@@ -20,14 +20,14 @@ Check it is up: `curl https://hecm.myproduct.life/healthz` returns the running v
 
 Requires [Node.js 24 or later](https://nodejs.org). No API keys or accounts. Docker is optional and used only for the release isolation check; it is not needed to run the server.
 
-**Simplest: from npm.** Nothing to download by hand. Your AI app starts the server with `npx -y higher-ed-compliance-mcp`, and npm fetches the published package (runtime dependencies bundled inside) the first time. Use `npx` as the command in section 2. To pin a version, use `higher-ed-compliance-mcp@0.4.0`.
+**Simplest: from npm.** Nothing to download by hand. Your AI app starts the server with `npx -y higher-ed-compliance-mcp`, and npm fetches the published package (runtime dependencies bundled inside) the first time. Use `npx` as the command in section 2. To pin a version, use `higher-ed-compliance-mcp@0.4.1`.
 
 **Reproducible: from source** (requires Git):
 
 ```sh
 git clone https://github.com/tirath5u/higher-ed-compliance-mcp.git
 cd higher-ed-compliance-mcp
-git checkout v0.4.0
+git checkout v0.4.1
 npm ci
 npm run build
 npm test
@@ -37,7 +37,7 @@ Or install from the release tarball. The tarball bundles its runtime dependencie
 
 ```sh
 mkdir hecm && cd hecm
-tar -xzf higher-ed-compliance-mcp-0.4.0.tgz
+tar -xzf higher-ed-compliance-mcp-0.4.1.tgz
 cd package
 ```
 
@@ -46,7 +46,7 @@ Expected: in a source checkout, `npm test` reports every test passed (the tarbal
 The tarball also installs as an npm dependency. The bundled dependencies stay inside the package folder, which is the only folder the sandbox can read:
 
 ```sh
-npm install ./higher-ed-compliance-mcp-0.4.0.tgz --ignore-scripts
+npm install ./higher-ed-compliance-mcp-0.4.1.tgz --ignore-scripts
 npx higher-ed-compliance-mcp
 ```
 
@@ -134,7 +134,7 @@ Ask the client these four things and record pass or fail:
 
 Run these from the install directory in PowerShell. Each line states the expected result.
 
-Check a runs in both install types. Checks b, c and d use `test/`, `scripts/` and the dev dependencies, which the release tarball does not ship: run them from a source checkout of the same tag (`git clone`, `git checkout v0.4.0`, `npm ci`, `npm run build`). In a tarball install they fail with "file not found", which is expected and is not an isolation failure.
+Check a runs in both install types. Checks b, c and d use `test/`, `scripts/` and the dev dependencies, which the release tarball does not ship: run them from a source checkout of the same tag (`git clone`, `git checkout v0.4.1`, `npm ci`, `npm run build`). In a tarball install they fail with "file not found", which is expected and is not an isolation failure.
 
 ```powershell
 # a. Fails closed without the sandbox: expect exit code 78 and "refusing to start".

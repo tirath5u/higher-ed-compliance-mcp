@@ -1,4 +1,4 @@
-# Connection Contract (v0.4.0)
+# Connection Contract (v0.4.1)
 
 This is the public contract any client or agent integration (Claude, Codex, Antigravity, Gemini and others) uses to call this server. Integrate with this server. Do not build a second server for the same sources.
 
@@ -12,7 +12,7 @@ This is the public contract any client or agent integration (Claude, Codex, Anti
 
 ## Discovery
 
-`initialize` returns server `higher-ed-compliance-mcp`, version `0.4.0`, capability `tools` only (no resources, no prompts), and `instructions` containing the answer contract below.
+`initialize` returns server `higher-ed-compliance-mcp`, version `0.4.1`, capability `tools` only (no resources, no prompts), and `instructions` containing the answer contract below.
 
 `tools/list` returns exactly two tools. Each `inputSchema` has `additionalProperties: false`, and every string field is an enum.
 

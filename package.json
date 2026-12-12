@@ -1,6 +1,6 @@
 {
   "name": "higher-ed-compliance-mcp",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Public-source MCP server that traces federal student aid (COD, FSA) and IRS Form 1098-T / IRIS questions down the authority chain with exact, hash-verified citations.",
   "keywords": [
     "mcp",
