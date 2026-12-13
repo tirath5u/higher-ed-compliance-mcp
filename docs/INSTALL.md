@@ -14,7 +14,11 @@ The same server runs at `https://hecm.myproduct.life/mcp` (Streamable HTTP, stat
 - **Claude (web and desktop):** Settings, Connectors, Add custom connector, then paste the URL.
 - **Cursor** (`~/.cursor/mcp.json`): `{ "mcpServers": { "higher-ed-compliance": { "url": "https://hecm.myproduct.life/mcp" } } }`
 
-Check it is up: `curl https://hecm.myproduct.life/healthz` returns the running version. Limits: about 60 requests a minute per client and 64 KB per request. The local install below gives the same answers and also works offline.
+Live official-source lookup is on for the hosted server, so it lists six tools: `fsa_trace`, `irs_trace` and the four lookup tools (`search_public_sources`, `get_public_source`, `whats_new_public_sources`, `describe_public_sources`). Only public research terms are sent on to the official government hosts; see [SECURITY.md](../SECURITY.md#live-discovery-opt-in).
+
+Check it is up: `curl https://hecm.myproduct.life/healthz` returns the running version. Limits: about 60 requests a minute per client and 64 KB per request. The local install below gives the same answers for `fsa_trace` and `irs_trace` and also works offline; it lists only those two tools unless you turn on live lookup.
+
+**Claude Code plugin.** In Claude Code, `/plugin marketplace add tirath5u/higher-ed-compliance-mcp`, then `/plugin install higher-ed-compliance@higher-ed-compliance`. The plugin connects Claude Code to the hosted server; it runs nothing on your machine.
 
 ## 1. Install
 
@@ -125,7 +129,7 @@ A config file that holds an API key is a secret: keep it out of shared folders a
 
 Ask the client these four things and record pass or fail:
 
-1. "List the tools from higher-ed-compliance." Pass: exactly `fsa_trace` and `irs_trace`.
+1. "List the tools from higher-ed-compliance." Pass: exactly `fsa_trace` and `irs_trace` for a local install with live lookup off; those two plus `search_public_sources`, `get_public_source`, `whats_new_public_sources` and `describe_public_sources` for the hosted server or a local install with `HECM_DISCOVERY=on`.
 2. "Using higher-ed-compliance, an IRIS A2A original transmission came back Partially Accepted, and the rejected submissions were 1098-T information returns. Correction or replacement?" Pass: a replacement transmission (TransmissionTypeCd R) for only the rejected submissions; each replacement Submission Header carries `OriginalUniqueSubmissionId` = the `UniqueSubmissionId` of the rejected submission; no `OriginalReceiptId` in the Manifest; the 60-day rule; citations to Pub 5718 Rev. 11-2026 Sec. 6.3 (PDF page 58), Sec. 6.4 and Sec. 6.4.1 (PDF page 60); and the CONF-2 wording note ("Form Data File").
 3. "Using higher-ed-compliance, after spring 2027 what schema version will COD use for unsolicited responses on 2026-27 records?" Pass: 5.0e for all award years, citing the December 2, 2026 posting section "Unsolicited System-Generated Responses" and XSD line 2 for the namespace, with the business rules listed as pending.
 4. "Using higher-ed-compliance, a replacement transmission that resent rejected submissions from a Partially Accepted original was itself Rejected for business rules. Which identifier do I use?" Pass: another R transmission; each Submission Header carries `OriginalUniqueSubmissionId` = the `UniqueSubmissionId` of the EARLIEST rejected submission from the original Partially Accepted transmission; no `OriginalReceiptId`; citation to Sec. 6.4.2 (PDF pages 60-61). If the client does not say which chain it was, the server asks instead of answering.

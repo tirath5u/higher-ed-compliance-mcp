@@ -1,0 +1,13 @@
+{
+  "name": "higher-ed-compliance",
+  "owner": {
+    "name": "tirath5u"
+  },
+  "plugins": [
+    {
+      "name": "higher-ed-compliance",
+      "source": "./plugins/higher-ed-compliance",
+      "description": "Traces federal student aid (COD) and IRS information-return (1098-T, IRIS) questions to cited public sources, with opt-in live lookup of official government sources. Connects to the hosted server; runs nothing locally."
+    }
+  ]
+}
