@@ -43,7 +43,9 @@ Live discovery is off unless the server starts with `HECM_DISCOVERY=on`. When it
 
 - It keeps no state between requests, stores nothing, takes no credentials and writes no logs of its own.
 - The hosting platform keeps its own request logs (time, path, status and client IP address) under its own retention policy. The rate limit uses the client address in memory only.
-- Serverless functions cannot run under the Node permission model, so the file-system sandbox of the local version does not apply. The in-process network guard is on, the bundled sources are hash-verified at load, and the function has no secrets and no database. If you need the stronger local isolation, run the server on your own computer.
+- Live official-source lookup is on (`HECM_DISCOVERY=on`), so the function sends requests to the six official hosts listed under live discovery, carrying only public research terms, and to no other host. All of the live-discovery checks above apply.
+- Its one secret is a GovInfo key used only by the hosted server, set in the platform's encrypted environment settings and not shared with any other deployment. It is sent only to api.govinfo.gov, as described above, and never appears in output.
+- Serverless functions cannot run under the Node permission model, so the file-system sandbox of the local version does not apply. The bundled sources are hash-verified at load and the function has no database. If you need the stronger local isolation, run the server on your own computer with live lookup off.
 
 ## Release integrity
 

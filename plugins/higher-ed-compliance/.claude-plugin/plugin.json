@@ -1,0 +1,11 @@
+{
+  "name": "higher-ed-compliance",
+  "description": "Traces federal student aid (COD) and IRS information-return (1098-T, IRIS) questions to cited public sources, and searches and quotes current official sources (Federal Register, eCFR, GovInfo, FSA Partner Connect, IRS). Connects to the hosted server at https://hecm.myproduct.life/mcp.",
+  "author": {
+    "name": "tirath5u"
+  },
+  "homepage": "https://github.com/tirath5u/higher-ed-compliance-mcp",
+  "repository": "https://github.com/tirath5u/higher-ed-compliance-mcp",
+  "license": "Apache-2.0",
+  "keywords": ["mcp", "financial-aid", "cod", "irs", "1098-t", "compliance"]
+}

@@ -4,7 +4,7 @@
 
 > Public-source decision support. Not legal or tax advice, and not an official U.S. Department of Education or IRS tool.
 
-**Quickest: use the hosted server.** Add `https://hecm.myproduct.life/mcp` as a remote MCP server (Streamable HTTP) in any AI app that accepts one. No install, no account, no API key. Setup steps are in [docs/INSTALL.md](docs/INSTALL.md#hosted-server-no-install).
+**Quickest: use the hosted server.** Add `https://hecm.myproduct.life/mcp` as a remote MCP server (Streamable HTTP) in any AI app that accepts one. No install, no account, no API key. Live official-source lookup is on there. In Claude Code you can also install it as a plugin: `/plugin marketplace add tirath5u/higher-ed-compliance-mcp`, then `/plugin install higher-ed-compliance@higher-ed-compliance`. Setup steps are in [docs/INSTALL.md](docs/INSTALL.md#hosted-server-no-install).
 
 **Or run it on your own computer** (about five minutes, no account or API key, needs [Node.js 24+](https://nodejs.org)):
 
@@ -176,7 +176,7 @@ node <absolute path>/bin/launch.mjs
 
 `bin/launch.mjs` re-runs Node with `--permission --allow-fs-read=<package dir>`: no writes, no child processes, no workers, and a minimal environment. Per-client setup (Claude Code, Claude Desktop, Codex CLI, Antigravity) and Windows isolation checks are in [docs/INSTALL.md](docs/INSTALL.md).
 
-Hosted endpoint (Streamable HTTP, stateless, JSON responses): `POST https://hecm.myproduct.life/mcp`. It runs the same release tarball as a serverless function (`src/web.ts`, deployed from `deploy/vercel/`). `GET /healthz` reports the running version. See [SECURITY.md](SECURITY.md) for how the hosted isolation differs from the local one.
+Hosted endpoint (Streamable HTTP, stateless, JSON responses): `POST https://hecm.myproduct.life/mcp`. It runs the same release tarball as a serverless function (`src/web.ts`, deployed from `deploy/vercel/`). `GET /healthz` reports the running version. It runs with live lookup on (`HECM_DISCOVERY=on`, with its own GovInfo key), so it lists six tools. See [SECURITY.md](SECURITY.md) for how the hosted isolation differs from the local one.
 
 ### Tools
 

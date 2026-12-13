@@ -7,14 +7,14 @@ This is the public contract any client or agent integration (Claude, Codex, Anti
 - **stdio** (local). Command: `node <install dir>/bin/launch.mjs`. No arguments, no environment variables, no API keys.
 - The launcher starts `dist/main.js` under the Node permission model (`--permission --allow-fs-read=<install dir>`). The server exits with code 78 if that sandbox is not active.
 - The Node permission model has no network scope, so network access is refused by an in-process guard on every Node network entry point. It is best-effort; see [SECURITY.md](../SECURITY.md) for the isolation details and how to get a hard guarantee.
-- **Streamable HTTP** (hosted): `POST https://hecm.myproduct.life/mcp`. Stateless (no session ID, no server-initiated stream), JSON responses (`enableJsonResponse`). `GET` and `DELETE` on `/mcp` return 405. `GET /healthz` returns `{ ok, name, version }`. Limits: 64 KB per request body (413), about 60 requests a minute per client address (429 with `retry-after`), `Content-Type: application/json` required (415), malformed JSON returns 400 with JSON-RPC code -32700. Same tools, same packet schema and same answers as stdio.
+- **Streamable HTTP** (hosted): `POST https://hecm.myproduct.life/mcp`. Stateless (no session ID, no server-initiated stream), JSON responses (`enableJsonResponse`). `GET` and `DELETE` on `/mcp` return 405. `GET /healthz` returns `{ ok, name, version }`. Limits: 64 KB per request body (413), about 60 requests a minute per client address (429 with `retry-after`), `Content-Type: application/json` required (415), malformed JSON returns 400 with JSON-RPC code -32700. Same packet schema and same answers as stdio. The hosted server runs with live lookup on (see the tool list below), so it also lists the four live-lookup tools.
 - The hosted server runs as a serverless function (`src/web.ts`), where the Node permission model is not available. The in-process network guard is on before the first request is served.
 
 ## Discovery
 
 `initialize` returns server `higher-ed-compliance-mcp`, version `0.4.1`, capability `tools` only (no resources, no prompts), and `instructions` containing the answer contract below.
 
-`tools/list` returns exactly two tools. Each `inputSchema` has `additionalProperties: false`, and every string field is an enum.
+`tools/list` returns exactly two tools. Each `inputSchema` has `additionalProperties: false`, and every string field is an enum. A server started with `HECM_DISCOVERY=on` also lists the four live-lookup tools described in the README and [SECURITY.md](../SECURITY.md#live-discovery-opt-in); the hosted server runs with it on, so it lists six. The two tools below behave the same either way.
 
 ### `fsa_trace`
 

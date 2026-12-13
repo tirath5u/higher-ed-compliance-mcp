@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "higher-ed-compliance": {
+      "type": "http",
+      "url": "https://hecm.myproduct.life/mcp"
+    }
+  }
+}
