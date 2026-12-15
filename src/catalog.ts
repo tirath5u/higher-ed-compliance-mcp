@@ -16,11 +16,12 @@ export const DOCUMENT_KINDS = [
 ] as const;
 
 export const BORROWERS = ['graduate_or_professional_student', 'parent_plus_for_dependent', 'undergraduate_student'] as const;
+export const CALENDARS = ['credit_hour_terms', 'clock_hour', 'nonterm'] as const;
 
 /** Which optional inputs each FSA topic accepts. Any other input is refused. */
 export const FSA_TOPIC_INPUTS: Record<(typeof FSA_TOPICS)[number], readonly string[]> = {
   'fsa.cod-50e-rollout': ['award_year', 'document_kind'],
-  'fsa.loan-limit-exception': ['borrower', 'enrolled_june_30_2026', 'loan_disbursed_before_july_1_2026', 'left_program', 'time_to_credential_remaining'],
+  'fsa.loan-limit-exception': ['borrower', 'enrolled_june_30_2026', 'loan_disbursed_before_july_1_2026', 'left_program', 'time_to_credential_remaining', 'health_professions_program', 'calendar'],
 };
 
 export const ACK_STATUSES = ['Accepted', 'Accepted with Errors', 'Partially Accepted', 'Rejected'] as const;
@@ -48,6 +49,8 @@ export const FsaTraceInput = z
     loan_disbursed_before_july_1_2026: z.boolean().optional(),
     left_program: z.boolean().optional(),
     time_to_credential_remaining: z.boolean().optional(),
+    health_professions_program: z.boolean().optional(),
+    calendar: z.enum(CALENDARS).optional(),
   })
   .strict()
   .superRefine((v, ctx) => {
@@ -87,7 +90,7 @@ export const TOOL_DEFS = [
     name: 'fsa_trace',
     title: 'Trace an FSA or COD question to its sources',
     description:
-      'Returns a public evidence packet for a cataloged federal student aid topic: findings split into schema syntax, operational rules and legal authority, each with exact source revision, pinpoint, quote, hash, applicability and effective date, plus the authority chain, ripple edges, conflicts and unknowns. Topic fsa.cod-50e-rollout covers the COD Common Record schema 5.0e rollout and which schema version each document or response uses (inputs award_year, document_kind). Topic fsa.loan-limit-exception decides whether the Direct Loan interim exception to the July 1, 2026 loan limits (COD Loan Limit Exception) applies and what it keeps, from 34 CFR 685, the May 2026 final rule, the ED Loan Limits FAQ and COD and NSLDS guidance (inputs borrower, enrolled_june_30_2026, loan_disbursed_before_july_1_2026, left_program, time_to_credential_remaining). Each topic accepts only its own inputs. Accepts only the listed enum values. Use synthetic or general facts only: never send student or school identifiers.',
+      'Returns a public evidence packet for a cataloged federal student aid topic: findings split into schema syntax, operational rules and legal authority, each with exact source revision, pinpoint, quote, hash, applicability and effective date, plus the authority chain, ripple edges, conflicts and unknowns. Topic fsa.cod-50e-rollout covers the COD Common Record schema 5.0e rollout and which schema version each document or response uses (inputs award_year, document_kind). Topic fsa.loan-limit-exception decides whether the Direct Loan interim exception to the July 1, 2026 loan limits (COD Loan Limit Exception) applies and what it keeps, from 34 CFR 685, the May 2026 final rule, the ED Loan Limits FAQ and COD and NSLDS guidance (inputs borrower, enrolled_june_30_2026, loan_disbursed_before_july_1_2026, left_program, time_to_credential_remaining, health_professions_program, calendar). Each topic accepts only its own inputs. Accepts only the listed enum values. Use synthetic or general facts only: never send student or school identifiers.',
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -99,8 +102,10 @@ export const TOOL_DEFS = [
         borrower: enumProp(BORROWERS, 'fsa.loan-limit-exception: who is borrowing. Parent PLUS means a parent borrowing for a dependent undergraduate.'),
         enrolled_june_30_2026: boolProp('fsa.loan-limit-exception: true if the student was enrolled in the program of study at the institution as of June 30, 2026.'),
         loan_disbursed_before_july_1_2026: boolProp('fsa.loan-limit-exception: true if a Direct Loan for that program was disbursed before July 1, 2026, to the student or, for Parent PLUS, to the parent or the student. A canceled loan does not count.'),
-        left_program: boolProp('fsa.loan-limit-exception: true if, after the exception was established, the student withdrew or otherwise stopped being enrolled in that program. An approved leave of absence is not leaving.'),
+        left_program: boolProp('fsa.loan-limit-exception: true if, after the exception was established, the student withdrew or otherwise stopped being enrolled in that program. Not leaving: an approved leave of absence (back in the same program within 180 days), a same-program teach-out after a school closure, finishing one of two dually enrolled programs while staying in the other when the school reported both CIP codes to NSLDS until one was completed, or a change of major within the same degree or certificate.'),
         time_to_credential_remaining: boolProp('fsa.loan-limit-exception: true if time remains on the expected time to credential (lesser of three academic years or the time left in the program).'),
+        health_professions_program: boolProp('fsa.loan-limit-exception, graduate or professional students: set true only after confirming the student is enrolled at least half time in a health professions program listed in FSA Handbook Volume 8, Chapter 4, Tables 3A and 3B, accredited by the agency named there, at a school that may award the increased amounts (foreign schools may not). Set false when the program does not qualify. Leave it out if any condition is unconfirmed: the answer then gives both sets of limits as conditional.'),
+        calendar: enumProp(CALENDARS, 'fsa.loan-limit-exception: how the program measures progress. ED states its method for measuring the part completed in credit hours and terms; the sources in this topic do not establish the method for clock-hour or nonterm programs.'),
       },
     },
     parse: (a: unknown) => FsaTraceInput.parse(a),

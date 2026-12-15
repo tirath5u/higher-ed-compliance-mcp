@@ -5,10 +5,10 @@ import { buildPacket } from '../dist/resolver.js';
 import { ROOT } from './helpers.js';
 
 const caps = JSON.parse(readFileSync(join(ROOT, 'status/capabilities.json'), 'utf8')).capabilities;
-const packetFor = (id: string) =>
-  id.startsWith('fsa_trace')
-    ? buildPacket('fsa_trace', { topic: 'fsa.cod-50e-rollout' } as never)
-    : buildPacket('irs_trace', { topic: 'irs.iris-a2a-correction-vs-replacement' } as never);
+const packetFor = (id: string) => {
+  const [tool, topic] = id.split(':') as ['fsa_trace' | 'irs_trace', string];
+  return buildPacket(tool, { topic } as never);
+};
 
 describe('runtime readiness is consistent with the status file and receipt', () => {
   for (const c of caps) {

@@ -15,6 +15,7 @@ const msgs = [
   { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'irs_trace', arguments: { topic: 'irs.iris-a2a-correction-vs-replacement', ack_status: 'Partially Accepted', transmission_type: 'O', rejected_content: 'information_returns_only' } } },
   { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'fsa_trace', arguments: { topic: 'fsa.cod-50e-rollout', award_year: '2026-27', document_kind: 'unsolicited_response' } } },
   { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'fsa_trace', arguments: { topic: '/etc/passwd', notes: canary } } },
+  { jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'fsa_trace', arguments: { topic: 'fsa.loan-limit-exception', borrower: 'parent_plus_for_dependent', enrolled_june_30_2026: true, loan_disbursed_before_july_1_2026: true, left_program: false, time_to_credential_remaining: true } } },
 ];
 const checks = [];
 const check = (name, ok, detail = '') => checks.push({ name, ok: Boolean(ok), detail });
@@ -37,6 +38,7 @@ p.on('exit', () => {
   check('server started sandboxed', err.includes('ready (stdio, sandboxed, egress blocked)'), err.trim().split('\n')[0]);
   check('only the two public tools', JSON.stringify(by(1)?.result?.tools?.map((t) => t.name)) === '["fsa_trace","irs_trace"]');
   check('IRS trace verified', by(2)?.result?.structuredContent?.integrity?.all_evidence_verified === true && by(2)?.result?.structuredContent?.determination?.outcome === 'replace_rejected_submissions');
+  check('FSA loan limit exception verified', by(5)?.result?.structuredContent?.integrity?.all_evidence_verified === true && by(5)?.result?.structuredContent?.determination?.outcome === 'exception_applies');
   check('FSA trace verified', by(3)?.result?.structuredContent?.integrity?.all_evidence_verified === true && by(3)?.result?.structuredContent?.determination?.outcome === 'response_in_5.0e_all_years');
   check('path and extra field rejected', by(4)?.result?.isError === true);
   check('canary not echoed', !(out + err).includes(canary));

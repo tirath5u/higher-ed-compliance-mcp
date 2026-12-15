@@ -295,6 +295,18 @@
         {
           "label": "34 CFR 685.203(j)(4)",
           "text": ". (4) If the student withdraws in accordance with § 668.22 or otherwise ceases to be enrolled in the program of study at any point after receiving the exception under paragraph (j)(3)"
+        },
+        {
+          "label": "34 CFR 685.203(f)(2)(iii)",
+          "text": ". (iii) If the student withdraws in accordance with § 668.22 or otherwise ceases to be enrolled in the program of study at any point after receiving the exception under paragraph (f)(2)(ii)"
+        },
+        {
+          "label": "34 CFR 685.203(f)(2)(iv)",
+          "text": ". (iv) For the purposes of this subparagraph (f)"
+        },
+        {
+          "label": "34 CFR 685.203(f)(2)(i)",
+          "text": ". (i) For periods of enrollment beginning on or after July 1, 2026, the total amount of all Direct PLUS Loans that all parents may borrow on behalf of each dependent student for any academic year"
         }
       ]
     },
@@ -316,6 +328,10 @@
         {
           "label": "preamble, interim exception discussion",
           "text": "; interchangeably in the context of the interim exception provision"
+        },
+        {
+          "label": "regulatory text, amendments to 34 CFR 685.203",
+          "text": ". Section 685.203 is amended by"
         }
       ]
     },
@@ -371,6 +387,14 @@
           "text": ". IE-Q10:"
         },
         {
+          "label": "IE-Q11",
+          "text": ". IE-Q11:"
+        },
+        {
+          "label": "IE-Q12",
+          "text": ". IE-Q12:"
+        },
+        {
           "label": "IE-Q13",
           "text": ". IE-Q13:"
         },
@@ -379,12 +403,44 @@
           "text": ". IE-Q14:"
         },
         {
+          "label": "IE-Q15",
+          "text": ". IE-Q15:"
+        },
+        {
+          "label": "IE-Q16",
+          "text": ". IE-Q16:"
+        },
+        {
+          "label": "IE-Q17",
+          "text": ". IE-Q17:"
+        },
+        {
+          "label": "IE-Q18",
+          "text": ". IE-Q18:"
+        },
+        {
           "label": "IE-Q19",
           "text": ". IE-Q19:"
         },
         {
           "label": "IE-Q20",
           "text": ". IE-Q20:"
+        },
+        {
+          "label": "IE-Q21",
+          "text": ". IE-Q21:"
+        },
+        {
+          "label": "IE-Q22",
+          "text": ". IE-Q22:"
+        },
+        {
+          "label": "IE-Q23",
+          "text": ". IE-Q23:"
+        },
+        {
+          "label": "IE-Q24",
+          "text": ". IE-Q24:"
         },
         {
           "label": "ETC-Q1",
@@ -397,6 +453,202 @@
         {
           "label": "ETC-Q3",
           "text": ". ETC-Q3:"
+        },
+        {
+          "label": "ETC-Q4",
+          "text": ". ETC-Q4:"
+        },
+        {
+          "label": "ETC-Q5",
+          "text": "3\fETC-Q5:"
+        },
+        {
+          "label": "ETC-Q6",
+          "text": ". ETC-Q6:"
+        },
+        {
+          "label": "ETC-Q7",
+          "text": ". ETC-Q7:"
+        },
+        {
+          "label": "ETC-Q8",
+          "text": ". ETC-Q8:"
+        },
+        {
+          "label": "ETC-Q9",
+          "text": ". ETC-Q9:"
+        },
+        {
+          "label": "ETC-Q10",
+          "text": ". ETC-Q10:"
+        },
+        {
+          "label": "ETC-Q11",
+          "text": ". ETC-Q11:"
+        },
+        {
+          "label": "ETC-Q12",
+          "text": ". ETC-Q12:"
+        },
+        {
+          "label": "ETC-Q13",
+          "text": ". ETC-Q13:"
+        },
+        {
+          "label": "ETC-Q14",
+          "text": ". ETC-Q14:"
+        },
+        {
+          "label": "ETC-Q15",
+          "text": ". ETC-Q15:"
+        },
+        {
+          "label": "ETC-Q16",
+          "text": ". ETC-Q16:"
+        },
+        {
+          "label": "ETC-Q17",
+          "text": ". ETC-Q17:"
+        },
+        {
+          "label": "ETC-Q18",
+          "text": ". ETC-Q18:"
+        },
+        {
+          "label": "ETC-Q19",
+          "text": ". ETC-Q19:"
+        },
+        {
+          "label": "ETC-Q20",
+          "text": ". ETC-Q20:"
+        },
+        {
+          "label": "ETC-Q21",
+          "text": ". ETC-Q21:"
+        },
+        {
+          "label": "ETC-Q22",
+          "text": ". ETC-Q22:"
+        },
+        {
+          "label": "ETC-Q23",
+          "text": ". ETC-Q23:"
+        },
+        {
+          "label": "ETC-Q24",
+          "text": ". ETC-Q24:"
+        },
+        {
+          "label": "ETC-Q25",
+          "text": ". ETC-Q25:"
+        },
+        {
+          "label": "ETC-Q26",
+          "text": ". ETC-Q26:"
+        },
+        {
+          "label": "ETC-Q27",
+          "text": ". ETC-Q27:"
+        },
+        {
+          "label": "LL-Q1",
+          "text": ". LL-Q1:"
+        },
+        {
+          "label": "LL-Q2",
+          "text": ". LL-Q2:"
+        },
+        {
+          "label": "LL-Q3",
+          "text": ". LL-Q3:"
+        },
+        {
+          "label": "LL-Q4",
+          "text": ". LL-Q4:"
+        },
+        {
+          "label": "LL-Q5",
+          "text": ". LL-Q5:"
+        },
+        {
+          "label": "GPSLL-Q1",
+          "text": ". GPSLL-Q1:"
+        },
+        {
+          "label": "GPSLL-Q2",
+          "text": ". GPSLL-Q2:"
+        },
+        {
+          "label": "GPSLL-Q3",
+          "text": ". GPSLL-Q3:"
+        },
+        {
+          "label": "GPSLL-Q4",
+          "text": ". GPSLL-Q4:"
+        },
+        {
+          "label": "GPSLL-Q5",
+          "text": ". GPSLL-Q5:"
+        },
+        {
+          "label": "GPSLL-Q6",
+          "text": ". GPSLL-Q6:"
+        },
+        {
+          "label": "PPLL-Q1",
+          "text": "3\fPPLL-Q1:"
+        },
+        {
+          "label": "PPLL-Q2",
+          "text": ". PPLL-Q2:"
+        },
+        {
+          "label": "PPLL-Q3",
+          "text": ". PPLL-Q3:"
+        },
+        {
+          "label": "PPLL-Q4",
+          "text": ". PPLL-Q4:"
+        },
+        {
+          "label": "PPLL-Q5",
+          "text": ". PPLL-Q5:"
+        },
+        {
+          "label": "PPLL-Q6",
+          "text": ". PPLL-Q6:"
+        },
+        {
+          "label": "LMALL-Q1",
+          "text": ". LMALL-Q1:"
+        },
+        {
+          "label": "LMALL-Q2",
+          "text": ". LMALL-Q2:"
+        },
+        {
+          "label": "LMALL-Q3",
+          "text": ". LMALL-Q3:"
+        },
+        {
+          "label": "LMALL-Q4",
+          "text": ". LMALL-Q4:"
+        },
+        {
+          "label": "LMALL-Q5",
+          "text": ". LMALL-Q5:"
+        },
+        {
+          "label": "LMALL-Q6",
+          "text": ". LMALL-Q6:"
+        },
+        {
+          "label": "LMALL-Q7",
+          "text": ". LMALL-Q7:"
+        },
+        {
+          "label": "LMALL-Q8",
+          "text": ". LMALL-Q8:"
         }
       ]
     },
@@ -452,6 +704,94 @@
       "authority_type": "conference_presentation",
       "format": "pdf",
       "file": "fsa.fsatc-2026-lle-part2.pdf"
+    },
+    {
+      "id": "usc.20-1087e",
+      "title": "20 U.S.C. 1087e, Terms and conditions of loans (HEA section 455)",
+      "publisher": "Office of the Law Revision Counsel, U.S. House of Representatives",
+      "url": "https://uscode.house.gov/us/usc/119-120/t20/s1087e/",
+      "revision": "Release point 119-120 (current through Pub. L. 119-120, October 7, 2026)",
+      "published": "2026-10-07",
+      "authority_type": "statute",
+      "format": "html",
+      "file": "usc.20-1087e.html",
+      "anchors": [
+        {
+          "label": "20 U.S.C. 1087e(a)(8)(A)",
+          "text": ". (8) Interim exception for certain students"
+        },
+        {
+          "label": "20 U.S.C. 1087e(a)(8)(C)",
+          "text": ". (C) Definition of program length"
+        }
+      ]
+    },
+    {
+      "id": "fsa.hb2627-v8c1",
+      "title": "2026-27 FSA Handbook, Volume 8, Chapter 1: Student and Parent Eligibility for Direct Loans",
+      "publisher": "U.S. Department of Education, Federal Student Aid",
+      "url": "https://fsapartners.ed.gov/knowledge-center/fsa-handbook/2026-2027/vol8/ch1-student-and-parent-eligibility-direct-loans",
+      "revision": "2026-27 award year",
+      "published": "2026",
+      "authority_type": "operational_guidance",
+      "format": "html",
+      "file": "fsa.hb2627-v8c1.html",
+      "anchors": [
+        {
+          "label": "section \"Parent PLUS Loans\", paragraph \"Beginning July 1, 2026\"",
+          "text": ". Beginning July 1, 2026, the total amount of Direct PLUS Loans that all parents may borrow on behalf of a dependent undergraduate student"
+        },
+        {
+          "label": "section \"Graduate or Professional Direct PLUS Loans\"",
+          "text": ". Graduate or Professional Direct PLUS Loans For loan periods beginning on or after July 1"
+        },
+        {
+          "label": "section \"Definition of Expected Time to Credential\"",
+          "text": ". Definition of \"Expected Time to Credential\" Beginning July 1, 2026"
+        }
+      ]
+    },
+    {
+      "id": "fsa.hb2627-v8c4",
+      "title": "2026-27 FSA Handbook, Volume 8, Chapter 4: Annual, Aggregate, and Lifetime Loan Limits",
+      "publisher": "U.S. Department of Education, Federal Student Aid",
+      "url": "https://fsapartners.ed.gov/knowledge-center/fsa-handbook/2026-2027/vol8/ch4-annual-aggregate-and-lifetime-loan-limits",
+      "revision": "2026-27 award year",
+      "published": "2026",
+      "authority_type": "operational_guidance",
+      "format": "html",
+      "file": "fsa.hb2627-v8c4.html",
+      "anchors": [
+        {
+          "label": "section \"Higher Aggregate Loan Limit for Certain Health Professions Students\"",
+          "text": ") Higher Aggregate Loan Limit for Certain Health Professions Students"
+        },
+        {
+          "label": "section \"Foreign Schools May Not Award Increased Unsubsidized Loan Amounts\"",
+          "text": "4 Foreign Schools May Not Award Increased Unsubsidized Loan Amounts"
+        },
+        {
+          "label": "section \"Increased Unsubsidized Annual Loan Limits for Certain Health Professions Students\"",
+          "text": ". Increased Unsubsidized Annual Loan Limits for Certain Health Professions Students Prior to July 1, 2026"
+        }
+      ]
+    },
+    {
+      "id": "fsa.cod-26-05",
+      "title": "Additional COD System Implementation for 2026-27 Award Year (June 2026), Electronic Announcement COD-26-05",
+      "publisher": "U.S. Department of Education, Federal Student Aid",
+      "url": "https://fsapartners.ed.gov/knowledge-center/library/electronic-announcements/2026-06-10/additional-cod-system-implementation-2026-27-award-year-june-2026-updated-july-31-2026",
+      "revision": "Posted June 10, 2026, updated July 31, 2026",
+      "published": "2026-07-31",
+      "authority_type": "operational_guidance",
+      "format": "html",
+      "file": "fsa.cod-26-05.html",
+      "anchors": [
+        {
+          "label": "update note of July 31, 2026",
+          "text": ") Note Update on July 31, 2026:"
+        }
+      ]
     }
   ]
 }
