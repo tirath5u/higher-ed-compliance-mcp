@@ -98,7 +98,7 @@ From July 1, 2026, new Direct Loan limits apply: no new Grad PLUS, new caps on P
 
 Based on the statute (20 U.S.C. 1087e(a)(8)), 34 CFR 685.102, 685.200 and 685.203 (eCFR), the May 1, 2026 final rule, ED's Loan Limits FAQ (May 20, 2026), the 2026-27 FSA Handbook (Volume 8, Chapters 1 and 4), the June 2026 COD System changes, and Electronic Announcements COD-26-05 (updated July 31, 2026) and LOANS-26-05.
 
-You tell the assistant who is borrowing (a graduate or professional student, a parent borrowing PLUS, or an undergraduate) and answer up to four yes-or-no questions. It tells you:
+You tell the assistant who is borrowing (a graduate or professional student, a parent borrowing PLUS, or an undergraduate) and answer up to four yes-or-no questions. You can also say whether a graduate program is a qualifying health professions program and how the program measures progress (credit hours with terms, clock hours, or nonterm); if you don't, the answer shows what depends on them. It tells you:
 
 - whether the exception **applies, has ended, or never applied**;
 - which limits the borrower **keeps**: the standard amounts ED publishes, and the higher ones for certain health professions programs;
@@ -107,11 +107,11 @@ You tell the assistant who is borrowing (a graduate or professional student, a p
 
 **Example.** *"A graduate student was enrolled in their program on June 30, 2026, and had a Direct Unsubsidized Loan for it last spring. Can they still get Grad PLUS?"*
 
-> *(The assistant first asks whether the student has left the program since then, and whether time remains on their expected time to credential. Here: still enrolled, time remains.)*
+> *(The assistant first asks whether the student has left the program since then, and whether time remains on their expected time to credential. Here: still enrolled, time remains. The program type was not given, so the dollar amounts come back as depending on it.)*
 >
 > **Short answer:** Yes. The interim exception applies, so the student keeps the pre-July 1, 2026 graduate limits, including Grad PLUS.
 >
-> **Details:** Any Direct Loan for the program counts; a prior Grad PLUS Loan is not required. The standard legacy limits are $20,500 a year in Unsubsidized Loans, Grad PLUS up to the cost of attendance minus other aid, and a $138,500 Subsidized and Unsubsidized aggregate including undergraduate loans. Students in certain health professions programs keep higher Unsubsidized limits instead, with a $224,000 combined aggregate. The exception does not by itself set the amount the student may borrow, and the $257,500 lifetime maximum does not apply during it. The student cannot opt out, but can always borrow less.
+> **Details:** Any Direct Loan for the program counts; a prior Grad PLUS Loan is not required. The amounts depend on the program: the standard legacy limits are $20,500 a year in Unsubsidized Loans and a $138,500 Subsidized and Unsubsidized aggregate, while a qualifying health professions program keeps higher Unsubsidized limits with a $224,000 combined aggregate (a foreign school may not award those). The exception does not by itself set the amount the student may borrow, and the $257,500 lifetime maximum does not apply during it. The student cannot opt out, but can always borrow less.
 >
 > **Source:** 34 CFR 685.200(b)(2)(ii); FSA Loan Limits FAQ, IE-Q1, IE-Q10 and GPSLL-Q6; FSA Handbook Volume 8, Chapters 1 and 4. Each comes with the quoted sentence.
 
@@ -120,7 +120,8 @@ You tell the assistant who is borrowing (a graduate or professional student, a p
 - The regulatory text of the annual Parent PLUS exception, 34 CFR 685.203(f)(2)(ii)(B), leaves out "prior to July 1, 2026" in both the final rule and eCFR. The answer keeps the cutoff, because the statute itself requires the loan as of June 30, 2026, and lists only a possible correction of the text as pending ED.
 - ED's description of COD's June 2026 logic names both the earliest disbursement date and the award begin date for Grad PLUS, but not what happens when they fall on different sides of July 1, 2026. The answer says so.
 - Without an Enrollment Status Effective Date on a 2026-27 origination, COD treats the student as not eligible. The answer reminds you to send it.
-- ED measures time completed in credit hours converted to academic years and rounds a fraction of a term up to a whole term, for standard and borrower-based academic years alike. No source covers clock-hour or nonterm programs, so the answer lists those as open.
+- ED measures time completed in credit hours converted to academic years and rounds a fraction of a term up to a whole term, for standard and borrower-based academic years alike. No source covers clock-hour or nonterm programs, so for those the answer says the method is open and marks itself as inferred.
+- A student enrolled in two programs keeps the exception after finishing one only if the school reported both CIP codes to NSLDS until that one was completed. The answer states that condition instead of assuming it.
 - FSA Training Conference slides are included as **conference material**, never as regulation. Where they describe logic COD has since replaced (the April 2026 rules), the answer marks them as superseded.
 
 ### 4. Live official-source lookup (opt-in)
@@ -232,7 +233,7 @@ Both tools take enum-only inputs (each FSA topic accepts only its own inputs) wi
 | Tool | Topic ID | Typed inputs |
 |---|---|---|
 | `fsa_trace` | `fsa.cod-50e-rollout` | `award_year` (`2027-28`, `2026-27`, `prior`), `document_kind` (`outbound_document`, `solicited_response`, `unsolicited_response`, `web_activity_response`, `school_report`) |
-| `fsa_trace` | `fsa.loan-limit-exception` | `borrower` (`graduate_or_professional_student`, `parent_plus_for_dependent`, `undergraduate_student`), `enrolled_june_30_2026`, `loan_disbursed_before_july_1_2026`, `left_program`, `time_to_credential_remaining` |
+| `fsa_trace` | `fsa.loan-limit-exception` | `borrower` (`graduate_or_professional_student`, `parent_plus_for_dependent`, `undergraduate_student`), `enrolled_june_30_2026`, `loan_disbursed_before_july_1_2026`, `left_program`, `time_to_credential_remaining`, `health_professions_program`, `calendar` (`credit_hour_terms`, `clock_hour`, `nonterm`) |
 | `irs_trace` | `irs.iris-a2a-correction-vs-replacement` | `ack_status`, `transmission_type` (`O`, `R`, `C`), `rejection_stage`, `original_intake` (`IRIS`, `FIRE`, `Third Party`), `record_issue`, `replacement_scope`, `rejected_content`, `replacement_already_rejected`, `prior_correction_accepted` |
 
 Each call returns an answer packet (`structuredContent`, also serialized in `content[0].text`):

@@ -9,8 +9,10 @@ scope:
     borrower: "graduate_or_professional_student, parent_plus_for_dependent, or undergraduate_student"
     enrolled_june_30_2026: "true if the student was enrolled in the program of study at the institution as of June 30, 2026"
     loan_disbursed_before_july_1_2026: "true if a Direct Loan for that program of study was disbursed (not canceled) before July 1, 2026, to the student or, for Parent PLUS, to the parent or the student"
-    left_program: "true if, after the exception was established, the student withdrew under 34 CFR 668.22 or otherwise stopped being enrolled in the program. An approved leave of absence, a same-program teach-out, finishing one of two dually enrolled programs while staying in the other, and a change of major within the same degree or certificate are not leaving."
+    left_program: "true if, after the exception was established, the student withdrew under 34 CFR 668.22 or otherwise stopped being enrolled in the program. Not leaving: an approved leave of absence with return to the same program within 180 days, a same-program teach-out after a school closure, finishing one of two dually enrolled programs while staying in the other when the school reported both CIP codes to NSLDS until one was completed, and a change of major within the same degree or certificate."
     time_to_credential_remaining: "true if time remains on the expected time to credential"
+    health_professions_program: "graduate or professional students only: true if the student is in a health professions program that qualifies for the increased Unsubsidized amounts at a school that may award them (foreign schools may not)"
+    calendar: "credit_hour_terms, clock_hour or nonterm: how the program measures progress, which decides whether ED's measurement method for the expected time to credential is stated for it"
 
 # Legacy-benefit findings apply only when the exception is established on the inputs:
 # enrolled and disbursed true, left_program false, time_to_credential_remaining true.
@@ -22,8 +24,14 @@ short_answer:
   - text: "COD determines eligibility and returns the Loan Limit Exception status. Schools cannot override it by data exchange; they ask COD to correct it."
     findings: [COD-FLAG, FAQ-OVERRIDE]
   - when: "the exception is established and the borrower is a graduate or professional student"
-    text: "the student can still borrow Grad PLUS. The standard legacy limits are $20,500 a year in Unsubsidized Loans and a $138,500 Subsidized and Unsubsidized aggregate; students in certain health professions programs keep higher Unsubsidized limits with a $224,000 combined aggregate. The exception does not by itself set the amount the student may borrow."
-    findings: [REG-GRADPLUS, FAQ-GRADLIMITS, HB-HEALTH, HB-AMOUNT]
+    text: "the student can still borrow Grad PLUS, but the exception does not by itself set the amount the student may borrow."
+    findings: [REG-GRADPLUS, HB-AMOUNT]
+  - when: "the exception is established for a graduate or professional student outside a qualifying health professions program"
+    text: "the standard legacy limits are $20,500 a year in Unsubsidized Loans and a $138,500 Subsidized and Unsubsidized aggregate."
+    findings: [FAQ-GRADLIMITS]
+  - when: "the exception is established for a graduate or professional student in a qualifying health professions program"
+    text: "the student keeps the higher Unsubsidized limits, with a $224,000 combined aggregate, unless the school is a foreign school."
+    findings: [HB-HEALTH, HB-FOREIGN]
   - when: "the exception is established and the borrower is a parent borrowing PLUS for a dependent student"
     text: "the $20,000 annual and $65,000 aggregate Parent PLUS limits do not apply, and Parent PLUS stays up to the cost of attendance minus other aid."
     findings: [REG-PARENT-ANNUAL, REG-PARENT-AGG, FAQ-PARENTLIMITS]
@@ -243,8 +251,8 @@ findings:
     label: Verified
     status: supported
     claim: "Standard legacy limits with the exception: a graduate or professional student keeps the $20,500 annual Unsubsidized limit, can borrow Grad PLUS up to the cost of attendance minus other financial assistance, and has a $138,500 Subsidized and Unsubsidized aggregate including undergraduate loans. Students in certain health professions programs have higher limits (HB-HEALTH)."
-    applies_when: { borrower: [graduate_or_professional_student], enrolled_june_30_2026: ["true"], loan_disbursed_before_july_1_2026: ["true"], left_program: ["false"], time_to_credential_remaining: ["true"] }
-    applicability: Graduate and professional students whose exception is established, outside the health professions programs that carry higher limits.
+    applies_when: { borrower: [graduate_or_professional_student], enrolled_june_30_2026: ["true"], loan_disbursed_before_july_1_2026: ["true"], left_program: ["false"], time_to_credential_remaining: ["true"], health_professions_program: ["false"] }
+    applicability: Graduate and professional students whose exception is established and who are not in a qualifying health professions program.
     effective: July 1, 2026.
     evidence:
       - source: fsa.loan-limits-faq
@@ -255,8 +263,8 @@ findings:
     label: Verified
     status: supported
     claim: "Graduate and professional students in certain health professions programs who have the exception keep the higher annual Unsubsidized limits during the expected time to credential, with a $224,000 combined Subsidized and Unsubsidized aggregate. New borrowers and borrowers without the exception do not get the higher limits."
-    applies_when: { borrower: [graduate_or_professional_student], enrolled_june_30_2026: ["true"], loan_disbursed_before_july_1_2026: ["true"], left_program: ["false"], time_to_credential_remaining: ["true"] }
-    applicability: Graduate and professional students in qualifying health professions programs whose exception is established. This topic does not decide which programs qualify; see Handbook Volume 8, Chapter 4.
+    applies_when: { borrower: [graduate_or_professional_student], enrolled_june_30_2026: ["true"], loan_disbursed_before_july_1_2026: ["true"], left_program: ["false"], time_to_credential_remaining: ["true"], health_professions_program: ["true"] }
+    applicability: Graduate and professional students whose exception is established and who are in a qualifying health professions program at a school that may award the increased amounts. This topic does not decide which programs qualify; see Handbook Volume 8, Chapter 4.
     effective: July 1, 2026.
     evidence:
       - source: fsa.loan-limits-faq
@@ -265,6 +273,18 @@ findings:
         quote: "graduate and professional students who are enrolled in certain health professions programs and are eligible for the interim exception during their expected time to credential may receive the higher annual Direct Unsubsidized Loan limits."
       - source: fsa.hb2627-v8c4
         quote: "The combined subsidized and unsubsidized aggregate loan limit for graduate and professional health professions students who are eligible to receive the increased annual unsubsidized amounts is $224,000."
+
+  - id: HB-FOREIGN
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: "Foreign schools in the Direct Loan Program may not award the increased Unsubsidized amounts to health professions students, even when the students meet the requirements of the interim exception."
+    applies_when: { borrower: [graduate_or_professional_student] }
+    applicability: Graduate and professional students. It limits who can receive the higher amounts in HB-HEALTH.
+    effective: 2026-27 award year.
+    evidence:
+      - source: fsa.hb2627-v8c4
+        quote: "Foreign schools that participate in the Direct Loan Program may not award the increased Direct Unsubsidized Loan amounts to health professions students even if the students meet the requirements of the interim exception."
 
   - id: HB-AMOUNT
     layer: operational_rule
@@ -344,7 +364,7 @@ findings:
     layer: operational_rule
     label: Verified
     status: supported
-    claim: "A student dually enrolled in two programs, reported to NSLDS under both CIP codes until one is completed, keeps the exception during the expected time to credential if the base conditions were met."
+    claim: "A student dually enrolled in two programs keeps the exception during the expected time to credential, if the base conditions were met, when the school reported the student to NSLDS under both CIP codes until one program was completed."
     applies_when: {}
     applicability: Legal eligibility for dually enrolled students. How COD matches the record is a separate point (COD-CIP).
     effective: July 1, 2026.
@@ -362,7 +382,7 @@ findings:
     effective: 2026-27 award year.
     evidence:
       - source: fsa.loan-limits-faq
-        quote: "COD will only match on the first CIP Code when subsequent loans come through"
+        quote: "COD will only match on the first CIP Code when subsequent loans come through, so it is important that schools report the CIP Code associated to the highest credential in the \"CIP 1\" field. If institutions do not report correctly, then they may have to contact COD to have the limited exception reinstated after originating the new loan."
 
   - id: FAQ-CAL
     layer: operational_rule
@@ -381,8 +401,8 @@ findings:
     label: Verified
     status: supported
     claim: "ED's Handbook measures the part of the program completed before July 1, 2026, in credit hours converted into academic years. A fraction of a term rounds up to the nearest whole term (1.667 academic years remaining becomes 2), and an approved leave of absence does not count toward the expected time to credential."
-    applies_when: {}
-    applicability: ED measurement guidance for the regulation in REG-ETC. It speaks in credit hours and terms; clock-hour and nonterm programs are not addressed (U-1).
+    applies_when: { calendar: [credit_hour_terms] }
+    applicability: ED measurement guidance for the regulation in REG-ETC, stated for credit hours and terms. It is not applied to clock-hour or nonterm programs, which no source here addresses (U-1).
     effective: 2026-27 award year.
     evidence:
       - source: fsa.hb2627-v8c1
@@ -391,6 +411,8 @@ findings:
         quote: "If the expected time to credential is a fraction of a term, you will round up to the nearest whole term."
       - source: fsa.hb2627-v8c1
         quote: "If the student has 1.667 academic years remaining, the student would have 2 years remaining in their expected time to credential."
+      - source: fsa.hb2627-v8c1
+        quote: "An approved leave of absence does not count toward the student's expected time to credential."
 
   - id: FAQ-PARTIAL
     layer: operational_rule
@@ -452,15 +474,19 @@ findings:
     layer: operational_rule
     label: Verified
     status: supported
-    claim: "Later guidance (COD-26-05, updated July 31, 2026): if a school does not submit the Enrollment Status Effective Date with a 2026-27 origination record, COD treats the student as not eligible for the exception and applies the new limits. COD's suppression of rejections for a missing date was extended to later in fall 2026."
+    claim: "Two separate rules. Origination: if a school does not submit the Enrollment Status Effective Date with a 2026-27 origination record, COD treats the student as not eligible for the exception and applies the new limits (COD-26-05, updated July 31, 2026). Disbursement: the date is required on all new 2026-27 disbursements after the June 28, 2026 release, but COD initially suppressed rejecting disbursements that lack it, and the July 31 update extended that suppression to later in fall 2026."
     applies_when: {}
-    applicability: COD processing of 2026-27 Direct Loan originations. ED gave no exact end date for the suppression (U-5).
+    applicability: COD processing of 2026-27 Direct Loan originations and disbursements. ED gave no exact end date for the suppression (U-5).
     effective: July 31, 2026 update.
     evidence:
       - source: fsa.cod-26-05
         quote: "if a school doesn't submit the enrollment status effective date with a 2026-27 origination record, the COD System will determine that the student is not eligible for the loan limit exception and will apply all relevant loan limit edits based on the new loan limits effective July 1, 2026."
       - source: fsa.cod-26-05
         quote: "We are now extending this timeframe until later in fall 2026."
+      - source: fsa.cod-changes-2627-june
+        quote: "The enrollment status effective date will be required for all new disbursements after the June 28, 2026, release."
+      - source: fsa.cod-changes-2627-june
+        quote: "the COD System will initially suppress rejecting disbursements if the date is not reported."
 
   - id: COD-WA
     layer: operational_rule
@@ -571,7 +597,7 @@ conflicts:
 
 unknowns:
   - id: U-1
-    text: "Academic calendar: ED's guidance covers SAY and BBAY schools regardless of term length (FAQ-CAL) and measures the part completed in credit hours converted to academic years, rounding a fraction of a term up to a whole term (HB-ETC). That covers standard terms and nonstandard terms with or without substantially equal terms of at least 9 weeks only through those general statements. No source in this topic says how to measure the part completed, or what to round to, for clock-hour programs or nonterm programs."
+    text: "Academic calendar: ED's guidance covers SAY and BBAY schools regardless of term length (FAQ-CAL) and measures the part completed in credit hours converted to academic years, rounding a fraction of a term up to a whole term (HB-ETC). That covers standard terms and nonstandard terms with or without substantially equal terms of at least 9 weeks only through those general statements. No source in this topic says how to measure the part completed, or what to round to, for clock-hour programs or nonterm programs. The calendar input marks which case applies."
     status: pending_publication
   - id: U-2
     text: Whether ED will clarify or correct the missing "prior to July 1, 2026" in the regulatory text of 34 CFR 685.203(f)(2)(ii)(B) (TXT-1). The operational answer does not depend on it.
