@@ -77,6 +77,15 @@ describe('fsa_trace: Direct Loan interim exception (Loan Limit Exception)', () =
     expect(p.findings.some((f: any) => f.id === 'FAQ-CAL')).toBe(true);
     expect(p.unknowns.find((u: any) => u.id === 'U-1')?.text).toMatch(/clock-hour/);
   });
+  it('every regulation and guidance quote has a section pinpoint, not the whole document', () => {
+    const p = run({});
+    for (const f of p.findings) for (const e of f.evidence as any[]) {
+      if (e.source === 'fsa.fsatc-2026-lle-part2') continue; // slides: page pinpoint only
+      expect(e.pinpoint, `${f.id} ${e.quote.slice(0, 40)}`).not.toMatch(/whole document/);
+    }
+    const g5 = p.findings.find((f: any) => f.id === 'REG-MAJORS')!.evidence[0] as any;
+    expect(g5.pinpoint).toBe('34 CFR 685.203(g)(5)');
+  });
   it('refuses inputs that belong to another topic, in both directions', () => {
     expect(() => FsaTraceInput.parse({ topic: T, award_year: '2026-27' })).toThrow();
     expect(() => FsaTraceInput.parse({ topic: 'fsa.cod-50e-rollout', borrower: 'undergraduate_student' })).toThrow();

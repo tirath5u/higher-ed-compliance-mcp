@@ -1,6 +1,8 @@
 # higher-ed-compliance-mcp
 
-**An AI helper that answers two narrow compliance questions, one for federal student aid (COD) and one for IRS 1098-T electronic filing (IRIS A2A), straight from the official government documents, and shows you exactly where each answer came from.**
+**An AI helper that answers specific higher-ed compliance questions (federal student aid, Direct Loan limits, COD and IRS 1098-T electronic filing) straight from the official government documents, and shows you exactly where each answer came from.**
+
+**Jump to:** [What it answers](#what-it-answers-today) · [Questions to try](#how-to-use-it) · [Install](docs/INSTALL.md) · [Privacy](#privacy-and-safety) · [Roadmap](#roadmap)
 
 > Public-source decision support. Not legal or tax advice, and not an official U.S. Department of Education or IRS tool.
 
@@ -22,6 +24,7 @@ Financial aid and student accounts teams spend hours digging through long federa
 
 - "The IRS rejected part of our 1098-T filing. Do we send a correction or a replacement, and which ID goes where?"
 - "COD is moving to a new schema version. What changes for our 2026-27 records?"
+- "This graduate student had a loan before July 1, 2026. Do they keep Grad PLUS under the new loan limits?"
 
 The answers are in there, but they are spread across hundreds of pages, and the wording is easy to misread. A general AI chatbot will happily answer from memory, and it is sometimes confidently wrong.
 
@@ -32,20 +35,27 @@ This project gives AI assistants that support the [Model Context Protocol](https
 - **Where it says so**: document name, revision, section and page number, so you can check it yourself in seconds.
 - **What is still unknown**: if the government has not published something yet, or its own documents disagree, the answer says so instead of making something up.
 
-Think of it as a reference desk with a short shelf. Today it holds IRS Pub 5718 (IRIS A2A), the COD 5.0e posting and schema files, 26 CFR 301.6011-2 and the IRS FIRE page. It cites the page for every statement and says "the source does not say" when that is the truth.
+Think of it as a reference desk with a short shelf. Today it holds IRS Pub 5718 (IRIS A2A), 26 CFR 301.6011-2 and the IRS FIRE page; the COD 5.0e posting and schema files; and, for the new Direct Loan limits, 34 CFR 685, the May 2026 final rule, ED's Loan Limits FAQ and the related COD and NSLDS announcements. It cites the page for every statement and says "the source does not say" when that is the truth.
 
 ## Who it is for
 
 | You are... | It helps you... |
 |---|---|
-| A financial aid director or COD processor | Check how a new COD schema version affects your records, by award year and document type. |
+| A financial aid director, loan processor or COD processor | Check whether a student or parent keeps the pre-July 1, 2026 loan limits, and how a new COD schema version affects your records. |
 | A bursar or student accounts lead working with the software vendor or IT team that builds the 1098-T A2A (XML) file | Decide between a correction and a replacement after an IRIS acknowledgement, and know which identifier to use. |
 | A compliance or audit reviewer | See the exact source, page and quote behind every statement, and the known gaps. |
 | A software team that builds aid or tax reporting | Get a precise, cited reading of the rule to build against, with conflicts in the source called out. |
 
 ## What it answers today
 
-Version 0.4.1 covers two topics in depth, plus an opt-in live lookup of official sources. More are planned (see [Roadmap](#roadmap)).
+Three topics are covered in depth, plus an opt-in live lookup of official sources. The Loan Limit Exception topic is new in v0.5.0; the hosted server and npm package pick it up when v0.5.0 is released. More topics are planned (see [Roadmap](#roadmap)).
+
+| Topic | Ask it about | Section |
+|---|---|---|
+| IRS 1098-T correction or replacement | What to send after an IRIS A2A acknowledgement | [1](#1-irs-form-1098-t-correction-or-replacement-iris-a2a) |
+| COD schema 5.0e rollout | Which schema version each COD document or response uses | [2](#2-cod-common-record-schema-50e-rollout-federal-student-aid) |
+| Direct Loan limit exception (new) | Whether a borrower keeps the pre-July 1, 2026 loan limits | [3](#3-direct-loan-limit-exception-new-in-v050) |
+| Live official-source lookup | Searching current Federal Register, eCFR, FSA and IRS documents | [4](#4-live-official-source-lookup-opt-in) |
 
 ### 1. IRS Form 1098-T: correction or replacement? (IRIS A2A)
 
@@ -82,7 +92,36 @@ Based on the Federal Student Aid Knowledge Center posting of December 2, 2026, a
 >
 > **Still pending:** The eight new optional Direct Loan tags in 5.0e have no published valid values or business rules yet. The answer lists them as pending, not as facts.
 
-### 3. Live official-source lookup (opt-in)
+### 3. Direct Loan limit exception (new in v0.5.0)
+
+From July 1, 2026, new Direct Loan limits apply: no new Grad PLUS, new caps on Parent PLUS, and a $257,500 lifetime maximum. A borrower whose student was already in a program on June 30, 2026, with a Direct Loan for it, can keep the old limits for a while. ED calls this the interim exception, and COD reports it as the Loan Limit Exception.
+
+Based on 34 CFR 685.102, 685.200 and 685.203 (eCFR), the May 1, 2026 final rule, ED's Loan Limits FAQ (May 20, 2026), the June 2026 COD System changes and Electronic Announcement LOANS-26-05.
+
+You tell the assistant who is borrowing (a graduate or professional student, a parent borrowing PLUS, or an undergraduate) and answer up to four yes-or-no questions. It tells you:
+
+- whether the exception **applies, has ended, or never applied**;
+- which limits the borrower **keeps**, with the dollar amounts ED publishes;
+- **how long** it lasts (the expected time to credential: the lesser of three academic years or the time left in the program) and what ends it;
+- what **COD** does with it, and that schools ask COD, not the data exchange, to correct a wrong status.
+
+**Example.** *"A graduate student was enrolled in their program on June 30, 2026, and had a Direct Unsubsidized Loan for it last spring. Can they still get Grad PLUS?"*
+
+> *(The assistant first asks whether the student has left the program since then, and whether time remains on their expected time to credential. Here: still enrolled, time remains.)*
+>
+> **Short answer:** Yes. The interim exception applies, so the student keeps the pre-July 1, 2026 graduate limits, including Grad PLUS.
+>
+> **Details:** Any Direct Loan for the program counts; a prior Grad PLUS Loan is not required. The annual Unsubsidized limit stays $20,500, Grad PLUS goes up to the cost of attendance minus other aid, and the Subsidized and Unsubsidized aggregate is $138,500 including undergraduate loans. The $257,500 lifetime maximum does not apply during the exception. The student cannot opt out, but can always borrow less.
+>
+> **Source:** 34 CFR 685.200(b)(2)(ii); FSA Loan Limits FAQ, IE-Q1 and IE-Q10, each with the quoted sentence.
+
+**What it flags instead of guessing:**
+
+- The eCFR text of the annual Parent PLUS exception, 34 CFR 685.203(f)(2)(ii)(B), leaves out "prior to July 1, 2026", which every related paragraph and ED's FAQ include. The answer follows the FAQ and lists the gap as pending ED.
+- ED's FAQ says the time limit works the same for standard and borrower-based academic years, whatever the term length. It does not address clock-hour or nonterm programs separately, so the answer lists that as open.
+- FSA Training Conference slides are included as **conference material**, never as regulation. Where they describe logic COD has since replaced (the April 2026 rules), the answer marks them as superseded.
+
+### 4. Live official-source lookup (opt-in)
 
 Off unless the server starts with `HECM_DISCOVERY=on`. When it is on, the assistant can search and quote current official documents directly from the source: the Federal Register, eCFR (current or as of a past date), GovInfo, FSA Partner Connect (the FSA Handbook and electronic announcements), and the IRS 1098-T pages. The 2026-27 COD Technical Reference and FAFSA Specifications Guide volumes are quoted from a page index built from the official PDFs.
 
@@ -100,7 +139,7 @@ It is built to stop rather than guess. Instead of an answer, you will see one of
 
 ```mermaid
 flowchart LR
-    U["You ask your AI assistant<br/>a 1098-T or COD question"] --> A["The assistant calls this server<br/>with a few menu choices<br/>(no names, no files, no student data)"]
+    U["You ask your AI assistant<br/>a 1098-T or student aid question"] --> A["The assistant calls this server<br/>with a few menu choices<br/>(no names, no files, no student data)"]
     A --> S["The server looks up the rule in<br/>bundled official documents"]
     S --> C{"Do the quoted<br/>sentences still match<br/>the documents?"}
     C -- yes --> P["Answer packet:<br/>what to do, quotes,<br/>page numbers, gaps"]
@@ -112,6 +151,7 @@ flowchart LR
 2. **Every claim is tied to a quote.** Each rule carries the exact sentence from the source. At start-up the server re-checks every quote against the stored document and works out the section and page itself.
 3. **Fixed logic decides, not AI.** The answer comes from written, tested rules, so the same question always gets the same answer. The AI assistant only turns the result into readable prose.
 4. **Gaps and conflicts are part of the answer.** Where official documents disagree with each other, or are silent, the answer says so.
+5. **Not all sources carry the same weight.** Regulations and ED guidance support answers. Conference slides are labeled as conference material and only add context, and slides that a later ED document replaced are marked as superseded.
 
 ## Privacy and safety
 
@@ -129,6 +169,8 @@ flowchart LR
 - "Using higher-ed-compliance, our IRIS 1098-T transmission was Rejected for business rules. What do we send now?"
 - "Using higher-ed-compliance, we found a wrong TIN on a 1098-T that IRIS accepted last month. How do we correct it?"
 - "Using higher-ed-compliance, which COD schema version will 2027-28 Direct Loan records use?"
+- "Using higher-ed-compliance, does a parent who took Parent PLUS last year keep the old limits for this year's PLUS loan?"
+- "Using higher-ed-compliance, a student with the Loan Limit Exception withdrew in October. What limits apply when they come back?"
 
 ## Directory listing
 
@@ -146,8 +188,11 @@ The server is listed on [Glama](https://glama.ai/mcp/servers/tirath5u/higher-ed-
 | Released (v0.2.4) | Published on npm: `npx -y higher-ed-compliance-mcp` |
 | Released (v0.3.0) | Hosted server at `https://hecm.myproduct.life/mcp` (free, stateless, no login) |
 | Released (v0.4.0) | Opt-in live lookup of official sources (Federal Register, eCFR, GovInfo, FSA Partner Connect, IRS 1098-T pages) |
-| Next | IRIS record identifiers on resent corrections by original intake system; the four IRIS cases in [issue #1](https://github.com/tirath5u/higher-ed-compliance-mcp/issues/1) once the IRS publishes guidance |
-| Planned | More traces across COD, the FSA Handbook and IRS 1098-T rules; deterministic calculators with published receipts |
+| v0.5.0 (on main, release pending) | Direct Loan limit exception topic (`fsa.loan-limit-exception`) |
+| Next | Track rulemaking as it happens: proposed rules, dockets and comment deadlines from Regulations.gov, the Unified Agenda and ED negotiated rulemaking, plus FERPA, Title IX and VA rules in eCFR ([#7](https://github.com/tirath5u/higher-ed-compliance-mcp/issues/7)) |
+| Next | A weekly "what changed" check that drafts updates for review ([#8](https://github.com/tirath5u/higher-ed-compliance-mcp/issues/8)) |
+| Planned | Topics for the questions schools ask most: R2T4, SAP, Workforce Pell, enrollment intensity, enrollment status effective date, 90/10, gainful employment ([#9](https://github.com/tirath5u/higher-ed-compliance-mcp/issues/9)) |
+| Planned | The four IRIS cases in [issue #1](https://github.com/tirath5u/higher-ed-compliance-mcp/issues/1) once the IRS publishes guidance; deterministic calculators with published receipts |
 
 ---
 
@@ -212,7 +257,7 @@ Four more tools are listed only when the server starts with `HECM_DISCOVERY=on`:
 
 `status/capabilities.json` records `planned`, `source_verified`, `tested` and `released` separately. "Tested" is set only from a passing receipt in `receipts/`, written from a clean tree, whose commit must match `tested_commit`. The tag commit adds only the status file and the receipt. Each release attaches the tarball, local and CI receipts (Windows and Linux), a `verify-release` report (both install layouts run from the release tarball itself), a Docker isolation check (no network, read-only root, no capabilities, non-root, no ports, no volumes) and `SHA256SUMS.txt`. Pending ED or IRS rules are never part of a readiness claim.
 
-### Sources in v0.4.1
+### Bundled sources
 
 | ID | Source | Revision |
 |---|---|---|
@@ -221,8 +266,14 @@ Four more tools are listed only when the server starts with `HECM_DISCOVERY=on`:
 | `irs.p5718` | IRS Publication 5718, IRIS A2A Specifications | Rev. 11-2026, Processing Year 2027 |
 | `irs.fire-transition` | IRS FIRE retirement page | Reviewed 2026-11-20 |
 | `ecfr.26cfr301.6011-2` | 26 CFR 301.6011-2 (eCFR point-in-time) | 2026-12-03 |
+| `ecfr.34cfr685.102` / `.200` / `.203` | 34 CFR 685.102, 685.200 and 685.203 (eCFR point-in-time) | 2026-12-11 |
+| `fr.2026-08556` | Federal Student Loan Program final regulations, FR Doc. 2026-08556 | May 1, 2026 |
+| `fsa.loan-limits-faq` | FSA Frequently Asked Questions, Loan Limits | May 20, 2026 |
+| `fsa.cod-changes-2627-june` | COD System Changes for 2026-27 Award Year | June 2026 |
+| `fsa.loans-26-05` | Electronic Announcement LOANS-26-05, NSLDS eligibility processing | Updated May 7, 2026 |
+| `fsa.fsatc-2026-lle-part2` | 2026 FSA Training Conference, Loan Limits and Exceptions Part 2 (conference material) | March 2026 |
 
-**Freshness:** the sources were last retrieved on the dates in `sources/manifest.json` (2026-12-06 for this release). The IRS and FSA may revise these documents. Check the source link before you rely on an answer, and watch [Releases](https://github.com/tirath5u/higher-ed-compliance-mcp/releases) for updates. Expected next: the 2027-28 COD Technical Reference (early 2027) and any Pub 5718 revision.
+**Freshness:** the sources were last retrieved on the dates in `sources/manifest.json` (2026-12-06 for the IRS and COD 5.0e sources, 2026-12-16 for the loan limit sources). The IRS and FSA may revise these documents. Check the source link before you rely on an answer, and watch [Releases](https://github.com/tirath5u/higher-ed-compliance-mcp/releases) for updates. Expected next: the 2027-28 COD Technical Reference (early 2027) and any Pub 5718 revision.
 
 ### Contributing and review
 

@@ -299,7 +299,7 @@
       "anchors": [
         {
           "label": "34 CFR 685.102(b) \"Expected time to credential\"",
-          "text": "Expected time to credential: From July 1, 2026"
+          "text": ". Expected time to credential: From July 1, 2026"
         }
       ],
       "sha256": "fe082a7dd1b4578ba1c21c561a9d5aa2eb582ff060f1bb087dcd657be6fd0c45",
@@ -322,11 +322,11 @@
       "anchors": [
         {
           "label": "34 CFR 685.200(b)(2)(ii)",
-          "text": "(ii) The limitation for making new Federal Direct PLUS Loan awards"
+          "text": ". (ii) The limitation for making new Federal Direct PLUS Loan awards"
         },
         {
           "label": "34 CFR 685.200(b)(3)",
-          "text": "(3) If the student withdraws in accordance with"
+          "text": ". (3) If the student withdraws in accordance with"
         }
       ],
       "sha256": "dc799749ab36c079818e449427bc6d61b71066b02f87077d1898566e691cbfa7",
@@ -349,43 +349,43 @@
       "anchors": [
         {
           "label": "34 CFR 685.203(e)(3)",
-          "text": "(3) For a graduate or professional student for periods of enrollment beginning before July 1, 2026"
+          "text": ". (3) For a graduate or professional student for periods of enrollment beginning before July 1, 2026"
         },
         {
           "label": "34 CFR 685.203(f)(2)",
-          "text": "(2) Direct PLUS annual limits for parents of dependents undergraduates"
+          "text": ". (2) Direct PLUS annual limits for parents of dependents undergraduates"
         },
         {
           "label": "34 CFR 685.203(f)(2)(ii)",
-          "text": "(ii) The limitation for annual loan limits described in paragraph (f)(2)(i)"
+          "text": ". (ii) The limitation for annual loan limits described in paragraph (f)(2)(i)"
         },
         {
           "label": "34 CFR 685.203(g)(2)",
-          "text": "(2) Direct PLUS aggregate limits for parents of dependent undergraduates"
+          "text": ". (2) Direct PLUS aggregate limits for parents of dependent undergraduates"
         },
         {
           "label": "34 CFR 685.203(g)(3)",
-          "text": "(3) The limitation for aggregate loan limits described in paragraph (g)(2)"
+          "text": ". (3) The limitation for aggregate loan limits described in paragraph (g)(2)"
         },
         {
           "label": "34 CFR 685.203(g)(4)",
-          "text": "(4) If the student withdraws in accordance with § 668.22 or otherwise ceases to be enrolled in the program of study at any point after receiving the exception under paragraph (g)(3)"
+          "text": ". (4) If the student withdraws in accordance with § 668.22 or otherwise ceases to be enrolled in the program of study at any point after receiving the exception under paragraph (g)(3)"
         },
         {
           "label": "34 CFR 685.203(g)(5)",
-          "text": "(5) For the purposes of this paragraph (g), a student who changes majors"
+          "text": ". (5) For the purposes of this paragraph (g), a student who changes majors"
         },
         {
           "label": "34 CFR 685.203(j)(2)",
-          "text": "(2) Effective July 1, 2026, the lifetime maximum aggregate amount"
+          "text": ". (2) Effective July 1, 2026, the lifetime maximum aggregate amount"
         },
         {
           "label": "34 CFR 685.203(j)(3)",
-          "text": "(3) The limitation for lifetime maximum aggregate loan limits"
+          "text": ". (3) The limitation for lifetime maximum aggregate loan limits"
         },
         {
           "label": "34 CFR 685.203(j)(4)",
-          "text": "under paragraph (j)(3) of this section, the limitations"
+          "text": ". (4) If the student withdraws in accordance with § 668.22 or otherwise ceases to be enrolled in the program of study at any point after receiving the exception under paragraph (j)(3)"
         }
       ],
       "sha256": "b3daf5d3f15c672db7434e9c1688824d084048388f7aedbb173169c81806f948",
@@ -408,11 +408,11 @@
       "anchors": [
         {
           "label": "DATES",
-          "text": "DATES: This final rule is effective on July 1, 2026."
+          "text": ". DATES: This final rule is effective on July 1, 2026."
         },
         {
           "label": "preamble, interim exception discussion",
-          "text": "interchangeably in the context of the interim exception provision"
+          "text": "; interchangeably in the context of the interim exception provision"
         }
       ],
       "sha256": "d7a38067804dc4a382021e7e95dc949f05aea89799b4dfdd62611bd1045748b4",
@@ -435,71 +435,71 @@
       "anchors": [
         {
           "label": "IE-Q1",
-          "text": "IE-Q1:"
+          "text": "] IE-Q1:"
         },
         {
           "label": "IE-Q2",
-          "text": "IE-Q2:"
+          "text": ". IE-Q2:"
         },
         {
           "label": "IE-Q3",
-          "text": "IE-Q3:"
+          "text": ". IE-Q3:"
         },
         {
           "label": "IE-Q4",
-          "text": "IE-Q4:"
+          "text": ". IE-Q4:"
         },
         {
           "label": "IE-Q5",
-          "text": "IE-Q5:"
+          "text": ". IE-Q5:"
         },
         {
           "label": "IE-Q6",
-          "text": "IE-Q6:"
+          "text": ". IE-Q6:"
         },
         {
           "label": "IE-Q7",
-          "text": "IE-Q7:"
+          "text": ". IE-Q7:"
         },
         {
           "label": "IE-Q8",
-          "text": "IE-Q8:"
+          "text": ". IE-Q8:"
         },
         {
           "label": "IE-Q9",
-          "text": "IE-Q9:"
+          "text": ". IE-Q9:"
         },
         {
           "label": "IE-Q10",
-          "text": "IE-Q10:"
+          "text": ". IE-Q10:"
         },
         {
           "label": "IE-Q13",
-          "text": "IE-Q13:"
+          "text": ". IE-Q13:"
         },
         {
           "label": "IE-Q14",
-          "text": "IE-Q14:"
+          "text": ". IE-Q14:"
         },
         {
           "label": "IE-Q19",
-          "text": "IE-Q19:"
+          "text": ". IE-Q19:"
         },
         {
           "label": "IE-Q20",
-          "text": "IE-Q20:"
+          "text": ". IE-Q20:"
         },
         {
           "label": "ETC-Q1",
-          "text": "ETC-Q1:"
+          "text": ". ETC-Q1:"
         },
         {
           "label": "ETC-Q2",
-          "text": "ETC-Q2:"
+          "text": ". ETC-Q2:"
         },
         {
           "label": "ETC-Q3",
-          "text": "ETC-Q3:"
+          "text": ". ETC-Q3:"
         }
       ],
       "sha256": "822bbd19b02972b413de9cf777e6a586d48699513d7c5386df859c5322dbcfef",
@@ -522,11 +522,11 @@
       "anchors": [
         {
           "label": "section \"New and Revised Fields\"",
-          "text": "New and Revised Fields"
+          "text": ". New and Revised Fields"
         },
         {
           "label": "section \"Changes to the Loan Limit Exception\"",
-          "text": "Changes to the Loan Limit Exception"
+          "text": ". Changes to the Loan Limit Exception"
         }
       ],
       "sha256": "fa58cb341f4e1c8c3a047fc37e3f41010c1d40ca0f468fa6df7e7a2dbc7e3564",
@@ -549,11 +549,11 @@
       "anchors": [
         {
           "label": "section \"NSLDS Academic Levels Updates\"",
-          "text": "NSLDS Academic Levels Updates"
+          "text": ". NSLDS Academic Levels Updates"
         },
         {
           "label": "section \"Lifetime Maximum Aggregate Loan Limit\"",
-          "text": "Lifetime Maximum Aggregate Loan Limit Beginning"
+          "text": ". Lifetime Maximum Aggregate Loan Limit Beginning"
         }
       ],
       "sha256": "d7056b7c3cbc4f539023e6596d95bc606e507f7d2c4b83a3b36261dfa2908c64",

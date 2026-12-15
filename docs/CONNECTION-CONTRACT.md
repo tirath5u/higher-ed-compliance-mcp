@@ -20,9 +20,18 @@ This is the public contract any client or agent integration (Claude, Codex, Anti
 
 | Field | Required | Values |
 |---|---|---|
-| `topic` | yes | `fsa.cod-50e-rollout` |
-| `award_year` | no | `2027-28`, `2026-27`, `prior` |
-| `document_kind` | no | `outbound_document`, `solicited_response`, `unsolicited_response`, `web_activity_response`, `school_report` |
+| `topic` | yes | `fsa.cod-50e-rollout`, `fsa.loan-limit-exception` |
+| `award_year` | no | `fsa.cod-50e-rollout` only: `2027-28`, `2026-27`, `prior` |
+| `document_kind` | no | `fsa.cod-50e-rollout` only: `outbound_document`, `solicited_response`, `unsolicited_response`, `web_activity_response`, `school_report` |
+| `borrower` | no | `fsa.loan-limit-exception` only: `graduate_or_professional_student`, `parent_plus_for_dependent`, `undergraduate_student` |
+| `enrolled_june_30_2026` | no | `fsa.loan-limit-exception` only: boolean, the student was enrolled in the program of study as of June 30, 2026 |
+| `loan_disbursed_before_july_1_2026` | no | `fsa.loan-limit-exception` only: boolean, a Direct Loan for that program was disbursed (not canceled) before July 1, 2026 |
+| `left_program` | no | `fsa.loan-limit-exception` only: boolean, the student withdrew or otherwise left the program after the exception was established |
+| `time_to_credential_remaining` | no | `fsa.loan-limit-exception` only: boolean, time remains on the expected time to credential |
+
+Each FSA topic accepts only its own inputs; sending another topic's input is rejected like any unknown field.
+
+`fsa_trace` outcomes for `fsa.cod-50e-rollout`: `schema_5.0e_required`, `schema_5.0e_or_older`, `response_in_5.0e`, `response_echoes_incoming_version`, `response_in_5.0e_all_years`, `non_xml`. For `fsa.loan-limit-exception`: `new_limits_apply`, `exception_applies`, `exception_ended_left_program`, `exception_ended_time_to_credential`. Either topic can also return `withheld`.
 
 ### `irs_trace`
 
