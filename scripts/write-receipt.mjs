@@ -34,7 +34,7 @@ const receipt = {
   totals: { tests: report.numTotalTests, passed: report.numPassedTests, failed: report.numFailedTests, skipped: report.numPendingTests },
   passed,
   source_manifest_sha256: sha('sources/manifest.json'),
-  crosswalk_sha256: { fsa: sha('crosswalk/fsa/cod-50e-rollout.yaml'), irs: sha('crosswalk/irs/iris-a2a-correction-replacement.yaml') },
+  crosswalk_sha256: { fsa: sha('crosswalk/fsa/cod-50e-rollout.yaml'), fsa_lle: sha('crosswalk/fsa/loan-limit-exception.yaml'), irs: sha('crosswalk/irs/iris-a2a-correction-replacement.yaml') },
   files,
 };
 mkdirSync(join(root, 'receipts'), { recursive: true });
@@ -46,6 +46,7 @@ const receiptSha = createHash('sha256').update(body).digest('hex');
 // Capability -> test files that must all pass for "tested".
 const REQUIRED = {
   'fsa_trace:fsa.cod-50e-rollout': ['fsa-trace.test.ts', 'evidence.test.ts', 'isolation.test.ts', 'privacy-gate.test.ts', 'readiness.test.ts', 'packaging.test.ts', 'locator.test.ts', 'fsa-50e-mapping.test.ts', 'citations-review.test.ts', 'release-docs-review.test.ts', 'resend-review.test.ts', 'public-ready.test.ts', 'egress-guard.test.ts', 'http.test.ts', 'web.test.ts', 'docs.test.ts'],
+  'fsa_trace:fsa.loan-limit-exception': ['fsa-lle.test.ts', 'evidence.test.ts', 'isolation.test.ts', 'privacy-gate.test.ts', 'readiness.test.ts', 'packaging.test.ts', 'locator.test.ts', 'citations-review.test.ts', 'release-docs-review.test.ts', 'public-ready.test.ts', 'egress-guard.test.ts', 'http.test.ts', 'web.test.ts', 'docs.test.ts'],
   'irs_trace:irs.iris-a2a-correction-vs-replacement': ['irs-trace.test.ts', 'evidence.test.ts', 'isolation.test.ts', 'privacy-gate.test.ts', 'readiness.test.ts', 'packaging.test.ts', 'locator.test.ts', 'conditional.test.ts', 'iris-evidence.test.ts', 'iris-mandate.test.ts', 'citations-review.test.ts', 'applicability-review.test.ts', 'release-docs-review.test.ts', 'resend-review.test.ts', 'public-ready.test.ts', 'egress-guard.test.ts', 'http.test.ts', 'web.test.ts', 'docs.test.ts'],
 };
 // Other platforms' receipts for the same commit (for example the Linux CI receipt,

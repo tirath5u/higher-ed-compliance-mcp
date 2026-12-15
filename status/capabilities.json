@@ -24,6 +24,19 @@
       ]
     },
     {
+      "id": "fsa_trace:fsa.loan-limit-exception",
+      "planned": "2026-12-16",
+      "source_verified": "2026-12-16",
+      "tested": null,
+      "released": null,
+      "receipt": null,
+      "tested_commit": null,
+      "tested_version": null,
+      "candidate": null,
+      "release_state": null,
+      "platform_receipts": []
+    },
+    {
       "id": "irs_trace:irs.iris-a2a-correction-vs-replacement",
       "planned": "2026-12-05",
       "source_verified": "2026-12-06",

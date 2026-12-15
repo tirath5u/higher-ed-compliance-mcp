@@ -26,10 +26,10 @@ This is the public contract any client or agent integration (Claude, Codex, Anti
 | `borrower` | no | `fsa.loan-limit-exception` only: `graduate_or_professional_student`, `parent_plus_for_dependent`, `undergraduate_student` |
 | `enrolled_june_30_2026` | no | `fsa.loan-limit-exception` only: boolean, the student was enrolled in the program of study as of June 30, 2026 |
 | `loan_disbursed_before_july_1_2026` | no | `fsa.loan-limit-exception` only: boolean, a Direct Loan for that program was disbursed (not canceled) before July 1, 2026 |
-| `left_program` | no | `fsa.loan-limit-exception` only: boolean, the student withdrew or otherwise left the program after the exception was established |
+| `left_program` | no | `fsa.loan-limit-exception` only: boolean, the student withdrew or otherwise left the program after the exception was established. Not leaving: approved leave of absence, same-program teach-out, finishing one of two dually enrolled programs while staying in the other, change of major within the same degree or certificate |
 | `time_to_credential_remaining` | no | `fsa.loan-limit-exception` only: boolean, time remains on the expected time to credential |
 
-Each FSA topic accepts only its own inputs; sending another topic's input is rejected like any unknown field.
+Each FSA topic accepts only its own inputs; sending another topic's input is rejected like any unknown field. `fsa.loan-limit-exception` decides as soon as the known facts settle the outcome: a false eligibility condition, a confirmed departure or an exhausted expected time to credential needs no further input. Legacy-benefit findings apply only when the exception is established on the inputs; they are conditional while inputs are missing and are not shown once the exception is denied or ended.
 
 `fsa_trace` outcomes for `fsa.cod-50e-rollout`: `schema_5.0e_required`, `schema_5.0e_or_older`, `response_in_5.0e`, `response_echoes_incoming_version`, `response_in_5.0e_all_years`, `non_xml`. For `fsa.loan-limit-exception`: `new_limits_apply`, `exception_applies`, `exception_ended_left_program`, `exception_ended_time_to_credential`. Either topic can also return `withheld`.
 

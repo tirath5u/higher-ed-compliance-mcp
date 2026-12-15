@@ -57,52 +57,64 @@ export function decideFsa(i: FsaTraceInput): Decision {
 
 function decideLle(i: FsaTraceInput): Decision {
   if (!i.borrower) return { determination: null, questions: ['Who is borrowing: a graduate or professional student, a parent borrowing PLUS for a dependent undergraduate, or an undergraduate student?'] };
+
+  const conditions = L('The exception needs both, as of June 30, 2026: enrollment in the program of study, and a Direct Loan for that program received by the student (or, for Parent PLUS, made to the parent or the student)', ['STAT-1', 'with respect to an individual who, as of June 30, 2026'], ['FAQ-COND', 'as of June 30, 2026, and received (was disbursed) a Direct Loan']);
+  const canceled = L('A loan canceled by the school or the student does not count; a loan disbursed before July 1, 2026 and later repaid does', ['FAQ-MADE', 'A Direct Loan that was canceled by either the institution or the student'], ['FR-MADE', 'but repaid.']);
+  const ends = L('Withdrawing or otherwise leaving the program ends the exception and the new limits apply', ['REG-ENDS', 'or otherwise ceases to be enrolled in the program of study']);
+  const notLeaving = L('Not leaving the program: an approved leave of absence with return to the same program within 180 days, a same-program teach-out after a school closure, finishing one of two dually enrolled programs while staying in the other, or a change of major within the same degree or certificate', ['FAQ-LOA', 'do not count as withdrawals'], ['FAQ-TEACHOUT', 'enrolls at a teach-out institution in the same program'], ['FAQ-DUAL', 'maintains their eligibility for the interim exception'], ['REG-MAJORS', 'changes majors within the same degree or certificate']);
+  const nslds = L('NSLDS applies the new aggregate limits when the exception period ends', ['NSLDS-1', 'the new aggregate loan limits will apply when the exception period ends.']);
+  const cod = L('COD determines the exception and returns the Loan Limit Exception status; a school that believes it is wrong contacts COD, since it cannot override it by data exchange', ['COD-FLAG', 'will determine if the student is eligible for the interim exception'], ['FAQ-OVERRIDE', 'Schools do not have the ability to override']);
+  const esed = L('Report the Enrollment Status Effective Date on 2026-27 Direct Loan records: without it, COD treats the student as not eligible for the exception', ['COD-ESED', 'the COD System will determine that the student is not eligible for the loan limit exception']);
+  const cip = L('For a dually enrolled student, COD matches only the first CIP code on later loans, so report the highest credential in CIP 1', ['COD-CIP', 'COD will only match on the first CIP Code']);
+  const codIds = ['COD-FLAG', 'FAQ-OVERRIDE'];
+
+  // Decide as soon as the known facts settle the outcome.
+  if (i.enrolled_june_30_2026 === false || i.loan_disbursed_before_july_1_2026 === false) {
+    const missing = i.enrolled_june_30_2026 === false ? 'the student was not enrolled in the program as of June 30, 2026' : 'no Direct Loan for the program was disbursed before July 1, 2026';
+    const parent = i.borrower === 'parent_plus_for_dependent' ? [L('For Parent PLUS, a Direct Loan to either the parent or the student for that program counts', ['FAQ-PARENTVIA', 'the student received a Direct Loan prior to July 1, 2026'])] : [];
+    return det(`The interim exception does not apply because ${missing}. The new loan limits apply.`, 'new_limits_apply', [conditions, ...parent, canceled, cod], ['STAT-1', 'FAQ-COND', ...(parent.length ? ['FAQ-PARENTVIA'] : []), 'FAQ-MADE', 'FR-MADE', ...codIds]);
+  }
   const q: string[] = [];
   if (i.enrolled_june_30_2026 === undefined) q.push('Was the student enrolled in this program of study at this institution as of June 30, 2026?');
   if (i.loan_disbursed_before_july_1_2026 === undefined) q.push('Was a Direct Loan for this program disbursed before July 1, 2026 (to the student, or for Parent PLUS to the parent or the student), and not canceled?');
   if (q.length) return { determination: null, questions: q };
 
-  const conditions = L('The exception needs both: enrollment in the program of study as of June 30, 2026, and a Direct Loan for that program disbursed before July 1, 2026', ['FAQ-COND', 'as of June 30, 2026, and received (was disbursed) a Direct Loan']);
-  const canceled = L('A loan canceled by the school or the student does not count; a loan disbursed before July 1, 2026 and later repaid does', ['FAQ-MADE', 'A Direct Loan that was canceled by either the institution or the student'], ['FR-MADE', 'but repaid.']);
-  const ends = L('Withdrawing or otherwise leaving the program ends the exception and the new limits apply', ['REG-ENDS', 'or otherwise ceases to be enrolled in the program of study']);
-  const nslds = L('NSLDS applies the new aggregate limits when the exception period ends', ['NSLDS-1', 'the new aggregate loan limits will apply when the exception period ends.']);
-  const cod = L('COD determines the exception and returns the Loan Limit Exception status; a school that believes it is wrong contacts COD, since it cannot override it by data exchange', ['COD-FLAG', 'will determine if the student is eligible for the interim exception'], ['FAQ-OVERRIDE', 'Schools do not have the ability to override']);
+  if (i.left_program === true) {
+    return det('The exception has ended because the student left the program. The new loan limits apply.', 'exception_ended_left_program', [ends, L('COD ends the exception when a school reports enrollment status W (withdrawn) or A (leave of absence over 180 days)', ['COD-WA', 'is no longer eligible for the exception']), notLeaving, nslds, cod], ['REG-ENDS', 'COD-WA', 'FAQ-LOA', 'FAQ-TEACHOUT', 'FAQ-DUAL', 'REG-MAJORS', 'NSLDS-1', ...codIds]);
+  }
+  const etc = L('The exception lasts for the expected time to credential: the lesser of three academic years or the program length minus the part completed', ['REG-ETC', 'Three academic years, as defined in 34 CFR 668.3']);
+  const measure = L('ED measures the part completed before July 1, 2026, in credit hours converted into academic years, and rounds a fraction of a term up to a whole term', ['HB-ETC', 'measured in credit hours converted into academic years.'], ['HB-ETC', 'round up to the nearest whole term.']);
+  if (i.time_to_credential_remaining === false) {
+    return det('The exception has ended because the expected time to credential has run out. The new loan limits apply.', 'exception_ended_time_to_credential', [etc, measure, L('It ends when that time runs out, even partway through an award year', ['FAQ-PARTIAL', 'after that 0.5 academic year.']), nslds], ['REG-ETC', 'HB-ETC', 'FAQ-PARTIAL', 'NSLDS-1']);
+  }
+  const more: string[] = [];
+  if (i.left_program === undefined) more.push('Since June 30, 2026, has the student withdrawn or otherwise stopped being enrolled in the program? Not leaving: an approved leave of absence (back in the same program within 180 days), a same-program teach-out after a school closure, finishing one of two dually enrolled programs while staying in the other, or a change of major within the same degree or certificate.');
+  if (i.time_to_credential_remaining === undefined) more.push('Is there time left on the expected time to credential: the lesser of three academic years or the program length minus the part completed before July 1, 2026 (measured in credit hours converted to academic years)?');
+  if (more.length) return { determination: null, questions: more };
 
-  if (!i.enrolled_june_30_2026 || !i.loan_disbursed_before_july_1_2026) {
-    const missing = !i.enrolled_june_30_2026 ? 'the student was not enrolled in the program as of June 30, 2026' : 'no Direct Loan for the program was disbursed before July 1, 2026';
-    return det(`The interim exception does not apply because ${missing}. The new loan limits apply.`, 'new_limits_apply', [conditions, canceled, cod], ['FAQ-COND', 'FAQ-MADE', 'FR-MADE', 'COD-FLAG', 'FAQ-OVERRIDE']);
-  }
-  if (i.left_program === undefined || i.time_to_credential_remaining === undefined) {
-    const more: string[] = [];
-    if (i.left_program === undefined) more.push('Since the exception was established, has the student withdrawn or otherwise stopped being enrolled in the program? (An approved leave of absence is not leaving.)');
-    if (i.time_to_credential_remaining === undefined) more.push('Is there time left on the expected time to credential: the lesser of three academic years or the program length minus the part completed?');
-    return { determination: null, questions: more };
-  }
-  if (i.left_program) {
-    return det('The exception has ended because the student left the program. The new loan limits apply.', 'exception_ended_left_program', [ends, L('COD ends the exception when a school reports enrollment status W (withdrawn) or A (leave of absence over 180 days)', ['COD-WA', 'is no longer eligible for the exception']), nslds, cod], ['REG-ENDS', 'COD-WA', 'NSLDS-1', 'COD-FLAG', 'FAQ-OVERRIDE']);
-  }
-  const etc = L('The exception lasts for the expected time to credential: the lesser of three academic years or the program length minus the part completed', ['REG-ETC', 'the lesser of- (i) Three academic years']);
-  if (!i.time_to_credential_remaining) {
-    return det('The exception has ended because the expected time to credential has run out. The new loan limits apply.', 'exception_ended_time_to_credential', [etc, L('It ends when that time runs out, even partway through an award year', ['FAQ-PARTIAL', 'after that 0.5 academic year.']), nslds], ['REG-ETC', 'FAQ-PARTIAL', 'NSLDS-1']);
-  }
-  const common = [conditions, etc, L('The borrower cannot opt out of the exception, but may always borrow less', ['FAQ-OPTOUT', 'is not permitted to opt out'], ['FAQ-OPTOUT', 'may always request to borrow less']), ends, cod];
-  const commonIds = ['FAQ-COND', 'REG-ETC', 'FAQ-OPTOUT', 'REG-ENDS', 'COD-FLAG', 'FAQ-OVERRIDE'];
+  const common = [conditions, etc, measure, L('The borrower cannot opt out of the exception, but may always borrow less', ['FAQ-OPTOUT', 'is not permitted to opt out'], ['FAQ-OPTOUT', 'may always request to borrow less']), ends, notLeaving, cod, esed];
+  const commonIds = ['STAT-1', 'FAQ-COND', 'REG-ETC', 'HB-ETC', 'FAQ-OPTOUT', 'REG-ENDS', 'FAQ-LOA', 'FAQ-TEACHOUT', 'FAQ-DUAL', 'REG-MAJORS', ...codIds, 'COD-ESED'];
   switch (i.borrower) {
     case 'graduate_or_professional_student':
       return det('The interim exception applies: the student keeps the pre-July 1, 2026 graduate limits, including Grad PLUS.', 'exception_applies', [
         L('Grad PLUS stays available during the expected time to credential', ['REG-GRADPLUS', 'shall not be applicable to student borrowers']),
         L('Any Direct Loan for the program counts; a prior Grad PLUS Loan is not required', ['FAQ-ANYLOAN', 'It is not a requirement for the borrower to have borrowed a Grad PLUS Loan.']),
-        L('Annual Unsubsidized limit $20,500; Grad PLUS up to the cost of attendance minus other financial assistance; Subsidized and Unsubsidized aggregate $138,500 including undergraduate loans', ['FAQ-GRADLIMITS', 'the annual Unsubsidized Loan limit is $20,500'], ['FAQ-GRADLIMITS', 'Their aggregate Unsubsidized and Subsidized Loan limit is $138,500']),
+        L('Standard legacy limits: $20,500 a year in Unsubsidized Loans, Grad PLUS up to the cost of attendance minus other financial assistance, and a $138,500 Subsidized and Unsubsidized aggregate including undergraduate loans', ['FAQ-GRADLIMITS', 'the annual Unsubsidized Loan limit is $20,500'], ['FAQ-GRADLIMITS', 'Their aggregate Unsubsidized and Subsidized Loan limit is $138,500']),
+        L('Students in certain health professions programs keep the higher Unsubsidized limits instead, with a $224,000 combined Subsidized and Unsubsidized aggregate', ['HB-HEALTH', 'retain access to the higher Unsubsidized Loan limits'], ['HB-HEALTH', 'is $224,000.']),
+        L('The exception does not by itself set the amount the student may borrow; every other Direct Loan eligibility requirement still applies', ['HB-AMOUNT', 'does not, by itself, establish the amount the student may borrow.']),
         L('The $257,500 lifetime maximum does not apply during the exception', ['REG-LIFETIME', 'shall not be applicable to student borrowers']),
+        L('COD checks the earliest disbursement date and, for Grad PLUS, the award begin date against July 1, 2026', ['COD-JUNE', 'earliest disbursement date and award begin date for Direct PLUS Loans for graduate or professional students']),
+        cip,
         ...common,
-      ], ['REG-GRADPLUS', 'FAQ-ANYLOAN', 'FAQ-GRADLIMITS', 'REG-LIFETIME', ...commonIds]);
+      ], ['REG-GRADPLUS', 'FAQ-ANYLOAN', 'FAQ-GRADLIMITS', 'HB-HEALTH', 'HB-AMOUNT', 'REG-LIFETIME', 'COD-JUNE', 'COD-CIP', ...commonIds]);
     case 'parent_plus_for_dependent':
       return det('The interim exception applies: the parent keeps Parent PLUS up to the cost of attendance minus other aid, without the new $20,000 annual and $65,000 aggregate limits.', 'exception_applies', [
+        L('The parent qualifies through the dependent student: a Direct Loan to the student for the program is enough, even with no prior Parent PLUS Loan', ['FAQ-PARENTVIA', 'the parent would be eligible for the interim exception']),
         L('The $20,000 annual Parent PLUS limit does not apply during the student\'s expected time to credential', ['REG-PARENT-ANNUAL', 'shall not be applicable to parent borrowers, who borrow a loan on behalf of a dependent student']),
         L('The $65,000 aggregate Parent PLUS limit does not apply during the student\'s expected time to credential', ['REG-PARENT-AGG', 'shall not be applicable to parent borrowers during the period']),
         L('Parent PLUS stays up to the cost of attendance minus other financial assistance', ['FAQ-PARENTLIMITS', 'Parent PLUS Loan borrowing remains up to the cost of attendance']),
         ...common,
-      ], ['REG-PARENT-ANNUAL', 'REG-PARENT-AGG', 'FAQ-PARENTLIMITS', ...commonIds]);
+      ], ['FAQ-PARENTVIA', 'REG-PARENT-ANNUAL', 'REG-PARENT-AGG', 'FAQ-PARENTLIMITS', ...commonIds]);
     case 'undergraduate_student':
       return det('The interim exception applies: undergraduate borrowing is unaffected, and the $257,500 lifetime maximum does not apply during the exception.', 'exception_applies', [
         L('Undergraduate annual and aggregate borrowing is unaffected', ['FAQ-UG', 'Undergraduate borrowing is unaffected.']),

@@ -96,12 +96,12 @@ Based on the Federal Student Aid Knowledge Center posting of December 2, 2026, a
 
 From July 1, 2026, new Direct Loan limits apply: no new Grad PLUS, new caps on Parent PLUS, and a $257,500 lifetime maximum. A borrower whose student was already in a program on June 30, 2026, with a Direct Loan for it, can keep the old limits for a while. ED calls this the interim exception, and COD reports it as the Loan Limit Exception.
 
-Based on 34 CFR 685.102, 685.200 and 685.203 (eCFR), the May 1, 2026 final rule, ED's Loan Limits FAQ (May 20, 2026), the June 2026 COD System changes and Electronic Announcement LOANS-26-05.
+Based on the statute (20 U.S.C. 1087e(a)(8)), 34 CFR 685.102, 685.200 and 685.203 (eCFR), the May 1, 2026 final rule, ED's Loan Limits FAQ (May 20, 2026), the 2026-27 FSA Handbook (Volume 8, Chapters 1 and 4), the June 2026 COD System changes, and Electronic Announcements COD-26-05 (updated July 31, 2026) and LOANS-26-05.
 
 You tell the assistant who is borrowing (a graduate or professional student, a parent borrowing PLUS, or an undergraduate) and answer up to four yes-or-no questions. It tells you:
 
 - whether the exception **applies, has ended, or never applied**;
-- which limits the borrower **keeps**, with the dollar amounts ED publishes;
+- which limits the borrower **keeps**: the standard amounts ED publishes, and the higher ones for certain health professions programs;
 - **how long** it lasts (the expected time to credential: the lesser of three academic years or the time left in the program) and what ends it;
 - what **COD** does with it, and that schools ask COD, not the data exchange, to correct a wrong status.
 
@@ -111,14 +111,16 @@ You tell the assistant who is borrowing (a graduate or professional student, a p
 >
 > **Short answer:** Yes. The interim exception applies, so the student keeps the pre-July 1, 2026 graduate limits, including Grad PLUS.
 >
-> **Details:** Any Direct Loan for the program counts; a prior Grad PLUS Loan is not required. The annual Unsubsidized limit stays $20,500, Grad PLUS goes up to the cost of attendance minus other aid, and the Subsidized and Unsubsidized aggregate is $138,500 including undergraduate loans. The $257,500 lifetime maximum does not apply during the exception. The student cannot opt out, but can always borrow less.
+> **Details:** Any Direct Loan for the program counts; a prior Grad PLUS Loan is not required. The standard legacy limits are $20,500 a year in Unsubsidized Loans, Grad PLUS up to the cost of attendance minus other aid, and a $138,500 Subsidized and Unsubsidized aggregate including undergraduate loans. Students in certain health professions programs keep higher Unsubsidized limits instead, with a $224,000 combined aggregate. The exception does not by itself set the amount the student may borrow, and the $257,500 lifetime maximum does not apply during it. The student cannot opt out, but can always borrow less.
 >
-> **Source:** 34 CFR 685.200(b)(2)(ii); FSA Loan Limits FAQ, IE-Q1 and IE-Q10, each with the quoted sentence.
+> **Source:** 34 CFR 685.200(b)(2)(ii); FSA Loan Limits FAQ, IE-Q1, IE-Q10 and GPSLL-Q6; FSA Handbook Volume 8, Chapters 1 and 4. Each comes with the quoted sentence.
 
 **What it flags instead of guessing:**
 
-- The eCFR text of the annual Parent PLUS exception, 34 CFR 685.203(f)(2)(ii)(B), leaves out "prior to July 1, 2026", which every related paragraph and ED's FAQ include. The answer follows the FAQ and lists the gap as pending ED.
-- ED's FAQ says the time limit works the same for standard and borrower-based academic years, whatever the term length. It does not address clock-hour or nonterm programs separately, so the answer lists that as open.
+- The regulatory text of the annual Parent PLUS exception, 34 CFR 685.203(f)(2)(ii)(B), leaves out "prior to July 1, 2026" in both the final rule and eCFR. The answer keeps the cutoff, because the statute itself requires the loan as of June 30, 2026, and lists only a possible correction of the text as pending ED.
+- ED's description of COD's June 2026 logic names both the earliest disbursement date and the award begin date for Grad PLUS, but not what happens when they fall on different sides of July 1, 2026. The answer says so.
+- Without an Enrollment Status Effective Date on a 2026-27 origination, COD treats the student as not eligible. The answer reminds you to send it.
+- ED measures time completed in credit hours converted to academic years and rounds a fraction of a term up to a whole term, for standard and borrower-based academic years alike. No source covers clock-hour or nonterm programs, so the answer lists those as open.
 - FSA Training Conference slides are included as **conference material**, never as regulation. Where they describe logic COD has since replaced (the April 2026 rules), the answer marks them as superseded.
 
 ### 4. Live official-source lookup (opt-in)
@@ -271,6 +273,9 @@ Four more tools are listed only when the server starts with `HECM_DISCOVERY=on`:
 | `fsa.loan-limits-faq` | FSA Frequently Asked Questions, Loan Limits | May 20, 2026 |
 | `fsa.cod-changes-2627-june` | COD System Changes for 2026-27 Award Year | June 2026 |
 | `fsa.loans-26-05` | Electronic Announcement LOANS-26-05, NSLDS eligibility processing | Updated May 7, 2026 |
+| `usc.20-1087e` | 20 U.S.C. 1087e (HEA section 455), US Code | Release point 119-120 |
+| `fsa.hb2627-v8c1` / `fsa.hb2627-v8c4` | 2026-27 FSA Handbook, Volume 8, Chapters 1 and 4 | 2026-27 |
+| `fsa.cod-26-05` | Electronic Announcement COD-26-05, Additional COD System Implementation | Updated July 31, 2026 |
 | `fsa.fsatc-2026-lle-part2` | 2026 FSA Training Conference, Loan Limits and Exceptions Part 2 (conference material) | March 2026 |
 
 **Freshness:** the sources were last retrieved on the dates in `sources/manifest.json` (2026-12-06 for the IRS and COD 5.0e sources, 2026-12-16 for the loan limit sources). The IRS and FSA may revise these documents. Check the source link before you rely on an answer, and watch [Releases](https://github.com/tirath5u/higher-ed-compliance-mcp/releases) for updates. Expected next: the 2027-28 COD Technical Reference (early 2027) and any Pub 5718 revision.

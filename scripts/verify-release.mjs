@@ -71,6 +71,7 @@ const allowed = (f) => f === 'status/capabilities.json' || /^receipts\/test-rece
 check('tag commit changes only the status file and receipts', changed.length > 0 && changed.every(allowed), changed.join(', '));
 check('source manifest hash matches receipt', sha(readFileSync(join(root, 'sources/manifest.json'))) === receipt.source_manifest_sha256);
 check('FSA crosswalk hash matches receipt', sha(readFileSync(join(root, 'crosswalk/fsa/cod-50e-rollout.yaml'))) === receipt.crosswalk_sha256?.fsa);
+check('FSA loan limit exception crosswalk hash matches receipt', sha(readFileSync(join(root, 'crosswalk/fsa/loan-limit-exception.yaml'))) === receipt.crosswalk_sha256?.fsa_lle);
 check('IRS crosswalk hash matches receipt', sha(readFileSync(join(root, 'crosswalk/irs/iris-a2a-correction-replacement.yaml'))) === receipt.crosswalk_sha256?.irs);
 
 let tarball = null;

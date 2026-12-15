@@ -64,12 +64,13 @@ const msgs = [
   { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'irs_trace', arguments: { topic: IRS, ack_status: 'Partially Accepted', transmission_type: 'O', rejected_content: 'information_returns_only' } } },
   { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'fsa_trace', arguments: { topic: FSA, award_year: '2026-27', document_kind: 'unsolicited_response' } } },
   { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'fsa_trace', arguments: { topic: 'not-a-topic' } } },
+  { jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'fsa_trace', arguments: { topic: 'fsa.loan-limit-exception', borrower: 'graduate_or_professional_student', enrolled_june_30_2026: true, loan_disbursed_before_july_1_2026: true, left_program: false, time_to_credential_remaining: true } } },
 ];
 
 const p = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'pipe'], env, shell, windowsHide: true });
 let err = '';
 p.stderr.on('data', (d) => (err += d));
-const want = new Set([0, 1, 2, 3, 4]);
+const want = new Set([0, 1, 2, 3, 4, 5]);
 const responses = new Map();
 let buf = '';
 p.stdout.on('data', (d) => {
@@ -100,7 +101,11 @@ p.on('exit', (code) => {
   const fsa = by(3)?.result?.structuredContent;
   check('fsa_trace answers from verified evidence', fsa?.determination?.outcome === 'response_in_5.0e_all_years' && fsa?.integrity?.all_evidence_verified === true, fsa?.determination?.outcome);
   check('unknown topic rejected', by(4)?.result?.isError === true);
+  const lle = by(5)?.result?.structuredContent;
+  check('fsa_trace loan limit exception answers from verified evidence', lle?.determination?.outcome === 'exception_applies' && lle?.integrity?.all_evidence_verified === true, lle?.determination?.outcome);
+  // Before a release receipt exists the new capability makes no readiness claim (receipt null); once it has one, it must be the receipt the other capabilities cite. verify-release enforces one shared receipt on the tag.
+  check('loan limit exception readiness is its own capability, with no receipt or the shared one', lle?.readiness?.id === 'fsa_trace:fsa.loan-limit-exception' && (lle?.readiness?.receipt == null || lle.readiness.receipt === irs?.readiness?.receipt), lle?.readiness?.receipt ?? null);
   const ok = checks.every((c) => c.ok);
-  console.log(JSON.stringify({ layout: mode.slice(2), version: pkg.version, verified: ok, exit_code: code, readiness: irs?.readiness ?? null, checks }, null, 2));
+  console.log(JSON.stringify({ layout: mode.slice(2), version: pkg.version, verified: ok, exit_code: code, readiness: irs?.readiness ?? null, readiness_lle: lle?.readiness ?? null, checks }, null, 2));
   process.exit(ok ? 0 : 1);
 });

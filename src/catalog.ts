@@ -99,7 +99,7 @@ export const TOOL_DEFS = [
         borrower: enumProp(BORROWERS, 'fsa.loan-limit-exception: who is borrowing. Parent PLUS means a parent borrowing for a dependent undergraduate.'),
         enrolled_june_30_2026: boolProp('fsa.loan-limit-exception: true if the student was enrolled in the program of study at the institution as of June 30, 2026.'),
         loan_disbursed_before_july_1_2026: boolProp('fsa.loan-limit-exception: true if a Direct Loan for that program was disbursed before July 1, 2026, to the student or, for Parent PLUS, to the parent or the student. A canceled loan does not count.'),
-        left_program: boolProp('fsa.loan-limit-exception: true if, after the exception was established, the student withdrew or otherwise stopped being enrolled in that program. An approved leave of absence is not leaving.'),
+        left_program: boolProp('fsa.loan-limit-exception: true if, after the exception was established, the student withdrew or otherwise stopped being enrolled in that program. Not leaving: an approved leave of absence, a same-program teach-out after a school closure, finishing one of two dually enrolled programs while staying in the other, or a change of major within the same degree or certificate.'),
         time_to_credential_remaining: boolProp('fsa.loan-limit-exception: true if time remains on the expected time to credential (lesser of three academic years or the time left in the program).'),
       },
     },
