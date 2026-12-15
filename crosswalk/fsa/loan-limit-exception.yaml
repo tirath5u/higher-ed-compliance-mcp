@@ -11,7 +11,7 @@ scope:
     loan_disbursed_before_july_1_2026: "true if a Direct Loan for that program of study was disbursed (not canceled) before July 1, 2026, to the student or, for Parent PLUS, to the parent or the student"
     left_program: "true if, after the exception was established, the student withdrew under 34 CFR 668.22 or otherwise stopped being enrolled in the program. Not leaving: an approved leave of absence with return to the same program within 180 days, a same-program teach-out after a school closure, finishing one of two dually enrolled programs while staying in the other when the school reported both CIP codes to NSLDS until one was completed, and a change of major within the same degree or certificate."
     time_to_credential_remaining: "true if time remains on the expected time to credential"
-    health_professions_program: "graduate or professional students only: true if the student is in a health professions program that qualifies for the increased Unsubsidized amounts at a school that may award them (foreign schools may not)"
+    health_professions_program: "graduate or professional students only: true only after confirming the student is enrolled at least half time in a health professions program listed in FSA Handbook Volume 8, Chapter 4, Tables 3A and 3B, accredited by the agency named there, at a school that may award the increased amounts (foreign schools may not). Leave it out if any of that is not confirmed."
     calendar: "credit_hour_terms, clock_hour or nonterm: how the program measures progress, which decides whether ED's measurement method for the expected time to credential is stated for it"
 
 # Legacy-benefit findings apply only when the exception is established on the inputs:
@@ -262,7 +262,7 @@ findings:
     layer: operational_rule
     label: Verified
     status: supported
-    claim: "Graduate and professional students in certain health professions programs who have the exception keep the higher annual Unsubsidized limits during the expected time to credential, with a $224,000 combined Subsidized and Unsubsidized aggregate. New borrowers and borrowers without the exception do not get the higher limits."
+    claim: "Graduate and professional students in certain health professions programs who have the exception keep the higher annual Unsubsidized limits during the expected time to credential, with a $224,000 combined Subsidized and Unsubsidized aggregate. The increased amounts are for students enrolled at least half time in a program listed in Handbook Tables 3A and 3B and accredited by the agency named there. New borrowers and borrowers without the exception do not get the higher limits."
     applies_when: { borrower: [graduate_or_professional_student], enrolled_june_30_2026: ["true"], loan_disbursed_before_july_1_2026: ["true"], left_program: ["false"], time_to_credential_remaining: ["true"], health_professions_program: ["true"] }
     applicability: Graduate and professional students whose exception is established and who are in a qualifying health professions program at a school that may award the increased amounts. This topic does not decide which programs qualify; see Handbook Volume 8, Chapter 4.
     effective: July 1, 2026.
@@ -271,6 +271,8 @@ findings:
         quote: "Students who are eligible for the interim exception for the new loan limits retain access to the higher Unsubsidized Loan limits during the period of their expected time to credential if they are in certain health profession programs."
       - source: fsa.hb2627-v8c4
         quote: "graduate and professional students who are enrolled in certain health professions programs and are eligible for the interim exception during their expected time to credential may receive the higher annual Direct Unsubsidized Loan limits."
+      - source: fsa.hb2627-v8c4
+        quote: "Schools could award the increased unsubsidized amounts to students who were enrolled at least half time in certain health professions programs. The programs had to be accredited by specific accrediting agencies. The programs that were eligible for the increased Direct Unsubsidized Loan amounts, the applicable increased unsubsidized loan amounts, and the approved accrediting agencies for these programs are shown in Tables 3A and 3B below."
       - source: fsa.hb2627-v8c4
         quote: "The combined subsidized and unsubsidized aggregate loan limit for graduate and professional health professions students who are eligible to receive the increased annual unsubsidized amounts is $224,000."
 
@@ -474,7 +476,7 @@ findings:
     layer: operational_rule
     label: Verified
     status: supported
-    claim: "Two separate rules. Origination: if a school does not submit the Enrollment Status Effective Date with a 2026-27 origination record, COD treats the student as not eligible for the exception and applies the new limits (COD-26-05, updated July 31, 2026). Disbursement: the date is required on all new 2026-27 disbursements after the June 28, 2026 release, but COD initially suppressed rejecting disbursements that lack it, and the July 31 update extended that suppression to later in fall 2026."
+    claim: "Two separate rules. Origination: if a school does not submit the Enrollment Status Effective Date with a 2026-27 origination record, COD treats the student as not eligible for the exception and applies the new limits (COD-26-05, updated July 31, 2026). Disbursement: the date is required on all new 2026-27 disbursements after the June 28, 2026 release. ED's June notice said COD would initially suppress rejecting disbursements that lack it, and the July 31 update extended that until later in fall 2026. These sources do not show whether the suppression is still in effect."
     applies_when: {}
     applicability: COD processing of 2026-27 Direct Loan originations and disbursements. ED gave no exact end date for the suppression (U-5).
     effective: July 31, 2026 update.
@@ -609,5 +611,5 @@ unknowns:
     text: Which health professions programs qualify for the higher Unsubsidized limits is not decided by this topic; see FSA Handbook Volume 8, Chapter 4.
     status: inapplicable
   - id: U-5
-    text: The exact date COD stops suppressing rejections for a missing Enrollment Status Effective Date. ED said only "later in fall 2026" in its July 31, 2026 update.
+    text: Whether COD still suppresses rejections of 2026-27 disbursements that lack an Enrollment Status Effective Date, and the exact end date. ED's July 31, 2026 update said only "later in fall 2026"; no later notice is in this topic.
     status: pending_publication

@@ -65,7 +65,7 @@ function decideLle(i: FsaTraceInput): Decision {
   const nslds = L('NSLDS applies the new aggregate limits when the exception period ends', ['NSLDS-1', 'the new aggregate loan limits will apply when the exception period ends.']);
   const cod = L('COD determines the exception and returns the Loan Limit Exception status; a school that believes it is wrong contacts COD, since it cannot override it by data exchange', ['COD-FLAG', 'will determine if the student is eligible for the interim exception'], ['FAQ-OVERRIDE', 'Schools do not have the ability to override']);
   const esed = L('Origination: on a 2026-27 origination record, a missing Enrollment Status Effective Date means COD treats the student as not eligible for the exception', ['COD-ESED', 'with a 2026-27 origination record, the COD System will determine that the student is not eligible']);
-  const esedDisb = L('Disbursement: the date is also required on new 2026-27 disbursements, but COD is not yet rejecting disbursements that lack it; ED extended that to later in fall 2026', ['COD-ESED', 'required for all new disbursements'], ['COD-ESED', 'initially suppress rejecting disbursements'], ['COD-ESED', 'until later in fall 2026']);
+  const esedDisb = L('Disbursement: the date is required on all new 2026-27 disbursements. ED announced in June 2026 that COD would initially suppress rejecting disbursements without it, and its July 31, 2026 update extended that until later in fall 2026, with no exact end date; these sources do not show whether the suppression is still in effect, so do not rely on it', ['COD-ESED', 'required for all new disbursements'], ['COD-ESED', 'initially suppress rejecting disbursements'], ['COD-ESED', 'until later in fall 2026']);
   const cip = L('For a dually enrolled student, COD matches only the first CIP code on later loans: report the highest credential in CIP 1, or the school may have to ask COD to reinstate the exception', ['COD-CIP', 'highest credential in the "CIP 1" field'], ['COD-CIP', 'reinstated after originating the new loan']);
   const codIds = ['COD-FLAG', 'FAQ-OVERRIDE'];
 
@@ -88,10 +88,10 @@ function decideLle(i: FsaTraceInput): Decision {
     measure = L('ED measures the part completed before July 1, 2026, in credit hours converted into academic years, and rounds a fraction of a term up to a whole term', ['HB-ETC', 'measured in credit hours converted into academic years.'], ['HB-ETC', 'round up to the nearest whole term.']);
     measureIds.push('HB-ETC');
   } else if (i.calendar === undefined) {
-    measure = L('If the program uses credit hours and terms, ED measures the part completed before July 1, 2026, in credit hours converted into academic years and rounds a fraction of a term up to a whole term; for clock-hour or nonterm programs ED has not said how', ['HB-ETC', 'measured in credit hours converted into academic years.'], ['HB-ETC', 'round up to the nearest whole term.']);
+    measure = L('If the program uses credit hours and terms, ED measures the part completed before July 1, 2026, in credit hours converted into academic years and rounds a fraction of a term up to a whole term', ['HB-ETC', 'measured in credit hours converted into academic years.'], ['HB-ETC', 'round up to the nearest whole term.']);
     measureBg.push('HB-ETC');
   } else {
-    measure = I('Open: ED states its measurement method in credit hours and terms. For a clock-hour or nonterm program, these sources do not say how to measure the part completed; ED says only that academic years are used whatever the term length', ['FAQ-CAL', 'regardless of term length']);
+    measure = I('Open: the measurement method in these sources is stated in credit hours and terms, and these sources do not establish the method for a clock-hour or nonterm program. ED says academic years are used whatever the term length', ['FAQ-CAL', 'regardless of term length']);
     measureIds.push('FAQ-CAL');
   }
 
@@ -115,7 +115,7 @@ function decideLle(i: FsaTraceInput): Decision {
 
   const more: string[] = [];
   if (i.left_program === undefined) more.push('Since June 30, 2026, has the student withdrawn or otherwise stopped being enrolled in the program? Not leaving: an approved leave of absence (back in the same program within 180 days), a same-program teach-out after a school closure, finishing one of two dually enrolled programs while staying in the other when the school reported both CIP codes to NSLDS until one was completed, or a change of major within the same degree or certificate.');
-  if (i.time_to_credential_remaining === undefined) more.push('Is there time left on the expected time to credential: the lesser of three academic years or the program length minus the part completed before July 1, 2026? ED measures the part completed in credit hours converted to academic years for programs with terms; for clock-hour or nonterm programs it has not said how.');
+  if (i.time_to_credential_remaining === undefined) more.push('Is there time left on the expected time to credential: the lesser of three academic years or the program length minus the part completed before July 1, 2026? ED measures the part completed in credit hours converted to academic years for programs with terms; these sources do not establish the method for clock-hour or nonterm programs.');
   if (more.length) return { determination: null, questions: more };
 
   const common = [conditions, etc, measure, L('The borrower cannot opt out of the exception, but may always borrow less', ['FAQ-OPTOUT', 'is not permitted to opt out'], ['FAQ-OPTOUT', 'may always request to borrow less']), ends, notLeaving, cod, esed, esedDisb];

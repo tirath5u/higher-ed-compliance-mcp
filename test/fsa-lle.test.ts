@@ -108,6 +108,7 @@ const PINS: Record<string, string[]> = {
   "HB-HEALTH": [
     "GPSLL-Q6, PDF page 16",
     "section \"Higher Aggregate Loan Limit for Certain Health Professions Students\"",
+    "section \"Increased Unsubsidized Annual Loan Limits for Certain Health Professions Students\"",
     "section \"Higher Aggregate Loan Limit for Certain Health Professions Students\""
   ],
   "HB-FOREIGN": [
@@ -191,6 +192,9 @@ const SUPPORT: [finding: string, claim: RegExp, evidence: RegExp][] = [
   ['HB-ETC', /leave of absence/, /approved leave of absence does not count/],
   ['HB-ETC', /round/, /round up to the nearest whole term/],
   ['HB-HEALTH', /\$224,000/, /\$224,000/],
+  ['HB-HEALTH', /at least half time/, /enrolled at least half time/],
+  ['HB-HEALTH', /accredited/, /accredited by specific accrediting agencies/],
+  ['HB-HEALTH', /Tables 3A and 3B/, /Tables 3A and 3B/],
   ['HB-FOREIGN', /Foreign schools/, /Foreign schools .* may not award/],
   ['FAQ-DUAL', /both CIP codes/, /under both CIP Codes until one program is completed/],
   ['FAQ-LOA', /not a withdrawal/, /do not count as withdrawals/],
@@ -266,7 +270,11 @@ describe('fsa_trace: Direct Loan interim exception (Loan Limit Exception)', () =
     const disb = det.find((d: string) => d.startsWith('Disbursement:'))!;
     expect(orig).toMatch(/origination record.*not eligible/);
     expect(orig).not.toMatch(/disbursement/i);
-    expect(disb).toMatch(/not yet rejecting disbursements.*later in fall 2026/);
+    expect(disb).toMatch(/required on all new 2026-27 disbursements/);
+    expect(disb).toMatch(/announced in June 2026.*July 31, 2026 update extended that until later in fall 2026/);
+    expect(disb).toMatch(/do not show whether the suppression is still in effect, so do not rely on it/);
+    expect(disb).not.toMatch(/is not yet rejecting|COD is not rejecting/);
+    expect(run({}).unknowns.find((u: any) => u.id === 'U-5').text).toMatch(/Whether COD still suppresses/);
   });
   it('calendar: credit-hour terms use the Handbook method, clock-hour and nonterm are open, unknown is conditional', () => {
     const c = (calendar?: string) => run(strip({ borrower: 'undergraduate_student', ...yes, calendar }));
@@ -281,7 +289,16 @@ describe('fsa_trace: Direct Loan interim exception (Loan Limit Exception)', () =
     }
     expect(unk.determination!.background).toContain('HB-ETC');
     expect(unk.findings.find((f: any) => f.id === 'HB-ETC').applicability_status).toBe('conditional');
-    expect(unk.determination!.details.join(' ')).toMatch(/If the program uses credit hours and terms/);
+    const unkLine = unk.determination!.detail_evidence.find((d: any) => /credit hours and terms/.test(d.detail));
+    expect(unkLine.detail).toMatch(/^If the program uses credit hours and terms/);
+    expect(unkLine.detail).not.toMatch(/clock-hour|nonterm|has not said/);
+    expect(unkLine.label).toBe('Verified');
+    for (const p of [clock, nonterm]) {
+      const open = p.determination!.detail_evidence.find((d: any) => d.detail.startsWith('Open:'));
+      expect(open.label).toBe('Inferred');
+      expect(open.detail).toMatch(/these sources do not establish the method for a clock-hour or nonterm program/);
+    }
+    expect(term.determination!.detail_evidence.some((d: any) => d.detail.startsWith('Open:'))).toBe(false);
   });
   it('parent exception: qualifies through the student and lifts the $20,000 and $65,000 limits', () => {
     const d = run({ borrower: 'parent_plus_for_dependent', ...yes }).determination!;
@@ -346,6 +363,23 @@ describe('fsa_trace: Direct Loan interim exception (Loan Limit Exception)', () =
     const p = run({});
     for (const id of ['SEC-TAG', 'SEC-APRIL']) expect(p.findings.find((f: any) => f.id === id)?.label).toBe('Secondary');
     expect(p.conflicts.map((c: any) => c.id)).toEqual(expect.arrayContaining(['TXT-1', 'SUP-1']));
+  });
+  it('every public surface states the qualification and reporting conditions', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const { ROOT } = await import('./helpers.js');
+    const { TOOL_DEFS } = await import('../dist/catalog.js');
+    const props = (TOOL_DEFS as any).find((d: any) => d.name === 'fsa_trace').inputSchema.properties;
+    const contract = readFileSync(join(ROOT, 'docs/CONNECTION-CONTRACT.md'), 'utf8');
+    const row = (k: string) => contract.split('\n').find((l) => l.startsWith(`| \`${k}\` |`))!;
+    const scope = run({}).scope.inputs as Record<string, string>;
+    for (const surface of [props.left_program.description, row('left_program'), scope.left_program]) expect(surface).toMatch(/both CIP codes to NSLDS until one was completed/);
+    for (const surface of [props.health_professions_program.description, row('health_professions_program'), scope.health_professions_program]) {
+      expect(surface).toMatch(/at least half time/);
+      expect(surface).toMatch(/Tables 3A and 3B/);
+      expect(surface).toMatch(/accredited by the agency named there/);
+      expect(surface).toMatch(/foreign schools may not/);
+    }
   });
   it('refuses inputs that belong to another topic, in both directions', () => {
     expect(() => FsaTraceInput.parse({ topic: T, award_year: '2026-27' })).toThrow();
