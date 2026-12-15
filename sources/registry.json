@@ -206,6 +206,252 @@
           "text": "(g) Applicability date."
         }
       ]
+    },
+    {
+      "id": "ecfr.34cfr685.102",
+      "title": "34 CFR 685.102, Definitions",
+      "publisher": "Office of the Federal Register (eCFR)",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-11/title-34.xml?part=685&section=685.102",
+      "revision": "eCFR point-in-time 2026-12-11",
+      "published": "2026-12-11",
+      "authority_type": "regulation",
+      "format": "xml",
+      "file": "ecfr.34cfr685.102.xml",
+      "anchors": [
+        {
+          "label": "34 CFR 685.102(b) \"Expected time to credential\"",
+          "text": "Expected time to credential: From July 1, 2026"
+        }
+      ]
+    },
+    {
+      "id": "ecfr.34cfr685.200",
+      "title": "34 CFR 685.200, Borrower eligibility",
+      "publisher": "Office of the Federal Register (eCFR)",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-11/title-34.xml?part=685&section=685.200",
+      "revision": "eCFR point-in-time 2026-12-11",
+      "published": "2026-12-11",
+      "authority_type": "regulation",
+      "format": "xml",
+      "file": "ecfr.34cfr685.200.xml",
+      "anchors": [
+        {
+          "label": "34 CFR 685.200(b)(2)(ii)",
+          "text": "(ii) The limitation for making new Federal Direct PLUS Loan awards"
+        },
+        {
+          "label": "34 CFR 685.200(b)(3)",
+          "text": "(3) If the student withdraws in accordance with"
+        }
+      ]
+    },
+    {
+      "id": "ecfr.34cfr685.203",
+      "title": "34 CFR 685.203, Loan limits",
+      "publisher": "Office of the Federal Register (eCFR)",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-11/title-34.xml?part=685&section=685.203",
+      "revision": "eCFR point-in-time 2026-12-11",
+      "published": "2026-12-11",
+      "authority_type": "regulation",
+      "format": "xml",
+      "file": "ecfr.34cfr685.203.xml",
+      "anchors": [
+        {
+          "label": "34 CFR 685.203(e)(3)",
+          "text": "(3) For a graduate or professional student for periods of enrollment beginning before July 1, 2026"
+        },
+        {
+          "label": "34 CFR 685.203(f)(2)",
+          "text": "(2) Direct PLUS annual limits for parents of dependents undergraduates"
+        },
+        {
+          "label": "34 CFR 685.203(f)(2)(ii)",
+          "text": "(ii) The limitation for annual loan limits described in paragraph (f)(2)(i)"
+        },
+        {
+          "label": "34 CFR 685.203(g)(2)",
+          "text": "(2) Direct PLUS aggregate limits for parents of dependent undergraduates"
+        },
+        {
+          "label": "34 CFR 685.203(g)(3)",
+          "text": "(3) The limitation for aggregate loan limits described in paragraph (g)(2)"
+        },
+        {
+          "label": "34 CFR 685.203(g)(4)",
+          "text": "(4) If the student withdraws in accordance with § 668.22 or otherwise ceases to be enrolled in the program of study at any point after receiving the exception under paragraph (g)(3)"
+        },
+        {
+          "label": "34 CFR 685.203(g)(5)",
+          "text": "(5) For the purposes of this paragraph (g), a student who changes majors"
+        },
+        {
+          "label": "34 CFR 685.203(j)(2)",
+          "text": "(2) Effective July 1, 2026, the lifetime maximum aggregate amount"
+        },
+        {
+          "label": "34 CFR 685.203(j)(3)",
+          "text": "(3) The limitation for lifetime maximum aggregate loan limits"
+        },
+        {
+          "label": "34 CFR 685.203(j)(4)",
+          "text": "under paragraph (j)(3) of this section, the limitations"
+        }
+      ]
+    },
+    {
+      "id": "fr.2026-08556",
+      "title": "Reimagining and Improving Student Education - Federal Student Loan Program Final Regulations (FR Doc. 2026-08556)",
+      "publisher": "Office of the Federal Register",
+      "url": "https://www.federalregister.gov/documents/full_text/html/2026/05/01/2026-08556.html",
+      "revision": "91 FR, May 1, 2026",
+      "published": "2026-05-01",
+      "authority_type": "regulation",
+      "format": "html",
+      "file": "fr.2026-08556.html",
+      "anchors": [
+        {
+          "label": "DATES",
+          "text": "DATES: This final rule is effective on July 1, 2026."
+        },
+        {
+          "label": "preamble, interim exception discussion",
+          "text": "interchangeably in the context of the interim exception provision"
+        }
+      ]
+    },
+    {
+      "id": "fsa.loan-limits-faq",
+      "title": "Frequently Asked Questions - Loan Limits",
+      "publisher": "U.S. Department of Education, Federal Student Aid",
+      "url": "https://fsapartners.ed.gov/sites/default/files/2026-05/FrequentlyAskedQuestionsLoanLimits.pdf",
+      "revision": "May 20, 2026",
+      "published": "2026-05-20",
+      "authority_type": "operational_guidance",
+      "format": "pdf",
+      "file": "fsa.loan-limits-faq.pdf",
+      "anchors": [
+        {
+          "label": "IE-Q1",
+          "text": "IE-Q1:"
+        },
+        {
+          "label": "IE-Q2",
+          "text": "IE-Q2:"
+        },
+        {
+          "label": "IE-Q3",
+          "text": "IE-Q3:"
+        },
+        {
+          "label": "IE-Q4",
+          "text": "IE-Q4:"
+        },
+        {
+          "label": "IE-Q5",
+          "text": "IE-Q5:"
+        },
+        {
+          "label": "IE-Q6",
+          "text": "IE-Q6:"
+        },
+        {
+          "label": "IE-Q7",
+          "text": "IE-Q7:"
+        },
+        {
+          "label": "IE-Q8",
+          "text": "IE-Q8:"
+        },
+        {
+          "label": "IE-Q9",
+          "text": "IE-Q9:"
+        },
+        {
+          "label": "IE-Q10",
+          "text": "IE-Q10:"
+        },
+        {
+          "label": "IE-Q13",
+          "text": "IE-Q13:"
+        },
+        {
+          "label": "IE-Q14",
+          "text": "IE-Q14:"
+        },
+        {
+          "label": "IE-Q19",
+          "text": "IE-Q19:"
+        },
+        {
+          "label": "IE-Q20",
+          "text": "IE-Q20:"
+        },
+        {
+          "label": "ETC-Q1",
+          "text": "ETC-Q1:"
+        },
+        {
+          "label": "ETC-Q2",
+          "text": "ETC-Q2:"
+        },
+        {
+          "label": "ETC-Q3",
+          "text": "ETC-Q3:"
+        }
+      ]
+    },
+    {
+      "id": "fsa.cod-changes-2627-june",
+      "title": "COD System Changes for 2026-27 Award Year (June 2026)",
+      "publisher": "U.S. Department of Education, Federal Student Aid",
+      "url": "https://fsapartners.ed.gov/sites/default/files/2026-06/CODSystemChangesfor2627AYJune2026.pdf",
+      "revision": "June 2026 (release of June 28, 2026)",
+      "published": "2026-06",
+      "authority_type": "operational_guidance",
+      "format": "pdf",
+      "file": "fsa.cod-changes-2627-june.pdf",
+      "anchors": [
+        {
+          "label": "section \"New and Revised Fields\"",
+          "text": "New and Revised Fields"
+        },
+        {
+          "label": "section \"Changes to the Loan Limit Exception\"",
+          "text": "Changes to the Loan Limit Exception"
+        }
+      ]
+    },
+    {
+      "id": "fsa.loans-26-05",
+      "title": "One Big Beautiful Bill Act NSLDS Eligibility Processing Updates (Electronic Announcement LOANS-26-05)",
+      "publisher": "U.S. Department of Education, Federal Student Aid",
+      "url": "https://fsapartners.ed.gov/knowledge-center/library/electronic-announcements/2026-04-24/one-big-beautiful-bill-act-nslds-eligibility-processing-updates-updated-may-7-2026",
+      "revision": "Posted April 24, 2026, updated May 7, 2026",
+      "published": "2026-05-07",
+      "authority_type": "operational_guidance",
+      "format": "html",
+      "file": "fsa.loans-26-05.html",
+      "anchors": [
+        {
+          "label": "section \"NSLDS Academic Levels Updates\"",
+          "text": "NSLDS Academic Levels Updates"
+        },
+        {
+          "label": "section \"Lifetime Maximum Aggregate Loan Limit\"",
+          "text": "Lifetime Maximum Aggregate Loan Limit Beginning"
+        }
+      ]
+    },
+    {
+      "id": "fsa.fsatc-2026-lle-part2",
+      "title": "Loan Changes: Loan Limits and Exceptions, Part 2: FSA Systems Solution and Implementation (2026 FSA Training Conference session slides)",
+      "publisher": "U.S. Department of Education, Federal Student Aid",
+      "url": "https://fsapartners.ed.gov/sites/default/files/attachments/2026-03/Loan%20Changes%20Loan%20Limits%20and%20Exceptions%20-%20Part%202%20-%20FSA%20Systems%20Solution%20and%20Implementation.pdf",
+      "revision": "March 2026 conference session",
+      "published": "2026-03",
+      "authority_type": "conference_presentation",
+      "format": "pdf",
+      "file": "fsa.fsatc-2026-lle-part2.pdf"
     }
   ]
 }

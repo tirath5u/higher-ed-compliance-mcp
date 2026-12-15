@@ -3,7 +3,7 @@ import { z } from 'zod';
 // Typed public inputs only. Every field is an enum or boolean, so a file path,
 // URL, free text or extra field cannot pass validation.
 
-export const FSA_TOPICS = ['fsa.cod-50e-rollout'] as const;
+export const FSA_TOPICS = ['fsa.cod-50e-rollout', 'fsa.loan-limit-exception'] as const;
 export const IRS_TOPICS = ['irs.iris-a2a-correction-vs-replacement'] as const;
 
 export const AWARD_YEARS = ['2027-28', '2026-27', 'prior'] as const;
@@ -14,6 +14,14 @@ export const DOCUMENT_KINDS = [
   'web_activity_response',
   'school_report',
 ] as const;
+
+export const BORROWERS = ['graduate_or_professional_student', 'parent_plus_for_dependent', 'undergraduate_student'] as const;
+
+/** Which optional inputs each FSA topic accepts. Any other input is refused. */
+export const FSA_TOPIC_INPUTS: Record<(typeof FSA_TOPICS)[number], readonly string[]> = {
+  'fsa.cod-50e-rollout': ['award_year', 'document_kind'],
+  'fsa.loan-limit-exception': ['borrower', 'enrolled_june_30_2026', 'loan_disbursed_before_july_1_2026', 'left_program', 'time_to_credential_remaining'],
+};
 
 export const ACK_STATUSES = ['Accepted', 'Accepted with Errors', 'Partially Accepted', 'Rejected'] as const;
 export const TRANSMISSION_TYPES = ['O', 'R', 'C'] as const;
@@ -35,8 +43,20 @@ export const FsaTraceInput = z
     topic: z.enum(FSA_TOPICS),
     award_year: z.enum(AWARD_YEARS).optional(),
     document_kind: z.enum(DOCUMENT_KINDS).optional(),
+    borrower: z.enum(BORROWERS).optional(),
+    enrolled_june_30_2026: z.boolean().optional(),
+    loan_disbursed_before_july_1_2026: z.boolean().optional(),
+    left_program: z.boolean().optional(),
+    time_to_credential_remaining: z.boolean().optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((v, ctx) => {
+    const allowed = FSA_TOPIC_INPUTS[v.topic];
+    for (const [k, val] of Object.entries(v)) {
+      if (k === 'topic' || val === undefined || allowed.includes(k)) continue;
+      ctx.addIssue({ code: 'custom', path: [k], message: `${k} is not an input of topic ${v.topic}` });
+    }
+  });
 export type FsaTraceInput = z.infer<typeof FsaTraceInput>;
 
 export const IrsTraceInput = z
@@ -67,7 +87,7 @@ export const TOOL_DEFS = [
     name: 'fsa_trace',
     title: 'Trace an FSA or COD question to its sources',
     description:
-      'Returns a public evidence packet for a cataloged federal student aid topic: findings split into schema syntax, operational rules and legal authority, each with exact source revision, pinpoint, quote, hash, applicability and effective date, plus the authority chain, ripple edges, conflicts and unknowns. Topic fsa.cod-50e-rollout covers the COD Common Record schema 5.0e rollout and which schema version each document or response uses. Accepts only the listed enum values. Use synthetic or general facts only: never send student or school identifiers.',
+      'Returns a public evidence packet for a cataloged federal student aid topic: findings split into schema syntax, operational rules and legal authority, each with exact source revision, pinpoint, quote, hash, applicability and effective date, plus the authority chain, ripple edges, conflicts and unknowns. Topic fsa.cod-50e-rollout covers the COD Common Record schema 5.0e rollout and which schema version each document or response uses (inputs award_year, document_kind). Topic fsa.loan-limit-exception decides whether the Direct Loan interim exception to the July 1, 2026 loan limits (COD Loan Limit Exception) applies and what it keeps, from 34 CFR 685, the May 2026 final rule, the ED Loan Limits FAQ and COD and NSLDS guidance (inputs borrower, enrolled_june_30_2026, loan_disbursed_before_july_1_2026, left_program, time_to_credential_remaining). Each topic accepts only its own inputs. Accepts only the listed enum values. Use synthetic or general facts only: never send student or school identifiers.',
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -76,6 +96,11 @@ export const TOOL_DEFS = [
         topic: enumProp(FSA_TOPICS, 'Cataloged FSA topic ID.'),
         award_year: enumProp(AWARD_YEARS, 'Award year of the document or response. "prior" means 2025-26 or earlier.'),
         document_kind: enumProp(DOCUMENT_KINDS, 'Which kind of COD exchange the question is about.'),
+        borrower: enumProp(BORROWERS, 'fsa.loan-limit-exception: who is borrowing. Parent PLUS means a parent borrowing for a dependent undergraduate.'),
+        enrolled_june_30_2026: boolProp('fsa.loan-limit-exception: true if the student was enrolled in the program of study at the institution as of June 30, 2026.'),
+        loan_disbursed_before_july_1_2026: boolProp('fsa.loan-limit-exception: true if a Direct Loan for that program was disbursed before July 1, 2026, to the student or, for Parent PLUS, to the parent or the student. A canceled loan does not count.'),
+        left_program: boolProp('fsa.loan-limit-exception: true if, after the exception was established, the student withdrew or otherwise stopped being enrolled in that program. An approved leave of absence is not leaving.'),
+        time_to_credential_remaining: boolProp('fsa.loan-limit-exception: true if time remains on the expected time to credential (lesser of three academic years or the time left in the program).'),
       },
     },
     parse: (a: unknown) => FsaTraceInput.parse(a),

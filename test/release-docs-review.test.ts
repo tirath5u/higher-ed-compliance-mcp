@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildPacket } from '../dist/resolver.js';
 import { loadTopics } from '../dist/crosswalk.js';
-import { IrsTraceInput, FsaTraceInput } from '../dist/catalog.js';
+import { IrsTraceInput, FsaTraceInput, FSA_TOPIC_INPUTS } from '../dist/catalog.js';
 import { ROOT } from './helpers.js';
 
 const T = 'irs.iris-a2a-correction-vs-replacement';
@@ -34,10 +34,15 @@ describe('install and README claims match what ships', () => {
 
 describe('every crosswalk scope.inputs lists every non-deprecated input', () => {
   it('IRS and FSA', () => {
-    for (const [topic, schema] of [[T, IrsTraceInput], ['fsa.cod-50e-rollout', FsaTraceInput]] as const) {
-      const keys = Object.keys((schema as any).shape).filter((k) => k !== 'topic' && !DEPRECATED.includes(k)).sort();
-      expect(Object.keys((loadTopics().get(topic) as any).scope.inputs).sort(), topic).toEqual(keys);
+    const irsKeys = Object.keys((IrsTraceInput as any).shape).filter((k) => k !== 'topic' && !DEPRECATED.includes(k)).sort();
+    expect(Object.keys((loadTopics().get(T) as any).scope.inputs).sort(), T).toEqual(irsKeys);
+    // Each FSA topic lists exactly its own inputs, and together they cover the whole schema.
+    const all = new Set<string>();
+    for (const [topic, keys] of Object.entries(FSA_TOPIC_INPUTS)) {
+      expect(Object.keys((loadTopics().get(topic) as any).scope.inputs).sort(), topic).toEqual([...keys].sort());
+      keys.forEach((k) => all.add(k));
     }
+    expect([...all].sort()).toEqual(Object.keys((FsaTraceInput as any).shape).filter((k) => k !== 'topic').sort());
   });
 });
 
