@@ -1,0 +1,435 @@
+topic: fsa.loan-limit-exception
+profile: fsa
+title: Direct Loan interim exception to the July 1, 2026 loan limits (Loan Limit Exception)
+as_of: "2026-12-16"
+scope:
+  programs: [Direct Loan]
+  system: 34 CFR 685, COD System, NSLDS
+  inputs:
+    borrower: "graduate_or_professional_student, parent_plus_for_dependent, or undergraduate_student"
+    enrolled_june_30_2026: "true if the student was enrolled in the program of study at the institution as of June 30, 2026"
+    loan_disbursed_before_july_1_2026: "true if a Direct Loan for that program of study was disbursed (not canceled) before July 1, 2026"
+    left_program: "true if, after the exception was established, the student withdrew under 34 CFR 668.22 or otherwise stopped being enrolled in the program"
+    time_to_credential_remaining: "true if the student still has time left on the expected time to credential"
+short_answer:
+  - text: "The interim exception keeps pre-July 1, 2026 loan limits for a borrower whose student was enrolled in a program of study as of June 30, 2026, and received a Direct Loan for that program before July 1, 2026. It lasts for the expected time to credential: the lesser of three academic years or the time left in the program."
+    findings: [REG-ETC, FAQ-COND]
+  - text: "A borrower who meets the conditions cannot opt out of the exception."
+    findings: [FAQ-OPTOUT]
+  - text: "COD determines eligibility and returns the Loan Limit Exception status. Schools cannot override it by data exchange; they ask COD to correct it."
+    findings: [COD-FLAG, FAQ-OVERRIDE]
+  - when: "the borrower is a graduate or professional student"
+    text: "the student can still borrow Direct PLUS (Grad PLUS) up to the cost of attendance minus other aid, and the legacy $138,500 Subsidized and Unsubsidized aggregate limit applies."
+    findings: [REG-GRADPLUS, FAQ-GRADLIMITS]
+  - when: "the borrower is a parent borrowing PLUS for a dependent student"
+    text: "the $20,000 annual and $65,000 aggregate Parent PLUS limits do not apply, and Parent PLUS stays up to the cost of attendance minus other aid."
+    findings: [REG-PARENT-ANNUAL, REG-PARENT-AGG, FAQ-PARENTLIMITS]
+  - when: "the borrower is an undergraduate student"
+    text: "undergraduate annual and aggregate borrowing is unaffected, and the $257,500 lifetime maximum does not apply during the exception."
+    findings: [FAQ-UG, REG-LIFETIME]
+  - text: "Withdrawing or otherwise leaving the program ends the exception, and the new limits apply from then on."
+    findings: [REG-ENDS, NSLDS-1]
+
+findings:
+  - id: REG-ETC
+    layer: legal_authority
+    label: Verified
+    status: supported
+    claim: "34 CFR 685.102(b) defines expected time to credential, from July 1, 2026, as the lesser of three academic years (as defined in 34 CFR 668.3) or the program length minus the part of the program the student has completed."
+    applies_when: {}
+    applicability: Every borrower type. It sets how long the interim exception lasts.
+    effective: July 1, 2026.
+    evidence:
+      - source: ecfr.34cfr685.102
+        quote: "Expected time to credential: From July 1, 2026, the expected time for a student to complete a program that is equal to or the lesser of- (i) Three academic years, as defined in 34 CFR 668.3; or (ii) The period determined by calculating the difference between- (A) The program length for the program of study in which the individual is enrolled; and (B) The period of such program of study that such individual has comple"
+
+  - id: REG-GRADPLUS
+    layer: legal_authority
+    label: Verified
+    status: supported
+    claim: "34 CFR 685.200(b)(2)(ii): the July 1, 2026 bar on new Direct PLUS Loans for graduate and professional students does not apply during the expected time to credential if the student was enrolled in a program of study as of June 30, 2026, and a Direct Loan was made for that program before July 1, 2026."
+    applies_when: { borrower: [graduate_or_professional_student] }
+    applicability: Graduate and professional student borrowers.
+    effective: July 1, 2026.
+    evidence:
+      - source: ecfr.34cfr685.200
+        quote: "(ii) The limitation for making new Federal Direct PLUS Loan awards described in paragraph (b)(2)(i) of this section shall not be applicable to student borrowers during the period of the student's expected time to credential, if- (A) the student is enrolled in a program of study at an institution as of June 30, 2026; and (B) a Direct Loan was made for such program of study prior to July 1, 2026."
+
+  - id: REG-PARENT-ANNUAL
+    layer: legal_authority
+    label: Verified
+    status: supported
+    claim: "34 CFR 685.203(f)(2)(ii): the $20,000 annual Parent PLUS limit does not apply during the student's expected time to credential if the student was enrolled in a program of study as of June 30, 2026, and a Direct Loan was made to the parent or the student for that program. The eCFR text of (f)(2)(ii)(B) does not repeat \"prior to July 1, 2026\" (see conflict TXT-1)."
+    applies_when: { borrower: [parent_plus_for_dependent] }
+    applicability: Parent borrowers of Direct PLUS Loans for a dependent undergraduate.
+    effective: Periods of enrollment beginning on or after July 1, 2026.
+    evidence:
+      - source: ecfr.34cfr685.203
+        quote: "the total amount of all Direct PLUS Loans that all parents may borrow on behalf of each dependent student for any academic year of study may not exceed $20,000."
+      - source: ecfr.34cfr685.203
+        quote: "shall not be applicable to parent borrowers, who borrow a loan on behalf of a dependent student, during the period of the student's expected time to credential"
+      - source: ecfr.34cfr685.203
+        quote: "or a Direct Loan was made to the dependent student for such program of study. (iii) If the student withdraws"
+
+  - id: REG-PARENT-AGG
+    layer: legal_authority
+    label: Verified
+    status: supported
+    claim: "34 CFR 685.203(g)(3): the $65,000 aggregate Parent PLUS limit per dependent student does not apply during the student's expected time to credential if the student was enrolled in a program of study as of June 30, 2026, and a Direct Loan was made to the parent or the student for that program before July 1, 2026."
+    applies_when: { borrower: [parent_plus_for_dependent] }
+    applicability: Parent borrowers of Direct PLUS Loans for a dependent undergraduate.
+    effective: Periods of enrollment beginning on or after July 1, 2026.
+    evidence:
+      - source: ecfr.34cfr685.203
+        quote: "the total amount of all Direct PLUS Loans that all parents may borrow on behalf of each dependent student may not exceed $65,000"
+      - source: ecfr.34cfr685.203
+        quote: "(3) The limitation for aggregate loan limits described in paragraph (g)(2) of this section shall not be applicable to parent borrowers during the period of the student's expected time to credential"
+      - source: ecfr.34cfr685.203
+        quote: "A Direct Loan was made to the parent for such program of study on behalf of the dependent student, or a Direct Loan was made to the dependent student for such program of study prior to July 1, 2026."
+
+  - id: REG-LIFETIME
+    layer: legal_authority
+    label: Verified
+    status: supported
+    claim: "34 CFR 685.203(j)(3): the $257,500 lifetime maximum aggregate limit, effective July 1, 2026, does not apply to student borrowers during the expected time to credential if the student was enrolled in a program of study as of June 30, 2026, and a Direct Loan was made for that program before July 1, 2026."
+    applies_when: { borrower: [graduate_or_professional_student, undergraduate_student] }
+    applicability: Student borrowers. The lifetime maximum excludes PLUS loans a student took as a parent.
+    effective: July 1, 2026.
+    evidence:
+      - source: ecfr.34cfr685.203
+        quote: "Effective July 1, 2026, the lifetime maximum aggregate amount of loans made, insured, or guaranteed under the Act that a student may borrow, shall be $257,500"
+      - source: ecfr.34cfr685.203
+        quote: "(3) The limitation for lifetime maximum aggregate loan limits described in paragraph (j)(2) of this section shall not be applicable to student borrowers during the period of the student's expected time to credential"
+
+  - id: REG-ENDS
+    layer: legal_authority
+    label: Verified
+    status: supported
+    claim: "If the student withdraws under 34 CFR 668.22 or otherwise stops being enrolled in the program of study after receiving the exception, the new limits apply (34 CFR 685.200(b)(3), 685.203(g)(4) and (j)(4))."
+    applies_when: {}
+    applicability: Every borrower type.
+    effective: July 1, 2026.
+    evidence:
+      - source: ecfr.34cfr685.200
+        quote: "or otherwise ceases to be enrolled in the program of study at any point after receiving the exception under paragraph (b)(2)(ii) of this section, the limitations under paragraph (b)(2)(i) shall apply."
+      - source: ecfr.34cfr685.203
+        quote: "at any point after receiving the exception under paragraph (g)(3) of this section, the limitations under paragraph (g)(2) of this section shall apply."
+      - source: ecfr.34cfr685.203
+        quote: "at any point after receiving the exception under paragraph (j)(3) of this section, the limitations under paragraph (j)(2) of this section shall apply."
+
+  - id: REG-MAJORS
+    layer: legal_authority
+    label: Verified
+    status: supported
+    claim: "For the Parent PLUS aggregate exception, a student who changes majors within the same degree or certificate stays in the same program of study (34 CFR 685.203(g)(5))."
+    applies_when: {}
+    applicability: Stated in the regulation for paragraph (g). ED's FAQ applies the same reading to undergraduate major changes generally (FAQ-MAJORS).
+    effective: July 1, 2026.
+    evidence:
+      - source: ecfr.34cfr685.203
+        quote: "(5) For the purposes of this paragraph (g), a student who changes majors within the same degree or certificate shall be considered to be enrolled in the same program of study."
+
+  - id: FR-MADE
+    layer: legal_authority
+    label: Verified
+    status: supported
+    claim: "In the final rule preamble, ED says a canceled Direct Loan was not \"made\" for the exception, and a loan disbursed before July 1, 2026, still counts even if it was later repaid. The rule is effective July 1, 2026."
+    applies_when: {}
+    applicability: Every borrower type.
+    effective: July 1, 2026.
+    evidence:
+      - source: fr.2026-08556
+        quote: "A Direct Loan that was canceled is not considered to have been made in this limited context. Further, a Direct Loan would be considered to have been made if that loan was disbursed before July 1, 2026, but repaid."
+      - source: fr.2026-08556
+        quote: "DATES: This final rule is effective on July 1, 2026."
+
+  - id: FAQ-COND
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: "Eligibility rests on enrollment in the program as of June 30, 2026, and a Direct Loan disbursed for that program before July 1, 2026. It does not depend on award year or academic year, and there is no minimum credit enrollment."
+    applies_when: {}
+    applicability: Every borrower type.
+    effective: July 1, 2026.
+    evidence:
+      - source: fsa.loan-limits-faq
+        quote: "Eligibility for the interim exception is based on whether the student was enrolled in a program of study at an institution as of June 30, 2026, and received (was disbursed) a Direct Loan for that program prior to July 1, 2026."
+      - source: fsa.loan-limits-faq
+        quote: "There is no minimum credit enrollment requirement."
+
+  - id: FAQ-MADE
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: "ED reads \"made,\" \"received\" and \"disbursed\" the same way: the loan must have been disbursed. A loan canceled by the school or the student does not count, and there is no minimum amount."
+    applies_when: {}
+    applicability: Every borrower type.
+    effective: July 1, 2026.
+    evidence:
+      - source: fsa.loan-limits-faq
+        quote: "we mean that the loan must have been disbursed. A Direct Loan that was canceled by either the institution or the student is not considered to have been \"made\" in this limited context. There is no statutory minimum amount a student must borrow"
+
+  - id: FAQ-OPTOUT
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: "A borrower who meets the conditions cannot opt out of the exception to get the new annual limits, but may always borrow less."
+    applies_when: {}
+    applicability: Every borrower type.
+    effective: July 1, 2026.
+    evidence:
+      - source: fsa.loan-limits-faq
+        quote: "A borrower is not permitted to opt out of the interim exception so that they may receive the new annual loan limits."
+      - source: fsa.loan-limits-faq
+        quote: "A student may always request to borrow less than what they are eligible to receive."
+
+  - id: FAQ-ANYLOAN
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: "For the Grad PLUS exception, any Direct Loan for that graduate or professional program counts. The student does not need a prior Grad PLUS Loan."
+    applies_when: { borrower: [graduate_or_professional_student] }
+    applicability: Graduate and professional student borrowers.
+    effective: July 1, 2026.
+    evidence:
+      - source: fsa.loan-limits-faq
+        quote: "It is not a requirement for the borrower to have borrowed a Grad PLUS Loan."
+
+  - id: FAQ-GRADLIMITS
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: "With the exception, a graduate or professional student keeps the $20,500 annual Unsubsidized limit, can borrow Grad PLUS up to the cost of attendance minus other financial assistance, and has a $138,500 Subsidized and Unsubsidized aggregate limit including undergraduate loans."
+    applies_when: { borrower: [graduate_or_professional_student] }
+    applicability: Graduate and professional student borrowers.
+    effective: July 1, 2026.
+    evidence:
+      - source: fsa.loan-limits-faq
+        quote: "For graduate and professional students who have established eligibility for the interim exception, the annual Unsubsidized Loan limit is $20,500 and they can continue to borrow Grad PLUS Loans up to the cost of attendance minus other financial assistance. Their aggregate Unsubsidized and Subsidized Loan limit is $138,500, including the student's undergraduate loans"
+
+  - id: FAQ-PARENTLIMITS
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: "With the exception, Parent PLUS borrowing stays up to the cost of attendance minus other financial assistance."
+    applies_when: { borrower: [parent_plus_for_dependent] }
+    applicability: Parent PLUS borrowers.
+    effective: July 1, 2026.
+    evidence:
+      - source: fsa.loan-limits-faq
+        quote: "For parent borrowers who have established eligibility for the interim exception, Parent PLUS Loan borrowing remains up to the cost of attendance minus other financial assistance."
+
+  - id: FAQ-UG
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: "Undergraduate borrowing is unaffected by the exception."
+    applies_when: { borrower: [undergraduate_student] }
+    applicability: Undergraduate student borrowers.
+    effective: July 1, 2026.
+    evidence:
+      - source: fsa.loan-limits-faq
+        quote: "Undergraduate borrowing is unaffected."
+
+  - id: FAQ-MAJORS
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: "Changing undergraduate majors, including from undeclared to declared or between a BS and a BA, is not a change of program of study, so the exception continues."
+    applies_when: {}
+    applicability: Undergraduate major changes.
+    effective: July 1, 2026.
+    evidence:
+      - source: fsa.loan-limits-faq
+        quote: "are not considered to have changed a program of study. As a result, they retain eligibility for the interim exception during their expected time to credential."
+
+  - id: FAQ-LOA
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: "An approved Title IV leave of absence is not a withdrawal. The exception continues, the leave does not count toward the expected time to credential, and the student must return to the same program within 180 calendar days."
+    applies_when: {}
+    applicability: Students on an approved leave of absence.
+    effective: July 1, 2026.
+    evidence:
+      - source: fsa.loan-limits-faq
+        quote: "Therefore, the student maintains eligibility for the interim exception during their LOA and that leave period is not counted toward their expected time to credential. The student must return to the same program within 180 calendar days to remain eligible for the interim exception"
+
+  - id: FAQ-CAL
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: "The expected time to credential uses academic years as defined in 34 CFR 668.3 for both standard academic year (SAY) and borrower-based academic year (BBAY) schools, whatever the term length or start date. The school defines its academic year and program length."
+    applies_when: {}
+    applicability: Academic calendar dimension. Every borrower type.
+    effective: July 1, 2026.
+    evidence:
+      - source: fsa.loan-limits-faq
+        quote: "This applies to both SAY and BBAY schools regardless of term length or when in the year a student starts their program of study. Schools define the terms of their academic year and the program's length"
+
+  - id: FAQ-PARTIAL
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: "The exception ends when the expected time to credential runs out, even partway through an award year. ED's example: a student with 0.5 years left loses the exception after that 0.5 academic year."
+    applies_when: {}
+    applicability: Every borrower type.
+    effective: July 1, 2026.
+    evidence:
+      - source: fsa.loan-limits-faq
+        quote: "The student would lose their eligibility for the interim exception after that 0.5 academic year."
+
+  - id: FAQ-OVERRIDE
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: "Schools cannot override COD's exception determination through an automated process or data exchange. They contact COD to have the status changed to Yes or No."
+    applies_when: {}
+    applicability: Schools and their systems.
+    effective: 2026-27 award year.
+    evidence:
+      - source: fsa.loan-limits-faq
+        quote: "Schools do not have the ability to override the data and determinations through an automated process or data exchange. Schools can contact COD to request to have the exception status updated, either to \"Yes\" or \"No,\" if the student was not correctly identified."
+
+  - id: COD-FLAG
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: "COD determines exception eligibility, returns the status in the loan origination response, shows it on the COD website under Person Information, and produces a Loan Limit Exception Report."
+    applies_when: {}
+    applicability: Schools and their systems.
+    effective: 2026-27 award year.
+    evidence:
+      - source: fsa.loan-limits-faq
+        quote: "The Common Origination and Disbursement (COD) System will determine if the student is eligible for the interim exception and will return the status in a school loan origination response and display the status on the COD website under the \"Person Information\" field."
+      - source: fsa.loan-limits-faq
+        quote: "COD will also generate a Loan Limit Exception Report for schools to identify students that are identified as eligible at their school."
+
+  - id: COD-JUNE
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: "From the June 28, 2026 COD release: a 2026-27 loan with an earliest disbursement date before July 1, 2026, keeps the exception. Otherwise COD checks the new Enrollment Status Effective Date: if it is on or after July 1, 2026, or missing, the exception is not applied; if it is earlier, COD looks for an active loan disbursed before July 1, 2026, for the same school, program and/or credential level in award years 2017-18 forward."
+    applies_when: {}
+    applicability: COD processing of 2026-27 Direct Loans.
+    effective: COD release of June 28, 2026.
+    evidence:
+      - source: fsa.cod-changes-2627-june
+        quote: "The COD System will continue to apply the loan limit exception to students if their 2026-27 loan has an earliest disbursement date (or earliest disbursement date and award begin date for Direct PLUS Loans for graduate or professional students) before July 1, 2026."
+      - source: fsa.cod-changes-2627-june
+        quote: "If the enrollment status effective date is on or after July 1, 2026, or is not submitted, the loan limit exception will not be applied."
+      - source: fsa.cod-changes-2627-june
+        quote: "the COD System will then check that the student has an active loan with an earliest disbursement date before July 1, 2026, for the same school, program, and/or credential level in award years 2017-18 through the current award year."
+
+  - id: COD-WA
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: "When a school reports enrollment status W (withdrawn) or A (leave of absence over 180 days) for a student who had the exception, COD ends the exception and applies the new limits."
+    applies_when: {}
+    applicability: COD processing of 2026-27 and later Direct Loan disbursements.
+    effective: COD release of June 28, 2026.
+    evidence:
+      - source: fsa.cod-changes-2627-june
+        quote: "If a school reports an enrollment status of \"W\" (withdrawn) or \"A\" (leave of absence over 180 days) for a student that was previously eligible for the loan limit exception, the student is no longer eligible for the exception, and the COD System will apply the new loan limits."
+
+  - id: NSLDS-1
+    layer: operational_rule
+    label: Verified
+    status: supported
+    claim: "NSLDS uses COD's Loan Limit Exception flag to choose between the pre-OBBBA and the new aggregate limits, and the new aggregate limits apply when the exception period ends."
+    applies_when: {}
+    applicability: NSLDS aggregate limit checks.
+    effective: April 26, 2026 NSLDS release and later.
+    evidence:
+      - source: fsa.loans-26-05
+        quote: "NSLDS will also use the \"Loan Limit Exception\" flag reported by the COD System to determine whether a borrower qualifies for the pre- OBBBA aggregate loan limits or is subject to the new aggregate loan limits."
+      - source: fsa.loans-26-05
+        quote: "the new aggregate loan limits will apply when the exception period ends."
+
+  - id: SEC-TAG
+    layer: operational_rule
+    label: Secondary
+    status: supported
+    claim: "Attribution only, from the March 2026 FSA Training Conference slides: COD returns the Loan Limit Exception tag in Direct Loan Common Record and Web responses, and because it is a person-level value it can come back for any award year."
+    applies_when: {}
+    applicability: Conference presentation. Confirm against the COD Technical Reference before relying on it.
+    effective: Presented March 2026.
+    evidence:
+      - source: fsa.fsatc-2026-lle-part2
+        occurrence: 1
+        quote: "COD will return the new Loan Limit Exception tag in DL Common Record and Web responses. Since this is at the person level, it can be returned for any award year."
+
+  - id: SEC-APRIL
+    layer: operational_rule
+    label: Secondary
+    status: supported
+    claim: "Attribution only, superseded: the March 2026 conference slides describe COD's April 2026 logic, which flagged a graduate student if they had an active 2025-26 Grad PLUS or graduate unsubsidized loan with an Award End Date on or after April 1, 2026, for the same school, CIP code and credential level. The June 28, 2026 release replaced this (COD-JUNE)."
+    applies_when: {}
+    applicability: Historical only. Do not use for current determinations.
+    effective: April 2026 COD release, replaced June 28, 2026.
+    evidence:
+      - source: fsa.fsatc-2026-lle-part2
+        quote: "with an Award End Date on or after April 1, 2026 for the same school, program CIP code, and credential level."
+
+authority_chain:
+  - level: statute
+    status: source_unavailable
+    note: Pub. L. 119-21 (the Working Families Tax Cuts Act, formerly the One Big Beautiful Bill Act) section 81001 is not ingested. The final rule and eCFR text carry the provisions used here.
+  - level: regulation
+    status: supported
+    note: 34 CFR 685.102(b), 685.200(b)(2) and (3), and 685.203(f), (g) and (j), eCFR as of December 11, 2026, plus the May 1, 2026 final rule (REG-ETC to FR-MADE).
+  - level: operational_guidance
+    status: supported
+    note: FSA Loan Limits FAQ of May 20, 2026, COD System Changes (June 2026), and Electronic Announcement LOANS-26-05 (FAQ-COND to NSLDS-1).
+  - level: technical_reference
+    status: source_unavailable
+    note: The 2026-27 COD Technical Reference is not quoted in this topic. Its volumes are searchable with search_public_sources when live lookup is on.
+  - level: conference_presentation
+    status: supported
+    note: 2026 FSA Training Conference slides, used as attribution only (SEC-TAG, SEC-APRIL).
+
+ripple:
+  - from: Loan Limit Exception flag in COD
+    to: NSLDS aggregate loan limit checks
+    relation: drives
+    status: supported
+    finding: NSLDS-1
+  - from: Enrollment Status Effective Date on 2026-27 Direct Loan disbursements
+    to: COD exception determination for loans first disbursed on or after July 1, 2026
+    relation: required-input
+    status: supported
+    finding: COD-JUNE
+  - from: Enrollment status W or A
+    to: Loss of the exception in COD
+    relation: ends
+    status: supported
+    finding: COD-WA
+  - from: Expected time to credential
+    to: End date of the exception
+    relation: bounds
+    status: supported
+    finding: FAQ-PARTIAL
+
+conflicts:
+  - id: TXT-1
+    kind: text_difference
+    summary: "In the eCFR text, the annual Parent PLUS exception at 34 CFR 685.203(f)(2)(ii)(B) ends \"for such program of study\" without \"prior to July 1, 2026.\" The aggregate exception at (g)(3)(ii), the Grad PLUS exception at 685.200(b)(2)(ii), and ED's FAQ all require the Direct Loan to have been made before July 1, 2026."
+    resolution: "This server applies the July 1, 2026 condition to the annual Parent PLUS exception, as ED's FAQ does (FAQ-COND), and does not read the omission as broadening eligibility. Whether the omission is a drafting gap is Pending ED (U-2)."
+    findings: [REG-PARENT-ANNUAL, REG-PARENT-AGG, FAQ-COND]
+  - id: SUP-1
+    kind: superseded
+    summary: The March 2026 conference slides describe the April 2026 COD logic (a 2025-26 loan with an Award End Date on or after April 1, 2026). ED's June 2026 document replaced it with the Enrollment Status Effective Date logic.
+    resolution: Use COD-JUNE. SEC-APRIL is history only.
+    findings: [SEC-APRIL, COD-JUNE]
+
+unknowns:
+  - id: U-1
+    text: "ED's FAQ addresses SAY and BBAY schools regardless of term length (FAQ-CAL), but does not separately say how to measure the part of the program completed for clock-hour programs or nonterm programs. Nonstandard terms with and without substantially equal terms of at least 9 weeks are covered only by the \"regardless of term length\" wording."
+    status: pending_publication
+  - id: U-2
+    text: Whether the missing "prior to July 1, 2026" in the eCFR text of 34 CFR 685.203(f)(2)(ii)(B) is a drafting omission (TXT-1).
+    status: pending_publication
+  - id: U-3
+    text: The statute, Pub. L. 119-21 section 81001, is not ingested in this build.
+    status: source_unavailable

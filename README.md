@@ -180,11 +180,12 @@ Hosted endpoint (Streamable HTTP, stateless, JSON responses): `POST https://hecm
 
 ### Tools
 
-Both tools take enum-only inputs with `additionalProperties: false`. Anything else is rejected with `isError: true`, and the error never echoes the submitted value.
+Both tools take enum-only inputs (each FSA topic accepts only its own inputs) with `additionalProperties: false`. Anything else is rejected with `isError: true`, and the error never echoes the submitted value.
 
 | Tool | Topic ID | Typed inputs |
 |---|---|---|
 | `fsa_trace` | `fsa.cod-50e-rollout` | `award_year` (`2027-28`, `2026-27`, `prior`), `document_kind` (`outbound_document`, `solicited_response`, `unsolicited_response`, `web_activity_response`, `school_report`) |
+| `fsa_trace` | `fsa.loan-limit-exception` | `borrower` (`graduate_or_professional_student`, `parent_plus_for_dependent`, `undergraduate_student`), `enrolled_june_30_2026`, `loan_disbursed_before_july_1_2026`, `left_program`, `time_to_credential_remaining` |
 | `irs_trace` | `irs.iris-a2a-correction-vs-replacement` | `ack_status`, `transmission_type` (`O`, `R`, `C`), `rejection_stage`, `original_intake` (`IRIS`, `FIRE`, `Third Party`), `record_issue`, `replacement_scope`, `rejected_content`, `replacement_already_rejected`, `prior_correction_accepted` |
 
 Each call returns an answer packet (`structuredContent`, also serialized in `content[0].text`):

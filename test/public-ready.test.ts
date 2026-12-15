@@ -16,7 +16,7 @@ describe('the README describes what ships', () => {
   it('each tool row in the input table names every typed input', () => {
     const readme = doc('README.md');
     for (const [tool, schema] of [['irs_trace', IrsTraceInput], ['fsa_trace', FsaTraceInput]] as const) {
-      const row = readme.split('\n').find((l) => l.startsWith(`| \`${tool}\` |`))!;
+      const row = readme.split('\n').filter((l) => l.startsWith(`| \`${tool}\` |`)).join('\n');
       for (const k of keys(schema)) expect(row, `${tool} ${k}`).toContain(`\`${k}\``);
     }
   });
